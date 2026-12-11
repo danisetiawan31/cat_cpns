@@ -20,14 +20,14 @@ Web ini dipakai siapa saja yang ingin berlatih soal tes CAT (saat ini SKB) denga
 
 | Peran | Warna |
 | --- | --- |
-| Latar | #FAFAF7 |
-| Teks utama | #1F2933 |
-| Utama (tombol, tautan) | #2F6F5E |
-| Aksen hangat | #F2B84B |
-| Benar | #2E9E6B |
-| Salah (lembut) | #C9524A |
+| Latar | #FFFFFF |
+| Teks utama | #0A0F1C |
+| Utama (tombol, tautan) | #2563EB |
+| Aksen hangat | #FCD34D |
+| Benar | #15803D |
+| Salah (lembut) | #C2413B |
 
-- Font: font sistem (system-ui) supaya cepat dimuat dan nyaman di semua perangkat.
+- Font: Inter (dimuat lewat `next/font`, disajikan dari server sendiri); cadangannya font sistem.
 - Ukuran teks dasar 16 px; teks soal 18 px; jarak antarbaris 1,5.
 
 ## 4. Komponen utama
@@ -48,7 +48,7 @@ Komponen dasar (tombol, kartu, dialog, form, progress) memakai shadcn/ui, lalu d
 3. Layar soal: kartu soal, opsi, navigasi nomor.
 4. Hasil: skor, ringkasan per topik, daftar pembahasan.
 5. Catatan salah: soal yang pernah salah, dari data di browser.
-6. Admin: daftar soal, impor JSON, verifikasi. Boleh lebih sederhana dari layar peserta.
+6. Admin: daftar soal, impor JSON, verifikasi. Di laptop menu ada di samping; impor dan form soal tersusun dua kolom. Acuan: `docs/mockups/web-v3.figcraft`, page Admin.
 
 ## 6. Responsif
 
@@ -73,3 +73,5 @@ Isi baris baru setiap kali aturan di atas diubah.
 | Tanggal | Aturan yang diubah | Alasan dan manfaatnya |
 | --- | --- | --- |
 | 2026-12-11 | Bagian 1: pengguna web | Pemilik proyek menetapkan web terbuka untuk umum, bukan hanya penulis dan teman-temannya. |
+| 2026-12-11 | Bagian 3: warna menjadi biru, huruf menjadi Inter | Pemilik proyek memilih biru karena terasa lebih segar. Inter lebih rapi dan sama di semua perangkat. |
+| 2026-12-11 | Bagian 5: susunan layar admin | Mengikuti mockup yang disetujui, memanfaatkan lebar layar laptop. |
