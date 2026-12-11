@@ -18,12 +18,19 @@ Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini baru SKB
 Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 
 - Supabase CLI (dev dependency): database lokal lewat Docker.
-- pgTAP (`supabase test db`): uji database. Pustaka uji untuk kode web belum dipilih.
+- pgTAP (`supabase test db`): uji database.
+- `@supabase/supabase-js` dan `@supabase/ssr` (versi dipaku): akses database dan sesi login.
+- Vitest: uji kode web (`npm test`).
+- Dipasang oleh shadcn/ui: Base UI, `lucide-react` (ikon), `cn` (gabung class, buatan shadcn).
 
 ## 3. Struktur folder
 
 ```
 src/app/     halaman dan layout (App Router); alias impor `@/*` menunjuk ke `src/*`
+src/app/admin/      halaman admin; `(panel)/` berisi halaman yang butuh login admin
+src/components/ui/  komponen shadcn/ui
+src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`)
+src/proxy.ts mengalihkan `/admin` ke halaman login bila belum masuk
 public/      aset statis
 docs/        aturan soal dan sumber materi
 docs/superpowers/   rancangan (specs) dan rencana pengerjaan (plans)
@@ -42,6 +49,8 @@ Folder lain ditambahkan di sini saat dibuat.
 - Perubahan skema database lewat file migrasi, bukan lewat dashboard.
 - Nama tabel, kolom, dan nilai status berbahasa Inggris, `snake_case`, nama tabel jamak (konvensi umum Postgres, konsisten dengan kode). Isi data dan tampilan tetap bahasa Indonesia.
 - Setiap tabel baru: aktifkan RLS dan tulis `grant` secara eksplisit di migrasinya.
+- Setiap halaman admin dan Server Action yang menyentuh data memanggil `requireAdmin()` lebih dulu. RLS di database tetap pengaman utamanya.
+- Setelah skema berubah, perbarui tipe: `npx supabase gen types typescript > src/lib/supabase/database.types.ts`.
 
 ## 5. Perintah
 
@@ -51,6 +60,7 @@ Folder lain ditambahkan di sini saat dibuat.
 | `npm run build` | build produksi |
 | `npm start` | menjalankan hasil build |
 | `npm run lint` | lint (ESLint) |
+| `npm test` | uji kode web (Vitest) |
 | `npm run db:start` | menyalakan Supabase lokal (Docker harus menyala) |
 | `npm run db:stop` | mematikan Supabase lokal |
 | `npm run db:reset` | membangun ulang database lokal dari migrasi dan seed; data lokal hilang |
@@ -58,11 +68,13 @@ Folder lain ditambahkan di sini saat dibuat.
 
 Supabase lokal memakai port 153xx (API 15321, database 15322, Studio http://127.0.0.1:15323), bukan bawaan 543xx, karena Windows memesan rentang tersebut.
 
+Variabel lingkungan ada di `.env.local` (contohnya `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, dan `SUPABASE_SECRET_KEY` (hanya dipakai server, di `src/lib/supabase/service.ts`). Cara menambah admin ada di `README.md`.
+
 ## 6. Rujukan
 
 - `docs/soal-rules.md`: aturan soal, mode, status soal, dan daftar topik.
 - `DESIGN.md`: aturan tampilan. Aturannya boleh diubah hanya bila ada manfaat yang jelas dan alasannya dicatat di file itu.
-- `docs/sumber.md`: sumber materi. Setiap soal wajib merujuk ke salah satu sumber di sini.
+- `docs/sumber.md`: sumber materi. Soal sebaiknya merujuk ke salah satu sumber di sini.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

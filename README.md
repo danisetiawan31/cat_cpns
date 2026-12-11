@@ -2,7 +2,7 @@
 
 Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini disiapkan untuk SKB Penata Kelola Informatika SPBE Ahli Pertama; SKD menyusul.
 
-Status: database sudah jadi, halaman web masih dikerjakan.
+Status: database dan halaman admin sudah jadi; mode latihan dan tryout menyusul.
 
 ## Menjalankan di laptop
 
@@ -12,8 +12,33 @@ Butuh Node.js 22 dan Docker.
 npm install
 npm run db:start   # database lokal (Supabase)
 npm run db:reset   # tabel, data acuan, dan soal contoh
+```
+
+Salin `.env.example` menjadi `.env.local`, lalu isi URL (`http://127.0.0.1:15321`) dan publishable key yang ditampilkan `npm run db:start`.
+
+Tambahkan juga `SUPABASE_SECRET_KEY` dengan nilai "Secret key" dari keluaran yang sama. Server memakainya untuk membacakan soal kepada peserta. Kunci ini rahasia: jangan diberi awalan `NEXT_PUBLIC_` dan jangan di-commit.
+
+```bash
 npm run dev        # http://localhost:3000
 ```
+
+## Menjadi admin
+
+1. Buat akun di Studio Supabase, menu Authentication, tombol Add user (centang Auto Confirm User). Lokal: http://127.0.0.1:15323.
+2. Daftarkan akun itu sebagai admin lewat SQL Editor:
+
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'email-anda@contoh.id';
+   ```
+
+3. Masuk di http://localhost:3000/admin.
+
+Untuk memakai database cloud, buat akunnya di dashboard Supabase project tersebut, jalankan SQL yang sama, dan isi `.env.local` dengan URL serta publishable key project itu.
+
+## Mengisi soal
+
+Menu Impor menerima file JSON (contohnya `public/contoh-impor.json`). Soal masuk sebagai draf; tombol Verifikasi semua menandainya siap dipakai.
 
 ## Dokumen
 
