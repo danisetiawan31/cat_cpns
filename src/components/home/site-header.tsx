@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 const links = [
   { href: "/#topik", label: "Latihan" },
-  { href: "/#mode", label: "Tryout" },
+  { href: "/tryout", label: "Tryout" },
 ];
 
 export function SiteHeader() {

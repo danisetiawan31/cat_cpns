@@ -107,11 +107,18 @@ export async function findAnswer(questionId: string): Promise<AnswerResult | nul
     .eq("status", "verified")
     .maybeSingle();
   if (error) throw new Error(`Gagal membaca jawaban: ${error.message}`);
-  if (!data) return null;
+  return data ? toAnswerResult(data) : null;
+}
 
+export function toAnswerResult(row: {
+  answer_key: string;
+  explanation: string | null;
+  source_detail: string | null;
+  sources: { name: string } | null;
+}): AnswerResult {
   return {
-    answerKey: data.answer_key,
-    explanation: data.explanation,
-    source: [data.sources?.name, data.source_detail].filter(Boolean).join(", ") || null,
+    answerKey: row.answer_key,
+    explanation: row.explanation,
+    source: [row.sources?.name, row.source_detail].filter(Boolean).join(", ") || null,
   };
 }

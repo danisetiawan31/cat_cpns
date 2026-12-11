@@ -1,7 +1,7 @@
 import { ArrowRightIcon, CheckIcon, ClockIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 const promises = ["Gratis", "Tanpa akun", "Ada pembahasan"];
 
@@ -27,9 +27,9 @@ export function Hero() {
           <Link href="#topik" className={buttonVariants({ variant: "cta", size: "lg" })}>
             Mulai latihan <ArrowRightIcon aria-hidden />
           </Link>
-          <Button variant="outline" size="lg" disabled className="rounded-xl">
-            <ClockIcon aria-hidden /> Tryout segera hadir
-          </Button>
+          <Link href="/tryout" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-xl" })}>
+            <ClockIcon aria-hidden /> Coba tryout
+          </Link>
         </div>
         <ul className="mt-2 flex flex-wrap gap-5 text-sm font-medium text-slate-700">
           {promises.map((promise) => (

@@ -28,8 +28,8 @@ export function ModeSection({ questionCount, durationMinutes }: { questionCount:
               "Boleh lewati dan kembali lagi",
               "Skor dan pembahasan di akhir",
             ]}
-            actionLabel="Segera hadir"
-            href={null}
+            actionLabel="Mulai tryout"
+            href="/tryout"
           />
         </div>
       </div>
