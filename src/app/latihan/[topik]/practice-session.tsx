@@ -2,7 +2,7 @@
 
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { ExplanationBox } from "@/components/quiz/explanation-box";
 import { NumberPanel } from "@/components/quiz/number-panel";
@@ -10,9 +10,9 @@ import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
 import { QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
+import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
 import type { PublicQuestion } from "@/lib/practice/types";
-import { readShortcut } from "@/lib/quiz/keys";
 import { cellState, summarize, type Entry } from "@/lib/quiz/session";
 import { checkAnswer } from "./actions";
 import { PracticeSummary } from "./practice-summary";
@@ -75,40 +75,16 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
     else go(current + 1);
   }
 
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (finished || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (!(event.target instanceof Element)) return;
-    // Garis pembatas panel memakai panah sendiri; saat dialog terbuka, soal ada di belakangnya.
-    if (event.target.closest('[role="separator"], [role="dialog"], textarea')) return;
-    // Enter di tombol atau tautan menjalankan tombol itu sendiri.
-    if (event.key === "Enter" && event.target.closest("button, a")) return;
-
-    const shortcut = readShortcut(
-      event.key,
-      question.options.map((option) => option.letter),
-    );
-    if (!shortcut) return;
-
-    // Tanpa ini, panah juga menggeser pilihan jawaban yang sedang terfokus.
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (shortcut.type === "primary") {
-      if (entry.result) next();
+  useQuizKeys(
+    question.options.map((option) => option.letter),
+    (shortcut) => {
+      if (shortcut.type === "choose") choose(shortcut.letter);
+      else if (shortcut.type === "move") go(current + shortcut.step);
+      else if (entry.result) next();
       else void check();
-      return;
-    }
-    // Lepas fokus supaya Enter berikutnya tidak menekan tombol yang terakhir diklik.
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    if (shortcut.type === "choose") choose(shortcut.letter);
-    else go(current + shortcut.step);
-  });
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => onKeyDown(event);
-    window.addEventListener("keydown", listener, true);
-    return () => window.removeEventListener("keydown", listener, true);
-  }, []);
+    },
+    !finished,
+  );
 
   // Soal baru dibaca dari atas.
   useEffect(() => {
