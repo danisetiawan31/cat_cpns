@@ -6,7 +6,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Latihan CAT",
-  description: "Latihan soal tes CAT untuk seleksi CPNS.",
+  description: "Tryout berwaktu dan latihan soal tes CAT untuk seleksi CPNS. Gratis, tanpa akun.",
+  openGraph: { siteName: "Latihan CAT", locale: "id_ID", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

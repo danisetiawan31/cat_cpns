@@ -1,7 +1,8 @@
-import { ArrowRightIcon, CheckIcon, ClockIcon, SparklesIcon } from "lucide-react";
+import { ArrowRightIcon, BookOpenIcon, CheckIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { SUBJECT } from "@/lib/site";
 
 const promises = ["Gratis", "Tanpa akun", "Ada pembahasan"];
 
@@ -10,7 +11,7 @@ export function Hero() {
     <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-8 pb-20 md:px-6 lg:grid-cols-2 lg:pt-16 lg:pb-28">
       <div className="flex flex-col items-start gap-5">
         <p className="flex items-center gap-2 rounded-full border bg-background px-3.5 py-1.5 text-xs font-semibold text-blue-700">
-          <SparklesIcon className="size-4" aria-hidden /> SKB · Penata Kelola Informatika SPBE
+          <SparklesIcon className="size-4" aria-hidden /> {SUBJECT}
         </p>
         <h1 className="text-4xl leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-[3.5rem]">
           Latihan SKB,
@@ -20,15 +21,14 @@ export function Hero() {
           </span>
         </h1>
         <p className="max-w-lg text-lg text-muted-foreground">
-          Kerjakan per topik, langsung baca pembahasannya, lalu ulangi yang masih salah. Santai saja, tidak ada yang
-          menilai.
+          Coba tryout berwaktu, lihat topik yang masih lemah, lalu latih sampai paham. Salah itu bagian dari belajar.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="#topik" className={buttonVariants({ variant: "cta", size: "lg" })}>
-            Mulai latihan <ArrowRightIcon aria-hidden />
+          <Link href="/tryout" className={buttonVariants({ variant: "cta", size: "lg" })}>
+            Mulai tryout <ArrowRightIcon aria-hidden />
           </Link>
-          <Link href="/tryout" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-xl" })}>
-            <ClockIcon aria-hidden /> Coba tryout
+          <Link href="#topik" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-xl" })}>
+            <BookOpenIcon aria-hidden /> Latihan per topik
           </Link>
         </div>
         <ul className="mt-2 flex flex-wrap gap-5 text-sm font-medium text-slate-700">

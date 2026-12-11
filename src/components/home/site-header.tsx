@@ -22,8 +22,8 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <Link href="/#topik" className={buttonVariants({ variant: "cta" })}>
-        Mulai latihan <ArrowRightIcon aria-hidden />
+      <Link href="/tryout" className={buttonVariants({ variant: "cta" })}>
+        Mulai tryout <ArrowRightIcon aria-hidden />
       </Link>
     </header>
   );
