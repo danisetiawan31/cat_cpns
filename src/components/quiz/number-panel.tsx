@@ -16,23 +16,49 @@ type Props = {
   onClose?: () => void;
   /** Huruf opsi terakhir, untuk petunjuk tombol keyboard. */
   lastLetter?: string;
+  /** Arti tombol Enter di petunjuk keyboard. */
+  enterHint?: string;
+  /** Membaca pembahasan: warna nomor menunjukkan benar, salah, atau kosong. */
+  review?: boolean;
 };
 
 const cellClass: Record<CellState, string> = {
   done: "border-primary bg-primary text-primary-foreground",
   doubt: "border-warm bg-warm text-warm-foreground",
   idle: "border-input bg-background text-slate-700 hover:bg-primary-soft",
+  correct: "border-success bg-success text-white",
+  // Garis tebal tanpa isi penuh, supaya beda dari yang benar bukan cuma warnanya.
+  wrong: "border-2 border-destructive bg-destructive/10 text-destructive",
 };
 
-const summary: { state: CellState; label: string; cell: string; swatch: string }[] = [
+type SummaryItem = { state: CellState; label: string; cell: string; swatch: string };
+
+const workSummary: SummaryItem[] = [
   { state: "done", label: "Dijawab", cell: "dijawab", swatch: "bg-primary" },
   { state: "doubt", label: "Ragu-ragu", cell: "ragu-ragu", swatch: "bg-warm" },
   { state: "idle", label: "Belum", cell: "belum dijawab", swatch: "border border-slate-400" },
 ];
 
-const cellLabel = Object.fromEntries(summary.map((item) => [item.state, item.cell]));
+const reviewSummary: SummaryItem[] = [
+  { state: "correct", label: "Benar", cell: "benar", swatch: "bg-success" },
+  { state: "wrong", label: "Salah", cell: "salah", swatch: "border-2 border-destructive" },
+  { state: "idle", label: "Kosong", cell: "tidak dijawab", swatch: "border border-slate-400" },
+];
 
-export function NumberPanel({ states, current, onSelect, finishLabel, onFinish, onClose, lastLetter = "E" }: Props) {
+export function NumberPanel({
+  states,
+  current,
+  onSelect,
+  finishLabel,
+  onFinish,
+  onClose,
+  lastLetter = "E",
+  enterHint = "Periksa / lanjut",
+  review = false,
+}: Props) {
+  const summary = review ? reviewSummary : workSummary;
+  const cellLabel = Object.fromEntries(summary.map((item) => [item.state, item.cell]));
+
   return (
     <div className="@container h-full overflow-y-auto [scrollbar-width:thin]">
       <div className="flex flex-col gap-4 px-[26px] py-6">
@@ -96,8 +122,12 @@ export function NumberPanel({ states, current, onSelect, finishLabel, onFinish, 
         </Button>
 
         <ul className="mt-2 flex flex-col gap-2 border-t pt-5 text-[13px] text-muted-foreground max-md:hidden">
-          <Hint keys={`A – ${lastLetter}`}>Pilih jawaban</Hint>
-          <Hint keys="Enter">Periksa / lanjut</Hint>
+          {!review && (
+            <>
+              <Hint keys={`A – ${lastLetter}`}>Pilih jawaban</Hint>
+              <Hint keys="Enter">{enterHint}</Hint>
+            </>
+          )}
           <Hint keys="← →">Pindah soal</Hint>
         </ul>
       </div>

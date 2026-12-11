@@ -1,6 +1,7 @@
 import type { AnswerResult } from "../practice/types";
 
-export type CellState = "done" | "doubt" | "idle";
+// "correct" dan "wrong" hanya dipakai saat membaca pembahasan tryout.
+export type CellState = "done" | "doubt" | "idle" | "correct" | "wrong";
 
 // Keadaan satu soal selama latihan; hanya disimpan di browser.
 export type Entry = { choice: string | null; doubt: boolean; result: AnswerResult | null };
