@@ -21,15 +21,17 @@ Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 - pgTAP (`supabase test db`): uji database.
 - `@supabase/supabase-js` dan `@supabase/ssr` (versi dipaku): akses database dan sesi login.
 - Vitest: uji kode web (`npm test`).
-- Dipasang oleh shadcn/ui: Base UI, `lucide-react` (ikon), `cn` (gabung class, buatan shadcn).
+- Dipasang oleh shadcn/ui: Base UI, `lucide-react` (ikon), `cn` (gabung class, buatan shadcn), `react-resizable-panels` (panel daftar soal yang bisa digeser).
 
 ## 3. Struktur folder
 
 ```
 src/app/     halaman dan layout (App Router); alias impor `@/*` menunjuk ke `src/*`
 src/app/admin/      halaman admin; `(panel)/` berisi halaman yang butuh login admin
+src/app/komponen/   pratinjau komponen, hanya ada saat development
 src/components/ui/  komponen shadcn/ui
-src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`)
+src/components/quiz/ komponen layar soal; `home/` komponen beranda
+src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`), logika layar soal (`quiz/`)
 src/proxy.ts mengalihkan `/admin` ke halaman login bila belum masuk
 public/      aset statis
 docs/        aturan soal dan sumber materi
