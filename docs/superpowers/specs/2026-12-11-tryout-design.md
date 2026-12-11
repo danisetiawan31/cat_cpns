@@ -62,3 +62,14 @@ Akibatnya:
 - Setelah halaman ter-refresh, jawaban dan sisa waktu tetap benar.
 - Kunci jawaban tidak ada di data halaman selama mengerjakan.
 - Latihan tetap berfungsi.
+
+## Perubahan setelah poles (2026-12-11)
+
+Menggantikan bagian di atas bila berbeda.
+
+- Membuka `/tryout` menampilkan pembuka, bukan hasil lama. Hasil dan pembahasan beralamat `#hasil` dan `#pembahasan`, jadi tombol Back bekerja.
+- Lima nilai terakhir disimpan di browser peserta. Soal dan pembahasan tetap hanya untuk satu tryout terakhir.
+- Ragu-ragu adalah penanda tambahan: soalnya tetap dihitung dijawab atau belum.
+- "Keluar" saat mengerjakan meminta konfirmasi; beranda menampilkan pengingat selama tryout berjalan.
+- Bila penilaian gagal terus, tryout bisa dibuang.
+- Hasil menampilkan tiga topik terlemah dengan tautan ke Latihan; pembahasan bisa disaring.

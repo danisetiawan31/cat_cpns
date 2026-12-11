@@ -36,20 +36,20 @@ Komponen dasar (tombol, kartu, dialog, form, progress) memakai shadcn/ui, lalu d
 
 - **Soal**: teks dan gambar (kalau ada) langsung di halaman, tanpa kartu. Gambar bisa diklik untuk diperbesar.
 - **Opsi jawaban**: baris lebar penuh, huruf opsi di kiri; opsi terpilih diberi warna utama. Soal bergambar menampilkan opsi dua kolom.
-- **Timer**: kecil, di pojok atas layar tryout; berubah warna aksen saat 5 menit terakhir.
-- **Daftar nomor soal**: grid berwarna (dijawab, ragu-ragu, belum) dengan ringkasan jumlahnya.
+- **Timer**: kecil, di pojok atas layar tryout; berubah warna aksen saat 5 menit terakhir (atau seperlima waktu bila tryoutnya pendek), disertai satu kalimat pemberitahuan.
+- **Daftar nomor soal**: grid berwarna (dijawab, belum); ragu-ragu berupa titik kuning di pojok nomor. Ringkasan jumlah di atas, tombol selesai di bawah, hanya nomornya yang digulung. Ukuran nomor minimal 36 px di laptop, 44 px di HP.
 - **Tombol**: satu gaya utama dan satu gaya sekunder; tombol ajakan di beranda memakai gradasi.
-- **Halaman hasil**: skor di atas, lalu jumlah benar, salah, dan belum dijawab.
+- **Halaman hasil**: skor di atas, lalu jumlah benar, salah, dan belum dijawab. Hasil tryout menambah tiga topik yang paling perlu diulang (tombol Latih), rincian per topik, dan riwayat lima nilai.
 
 ## 5. Layar
 
 Beranda berwarna (gradasi, ikon); layar soal bersih supaya fokus ke soal. Acuan gambar ada di `docs/mockups/`.
 
-1. **Beranda** (`web-v2-1-beranda.png`): pembuka, ringkasan angka tes, kartu topik beserta jumlah soalnya, penjelasan dua mode.
+1. **Beranda** (`web-v2-1-beranda.png`): tombol utamanya "Mulai tryout", Latihan per topik tombol kedua. Isinya pembuka, ringkasan angka tes, kartu topik beserta jumlah soalnya, penjelasan dua mode.
 2. **Pilih jumlah** (Latihan): 10, 20, atau semua soal.
-3. **Layar soal** (`web-v3-*.png`): bar atas berisi tombol keluar, judul, nomor soal, dan garis kemajuan; soal di kiri; daftar nomor di kanan. Panel kanan bisa digeser (5 sampai 10 nomor per baris, lihat `acuan-panel-digeser.png`) dan ditutup; ukurannya diingat di browser.
+3. **Layar soal** (`web-v3-*.png`): bar atas berisi tombol keluar, judul, nomor soal, dan garis kemajuan (bagian yang sudah dikerjakan; tidak ada di pembahasan); soal di kiri; daftar nomor di kanan. Panel kanan bisa digeser (4 sampai 8 nomor per baris, lihat `acuan-panel-digeser.png`) dan ditutup; ukurannya diingat di browser.
 4. **Hasil latihan**: skor, lalu tombol ulangi, lihat jawaban dan pembahasan, atau pilih topik lain.
-5. **Tryout**: pembuka berisi aturan singkat, lalu layar soal yang sama dengan sisa waktu di pojok kanan atas, tanpa memilih topik. Hasilnya: nilai, jumlah benar, salah, dan kosong, rincian per topik, lalu pembahasan. Di pembahasan, daftar nomor berwarna benar, salah, atau kosong.
+5. **Tryout**: pembuka dan hasil memakai logo dan warna beranda, nilai di kartu berwarna. Pembuka berisi aturan singkat (termasuk cara menilai) dan nilai terakhir, lalu layar soal yang sama dengan sisa waktu di pojok kanan atas, tanpa memilih topik. "Keluar" bertanya dulu, dan beranda mengingatkan bila tryout masih berjalan. Hasilnya: nilai, topik yang perlu diulang, lalu pembahasan. Di pembahasan, daftar nomor berwarna benar, salah, atau kosong, dan soal bisa disaring (salah, kosong, ragu-ragu).
 6. **Catatan salah** (belum dibuat): soal yang pernah salah, dari data di browser.
 7. **Admin**: daftar soal, impor JSON, verifikasi. Di laptop menu ada di samping; impor dan form soal tersusun dua kolom. Acuan: `web-v3.figcraft`, page Admin.
 
@@ -59,12 +59,14 @@ Dirancang untuk website dulu, tetap bisa dipakai di HP. Di laptop konten ada di 
 
 - Beranda menjadi satu kolom.
 - Daftar nomor soal tertutup; dibuka lewat tombol dan tampil menimpa soal, tanpa fitur geser.
-- Di bawah soal, "Sebelumnya" dan "Ragu-ragu" sejajar, tombol utama selebar layar di bawahnya.
+- Baris tombol menempel di dasar layar: "Sebelumnya", "Ragu-ragu", dan tombol daftar soal sejajar, tombol utama selebar layar di bawahnya.
 
 ## 7. Aksesibilitas
 
 - Kontras teks terhadap latar minimal 4,5 : 1.
-- Area sentuh tombol minimal 44 × 44 px.
+- Area sentuh tombol minimal 44 × 44 px. Pengecualian: nomor soal di laptop minimal 36 px, karena dipakai dengan tetikus dan harus muat 100 nomor.
+- Garis kontrol (lingkaran pilihan) berkontras minimal 3 : 1.
+- Saat soal berganti, fokus pindah ke judul soal supaya pembaca layar membacakannya.
 - Benar dan salah tidak hanya dibedakan dengan warna; selalu ada ikon atau kata.
 - Bisa dipakai dengan keyboard (Tab, Enter) di laptop.
 
@@ -86,3 +88,5 @@ Isi baris baru setiap kali aturan di atas diubah.
 | 2026-12-11 | Bagian 4 dan 5: layar peserta, daftar nomor soal bisa digeser | Mengikuti mockup yang disetujui; pemilik proyek memilih layar soal yang bersih dan daftar nomor yang muat untuk 90 soal lebih. |
 | 2026-12-11 | Bagian 6: website dulu, bukan HP dulu | Pemilik proyek mengutamakan tampilan website; HP tetap harus nyaman dipakai. |
 | 2026-12-11 | Bagian 5: layar tryout | Tryout sudah dibuat; rincian per topik membantu peserta tahu materi yang perlu diulang. |
+| 2026-12-11 | Bagian 4 sampai 6: poles tryout | Peserta tidak lagi kehilangan waktu tanpa sadar, tahu cara penilaian, dan diarahkan ke topik yang lemah. Di HP tombol terjangkau jempol. |
+| 2026-12-11 | Bagian 4, 5, dan 7: Tryout jadi tombol utama, identitas halaman, aksesibilitas | Tryout adalah fitur utama. Pembuka dan hasil sebelumnya tidak terlihat sebagai bagian dari web ini. Lingkaran pilihan dan nomor soal terlalu samar dan kecil. |
