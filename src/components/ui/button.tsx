@@ -8,6 +8,7 @@ const variants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        cta: "rounded-xl bg-linear-to-br from-primary to-[#4f46e5] font-semibold text-primary-foreground shadow-[0_10px_24px_-8px_rgb(37_99_235/0.55)] hover:brightness-110",
         outline:
           "border-input bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
