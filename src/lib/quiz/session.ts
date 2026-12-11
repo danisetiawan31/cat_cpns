@@ -1,0 +1,16 @@
+import type { AnswerResult } from "../practice/types";
+
+export type CellState = "done" | "doubt" | "idle";
+
+// Keadaan satu soal selama latihan; hanya disimpan di browser.
+export type Entry = { choice: string | null; doubt: boolean; result: AnswerResult | null };
+
+export function cellState(entry: Entry): CellState {
+  if (entry.doubt) return "doubt";
+  return entry.result ? "done" : "idle";
+}
+
+export function summarize(entries: Entry[], correctScore: number) {
+  const correct = entries.filter((entry) => entry.result && entry.choice === entry.result.answerKey).length;
+  return { correct, total: entries.length, score: correct * correctScore };
+}
