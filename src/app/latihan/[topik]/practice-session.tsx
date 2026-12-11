@@ -1,14 +1,14 @@
 "use client";
 
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import { DoubtButton } from "@/components/quiz/doubt-button";
 import { ExplanationBox } from "@/components/quiz/explanation-box";
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
+import { KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
@@ -140,12 +140,42 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
           finishLabel="Selesai latihan"
           onFinish={() => setFinished(true)}
           onClose={close}
-          lastLetter={question.options.at(-1)?.letter}
         />
       )}
     >
-      <div ref={top}>
-        <QuestionView number={current + 1} total={questions.length} question={question}>
+      <div ref={top} className="flex flex-1 flex-col">
+        <QuestionView
+          number={current + 1}
+          total={questions.length}
+          question={question}
+          actions={
+            <>
+              <QuizActions>
+                {/* Di HP: tombol utama selebar layar di baris bawah. */}
+                <Button variant="outline" disabled={current === 0} onClick={() => go(current - 1)} className="max-sm:flex-1">
+                  Sebelumnya
+                </Button>
+                <DoubtButton checked={entry.doubt} onToggle={() => update(current, { doubt: !entry.doubt })} />
+                {entry.result ? (
+                  <Button className="ml-auto min-w-30 max-sm:order-last max-sm:w-full" onClick={next}>
+                    {last ? "Lihat hasil" : "Lanjut"}
+                  </Button>
+                ) : (
+                  <Button
+                    className="ml-auto min-w-30 max-sm:order-last max-sm:w-full"
+                    disabled={!entry.choice || checking !== null}
+                    onClick={() => void check()}
+                  >
+                    {checking === current ? "Memeriksa..." : "Periksa jawaban"}
+                  </Button>
+                )}
+              </QuizActions>
+              <KeyboardHint>
+                tekan A sampai {question.options.at(-1)?.letter} untuk memilih, Enter untuk periksa atau lanjut.
+              </KeyboardHint>
+            </>
+          }
+        >
           <OptionList
             // Tiap soal punya pilihannya sendiri.
             key={question.id}
@@ -162,38 +192,6 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
               {failure.message}
             </p>
           )}
-          <QuizActions>
-            {/* Di HP: tombol utama selebar layar di baris bawah. */}
-            <Button
-              variant="outline"
-              disabled={current === 0}
-              onClick={() => go(current - 1)}
-              className="max-sm:h-11 max-sm:flex-1"
-            >
-              <ArrowLeftIcon /> Sebelumnya
-            </Button>
-            <Button
-              variant="outline"
-              aria-pressed={entry.doubt}
-              onClick={() => update(current, { doubt: !entry.doubt })}
-              className="max-sm:h-11 max-sm:flex-1 aria-pressed:border-warm aria-pressed:bg-warm aria-pressed:text-warm-foreground"
-            >
-              Ragu-ragu
-            </Button>
-            {entry.result ? (
-              <Button className="ml-auto max-sm:order-last max-sm:h-11 max-sm:w-full" onClick={next}>
-                {last ? "Lihat hasil" : "Soal berikutnya"} <ArrowRightIcon />
-              </Button>
-            ) : (
-              <Button
-                className="ml-auto max-sm:order-last max-sm:h-11 max-sm:w-full"
-                disabled={!entry.choice || checking !== null}
-                onClick={() => void check()}
-              >
-                {checking === current ? "Memeriksa..." : "Periksa jawaban"}
-              </Button>
-            )}
-          </QuizActions>
         </QuestionView>
       </div>
     </QuizLayout>

@@ -5,7 +5,7 @@ import { toPublicQuestion } from "@/lib/practice/select";
 import type { AnswerResult } from "@/lib/practice/types";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getTopicInfo } from "@/lib/topics";
-import { pickBalanced, tryoutDuration } from "./select";
+import { pickBalanced, topicShares, tryoutDuration } from "./select";
 import type { TryoutPaper } from "./types";
 
 // Semua pembacaan di file ini dibatasi ke soal berstatus 'verified'.
@@ -62,6 +62,13 @@ export async function getTryoutInfo() {
     durationSeconds: tryoutDuration(questionCount, testType),
     fullCount: testType.questionCount,
     correctScore: testType.correctScore,
+    // Hanya topik yang punya soal; urut kode.
+    topics: topicShares(bank.items, testType.questionCount).map(({ topicCode, min, max }) => ({
+      code: topicCode,
+      name: bank.topicNames.get(topicCode) ?? topicCode,
+      min,
+      max,
+    })),
   };
 }
 

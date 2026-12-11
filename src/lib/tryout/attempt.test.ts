@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   answer,
+  byPointsLost,
   createAttempt,
   dayLabel,
+  doubtSummary,
   finish,
   formatClock,
   grade,
+  paceLabel,
   parseAttempt,
   reviewIndices,
   secondsLeft,
@@ -193,8 +196,8 @@ describe("grade", () => {
       score: 5,
       maxScore: 15,
       topics: [
-        { code: "T01", name: "Topik T01", correct: 0, total: 1 },
-        { code: "T02", name: "Topik T02", correct: 1, total: 2 },
+        { code: "T01", name: "Topik T01", correct: 0, total: 1, wrong: 0, empty: 1 },
+        { code: "T02", name: "Topik T02", correct: 1, total: 2, wrong: 1, empty: 0 },
       ],
     });
   });
@@ -244,8 +247,34 @@ describe("reviewIndices", () => {
     ["all", [0, 1, 2, 3]],
     ["wrong", [1]],
     ["empty", [2]],
+    ["missed", [1, 2]],
     ["doubt", [0]],
   ] as const)("saringan %s", (filter, expected) => {
     expect(reviewIndices(attempt, filter)).toEqual(expected);
+  });
+
+  it("menghitung berapa tebakan ragu-ragu yang ternyata benar", () => {
+    expect(doubtSummary(attempt)).toEqual({ total: 1, correct: 1 });
+  });
+});
+
+describe("byPointsLost", () => {
+  const topic = (code: string, correct: number, total: number) => ({ code, name: code, correct, total });
+
+  it("mendahulukan topik yang paling banyak tidak benar, lalu urutan kode", () => {
+    const topics = [topic("T03", 7, 8), topic("T01", 2, 8), topic("T04", 3, 9), topic("T02", 2, 8)];
+
+    expect(byPointsLost(topics).map((item) => item.code)).toEqual(["T01", "T02", "T04", "T03"]);
+  });
+});
+
+describe("paceLabel", () => {
+  it.each([
+    [3730, 93, "40 detik per soal tersisa"],
+    [600, 4, "2 menit per soal tersisa"],
+    [600, 0, null],
+    [0, 5, null],
+  ])("sisa %i detik untuk %i soal", (left, unanswered, label) => {
+    expect(paceLabel(left, unanswered)).toBe(label);
   });
 });

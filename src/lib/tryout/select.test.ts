@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickBalanced, tryoutDuration } from "./select";
+import { pickBalanced, topicShares, tryoutDuration } from "./select";
 
 type Item = { id: string; topicCode: string };
 
@@ -55,6 +55,33 @@ describe("pickBalanced", () => {
     const changes = topics.filter((topic, i) => i > 0 && topic !== topics[i - 1]).length;
 
     expect(changes).toBeGreaterThan(10);
+  });
+});
+
+describe("topicShares", () => {
+  const share = (topicCode: string, min: number, max = min) => ({ topicCode, min, max });
+
+  it("100 soal dari 12 topik penuh: tiap topik 8 atau 9", () => {
+    const shares = topicShares(bank(Array(12).fill(20)), 100);
+
+    expect(shares).toHaveLength(12);
+    expect(shares[0]).toEqual(share("T0", 8, 9));
+  });
+
+  it("memakai semua soal bila jumlahnya kurang", () => {
+    expect(topicShares(bank([2, 1, 1]), 100)).toEqual([share("T0", 2), share("T1", 1), share("T2", 1)]);
+  });
+
+  it("tidak memakai rentang bila terbagi pas", () => {
+    expect(topicShares(bank([20, 20]), 10)).toEqual([share("T0", 5), share("T1", 5)]);
+  });
+
+  it("kekurangan satu topik dibagi ke topik lain", () => {
+    expect(topicShares(bank([2, 20, 20]), 11)).toEqual([share("T0", 2), share("T1", 4, 5), share("T2", 4, 5)]);
+  });
+
+  it("memberi daftar kosong bila tidak ada soal", () => {
+    expect(topicShares([], 100)).toEqual([]);
   });
 });
 

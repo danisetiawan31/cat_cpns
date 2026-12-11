@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PANEL_MAX, PANEL_MIN, clampPanelWidth, readPanelPrefs } from "./panel";
+import { PANEL_DEFAULT, PANEL_MAX, PANEL_MIN, clampPanelWidth, readPanelPrefs } from "./panel";
 
 describe("clampPanelWidth", () => {
   it("menahan lebar di antara batas bawah dan atas", () => {
@@ -8,13 +8,13 @@ describe("clampPanelWidth", () => {
     expect(clampPanelWidth(300)).toBe(300);
   });
 
-  it("memakai lebar penuh bila angkanya tidak sah", () => {
-    expect(clampPanelWidth(Number.NaN)).toBe(PANEL_MAX);
+  it("memakai lebar bawaan bila angkanya tidak sah", () => {
+    expect(clampPanelWidth(Number.NaN)).toBe(PANEL_DEFAULT);
   });
 });
 
 describe("readPanelPrefs", () => {
-  const bawaan = { width: 408, open: true };
+  const bawaan = { width: 340, open: true };
 
   it("memakai bawaan bila belum ada simpanan atau isinya rusak", () => {
     expect(readPanelPrefs(null)).toEqual(bawaan);

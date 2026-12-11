@@ -56,12 +56,17 @@ type Props = {
 
 const OpenListContext = createContext<{ label: string; open: () => void } | null>(null);
 
+/** Petunjuk tombol keyboard di bawah baris tombol; hanya di layar lebar. */
+export function KeyboardHint({ children }: { children: ReactNode }) {
+  return <p className="text-xs text-muted-foreground max-md:hidden">Keyboard: {children}</p>;
+}
+
 /** Baris tombol di bawah soal. Di HP menempel di dasar layar, lengkap dengan tombol daftar soal. */
 export function QuizActions({ children }: { children: ReactNode }) {
   const list = useContext(OpenListContext);
 
   return (
-    <div className="mt-2 flex flex-wrap gap-3 border-t pt-4 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:-mb-6 max-sm:gap-2 max-sm:bg-background max-sm:px-4 max-sm:py-3">
+    <div className="flex flex-wrap gap-2.5 md:*:h-10 max-sm:sticky max-sm:mt-auto max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:-mb-6 max-sm:gap-2 max-sm:border-t max-sm:bg-background max-sm:px-4 max-sm:py-3">
       {children}
       {list && (
         <Button variant="outline" className="size-11 px-0 sm:hidden" aria-label={list.label} onClick={list.open}>
@@ -93,8 +98,8 @@ export function QuizLayout({ topBar, children, panel, openLabel }: Props) {
         {topBar}
         <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 border-t-0">
           <ResizablePanel id="soal">
-            <main className="h-full overflow-y-auto">
-              <div className="mx-auto flex w-full max-w-206 flex-col gap-4 px-4 py-6 md:px-6 md:py-10">
+            <main className="h-full overflow-y-auto bg-muted">
+              <div className="mx-auto flex w-full max-w-206 flex-col gap-4 px-4 py-6 max-sm:min-h-full md:px-6 md:py-7">
                 {(desktop === false || (desktop && !prefs.open)) && (
                   <Button
                     variant="outline"
@@ -126,7 +131,7 @@ export function QuizLayout({ topBar, children, panel, openLabel }: Props) {
 
         {desktop === false && (
           <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetContent showCloseButton={false} className="gap-0 bg-muted data-[side=right]:w-[85%]">
+            <SheetContent showCloseButton={false} className="gap-0 bg-background data-[side=right]:w-[85%]">
               <SheetTitle className="sr-only">Daftar soal</SheetTitle>
               {panel({ close: () => setSheetOpen(false), overlay: true })}
             </SheetContent>
@@ -153,7 +158,7 @@ function DockedPanel({ prefs, children }: { prefs: PanelPrefs; children: ReactNo
         if (previous) savePrefs({ open: true, width: clampPanelWidth(size.inPixels) });
       }}
     >
-      <aside aria-label="Daftar soal" className="h-full bg-muted">
+      <aside aria-label="Daftar soal" className="h-full bg-background">
         {children}
       </aside>
     </ResizablePanel>

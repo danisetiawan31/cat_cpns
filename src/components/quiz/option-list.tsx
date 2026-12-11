@@ -14,6 +14,8 @@ type Props = {
   answerKey?: string | null;
   disabled?: boolean;
   twoColumns?: boolean;
+  /** Menulis "Tersimpan" di pilihan terpilih, untuk ujian yang menyimpan begitu dipilih. */
+  savedMark?: boolean;
 };
 
 type State = "idle" | "selected" | "correct" | "wrong";
@@ -25,15 +27,23 @@ const rowClass: Record<State, string> = {
   wrong: "border-destructive bg-destructive/5 ring-1 ring-destructive",
 };
 
-// Setelah diperiksa, bulatan berbentuk cincin tebal sesuai hasilnya.
-const dotClass: Record<State, string> = {
-  idle: "",
-  selected: "",
-  correct: "border-[6px] border-success bg-background data-checked:border-success data-checked:bg-background",
-  wrong: "border-[6px] border-destructive bg-background data-checked:border-destructive data-checked:bg-background",
+// Huruf opsi di dalam bulatan; bulatannya terisi sesuai keadaan.
+const bubbleClass: Record<State, string> = {
+  idle: "border-slate-500 text-slate-700",
+  selected: "border-primary bg-primary text-white",
+  correct: "border-success bg-success text-white",
+  wrong: "border-destructive bg-destructive text-white",
 };
 
-export function OptionList({ options, value, onChange, answerKey = null, disabled = false, twoColumns = false }: Props) {
+export function OptionList({
+  options,
+  value,
+  onChange,
+  answerKey = null,
+  disabled = false,
+  twoColumns = false,
+  savedMark = false,
+}: Props) {
   const checked = answerKey !== null;
 
   return (
@@ -60,13 +70,23 @@ export function OptionList({ options, value, onChange, answerKey = null, disable
           <label
             key={option.letter}
             className={cn(
-              "flex min-h-13 items-center gap-3.5 rounded-xl border bg-background px-4 py-3 transition-colors",
+              "flex min-h-12 items-center gap-3.5 rounded-lg border bg-background py-2.5 pr-4 pl-3.5 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
               rowClass[state],
               !checked && !disabled && "cursor-pointer hover:border-primary/50",
             )}
           >
-            <RadioGroupItem value={option.letter} className={cn("size-5 border-slate-500", dotClass[state])} />
-            <span className="shrink-0 text-[15px] font-semibold text-muted-foreground">{option.letter}.</span>
+            {/* Radionya tetap ada untuk keyboard dan pembaca layar; yang terlihat bulatan hurufnya. */}
+            <span className="sr-only">
+              <RadioGroupItem value={option.letter} />
+            </span>
+            <span
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-[13px] font-bold",
+                bubbleClass[state],
+              )}
+            >
+              {option.letter}
+            </span>
             <span className="min-w-0 flex-1 break-words">
               {option.text}
               {option.imageUrl && (
@@ -74,6 +94,9 @@ export function OptionList({ options, value, onChange, answerKey = null, disable
                 <img src={option.imageUrl} alt={`Gambar opsi ${option.letter}`} className="mt-2 max-h-40 rounded-md" />
               )}
             </span>
+            {state === "selected" && savedMark && (
+              <span className="shrink-0 text-xs font-semibold text-primary">Tersimpan</span>
+            )}
             {state === "correct" && (
               <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-success">
                 <CheckIcon className="size-4" aria-hidden /> Benar

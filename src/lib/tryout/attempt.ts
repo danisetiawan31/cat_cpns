@@ -140,6 +140,7 @@ export function timeUsedLabel(attempt: Attempt): string {
 }
 
 export type TopicScore = { code: string; name: string; correct: number; total: number };
+export type TopicResult = TopicScore & { wrong: number; empty: number };
 
 /** Topik yang paling perlu diulang: persentase benar terendah, lalu yang paling banyak salahnya. */
 export function weakestTopics(topics: TopicScore[], limit = 3): TopicScore[] {
@@ -150,7 +151,34 @@ export function weakestTopics(topics: TopicScore[], limit = 3): TopicScore[] {
     .slice(0, limit);
 }
 
-export type ReviewFilter = "all" | "wrong" | "empty" | "doubt";
+/** Topik yang paling banyak kehilangan poin di depan. */
+export function byPointsLost<T extends TopicScore>(topics: T[]): T[] {
+  const missed = (topic: T) => topic.total - topic.correct;
+  return [...topics].sort((a, b) => missed(b) - missed(a) || a.code.localeCompare(b.code));
+}
+
+/** Waktu yang tersedia untuk tiap soal yang belum dijawab; null bila tidak ada artinya lagi. */
+export function paceLabel(left: number, unanswered: number): string | null {
+  if (left <= 0 || unanswered <= 0) return null;
+  const seconds = Math.floor(left / unanswered);
+  return `${seconds < 120 ? `${seconds} detik` : `${Math.floor(seconds / 60)} menit`} per soal tersisa`;
+}
+
+/** Berapa soal bertanda ragu-ragu, dan berapa di antaranya ternyata benar. */
+export function doubtSummary(attempt: Attempt) {
+  let total = 0;
+  let correct = 0;
+  attempt.paper.questions.forEach((question, index) => {
+    const key = attempt.results?.[question.id]?.answerKey;
+    const { choice, doubt } = attempt.answers[index];
+    if (!key || !doubt) return;
+    total++;
+    if (choice === key) correct++;
+  });
+  return { total, correct };
+}
+
+export type ReviewFilter = "all" | "missed" | "wrong" | "empty" | "doubt";
 
 /** Nomor soal (mulai dari 0) yang tampil di pembahasan untuk saringan tertentu. */
 export function reviewIndices(attempt: Attempt, filter: ReviewFilter): number[] {
@@ -159,6 +187,7 @@ export function reviewIndices(attempt: Attempt, filter: ReviewFilter): number[] 
     const { choice, doubt } = attempt.answers[index];
     const match = {
       all: true,
+      missed: Boolean(key && choice !== key),
       // Soal yang sudah ditarik tidak punya kunci: bukan salah, bukan kosong.
       wrong: Boolean(key && choice && choice !== key),
       empty: Boolean(key && !choice),
@@ -170,7 +199,7 @@ export function reviewIndices(attempt: Attempt, filter: ReviewFilter): number[] 
 
 export function grade(attempt: Attempt) {
   const { questions, correctScore } = attempt.paper;
-  const topics = new Map<string, TopicScore>();
+  const topics = new Map<string, TopicResult>();
   let correct = 0;
   let wrong = 0;
   let empty = 0;
@@ -185,16 +214,23 @@ export function grade(attempt: Attempt) {
       name: question.topicName,
       correct: 0,
       total: 0,
+      wrong: 0,
+      empty: 0,
     };
     topics.set(topic.code, topic);
     topic.total++;
 
     const { choice } = attempt.answers[index];
-    if (!choice) empty++;
-    else if (choice === result.answerKey) {
+    if (!choice) {
+      empty++;
+      topic.empty++;
+    } else if (choice === result.answerKey) {
       correct++;
       topic.correct++;
-    } else wrong++;
+    } else {
+      wrong++;
+      topic.wrong++;
+    }
   });
 
   return {

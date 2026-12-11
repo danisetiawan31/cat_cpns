@@ -5,22 +5,19 @@ import { XIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import type { CellState } from "@/lib/quiz/session";
 
 type Props = {
   states: CellState[];
-  /** Soal yang ditandai ragu-ragu; penandanya menempel di atas warna statusnya. */
+  /** Soal yang ditandai ragu-ragu. */
   doubts?: boolean[];
   current: number;
   onSelect: (index: number) => void;
   finishLabel: string;
   onFinish: () => void;
   onClose?: () => void;
-  /** Huruf opsi terakhir, untuk petunjuk tombol keyboard. */
-  lastLetter?: string;
-  /** Arti tombol Enter di petunjuk keyboard. */
-  enterHint?: string;
+  /** Satu kalimat di bawah tombol selesai. */
+  note?: string;
   /** Membaca pembahasan: warna nomor menunjukkan benar, salah, atau kosong. */
   review?: boolean;
 };
@@ -33,19 +30,26 @@ const cellClass: Record<CellState, string> = {
   wrong: "border-2 border-destructive bg-destructive/10 text-destructive",
 };
 
-type SummaryItem = { state: CellState | "doubt"; label: string; cell: string; swatch: string };
+type SummaryItem = { state: CellState | "doubt"; label: string; swatch: string };
 
 const workSummary: SummaryItem[] = [
-  { state: "done", label: "Dijawab", cell: "dijawab", swatch: "bg-primary" },
-  { state: "doubt", label: "Ragu-ragu", cell: "ragu-ragu", swatch: "rounded-full border border-warm-foreground bg-warm" },
-  { state: "idle", label: "Belum", cell: "belum dijawab", swatch: "border border-slate-400" },
+  { state: "done", label: "dijawab", swatch: "bg-primary" },
+  { state: "doubt", label: "ragu-ragu", swatch: "border border-warm-foreground bg-warm" },
+  { state: "idle", label: "belum", swatch: "border border-slate-500" },
 ];
 
 const reviewSummary: SummaryItem[] = [
-  { state: "correct", label: "Benar", cell: "benar", swatch: "bg-success" },
-  { state: "wrong", label: "Salah", cell: "salah", swatch: "border-2 border-destructive" },
-  { state: "idle", label: "Kosong", cell: "tidak dijawab", swatch: "border border-slate-400" },
+  { state: "correct", label: "benar", swatch: "bg-success" },
+  { state: "wrong", label: "salah", swatch: "border-2 border-destructive" },
+  { state: "idle", label: "kosong", swatch: "border border-slate-500" },
 ];
+
+const cellLabel: Record<CellState, string> = {
+  done: "dijawab",
+  idle: "belum dijawab",
+  correct: "benar",
+  wrong: "salah",
+};
 
 export function NumberPanel({
   states,
@@ -55,112 +59,85 @@ export function NumberPanel({
   finishLabel,
   onFinish,
   onClose,
-  lastLetter = "E",
-  enterHint = "Periksa / lanjut",
+  note,
   review = false,
 }: Props) {
-  const summary = review ? reviewSummary : workSummary;
   const currentCell = useRef<HTMLButtonElement>(null);
-  // Dengan 100 soal daftarnya digulung; nomor yang sedang dibuka harus langsung terlihat.
+  // Dengan 100 soal daftarnya bisa digulung; nomor yang sedang dibuka harus langsung terlihat.
   useEffect(() => {
     // Dengan kurung kurawal: di Chrome baru scrollIntoView mengembalikan Promise,
     // yang akan dikira React sebagai fungsi pembersih.
     currentCell.current?.scrollIntoView({ block: "nearest" });
   }, [current]);
-  const cellLabel = Object.fromEntries(summary.map((item) => [item.state, item.cell]));
-  // Ragu-ragu dihitung terpisah: soal yang sama tetap masuk "Dijawab" atau "Belum".
+
+  // Saat mengerjakan, soal ragu-ragu dihitung di kelompoknya sendiri, jadi ketiga angka berjumlah semua soal.
   const count = (key: SummaryItem["state"]) =>
-    key === "doubt" ? (doubts?.filter(Boolean).length ?? 0) : states.filter((state) => state === key).length;
+    key === "doubt"
+      ? (doubts?.filter(Boolean).length ?? 0)
+      : states.filter((state, index) => state === key && (review || !doubts?.[index])).length;
 
   return (
-    <div className="@container h-full overflow-y-auto [scrollbar-width:thin]">
+    <div className="h-full overflow-y-auto [scrollbar-width:thin]">
       {/* Hanya daftar nomor yang digulung; ringkasan dan tombol selesai selalu terlihat. */}
-      <div className="flex max-h-full flex-col gap-4 px-[26px] py-6">
-        <div className="flex min-h-8 items-center gap-2">
-          <h2 className="text-sm font-semibold">Daftar soal</h2>
-          <span className="ml-auto text-[13px] text-muted-foreground @max-[17rem]:hidden">{states.length} soal</span>
+      <div className="flex max-h-full flex-col gap-3.5 px-4 py-5">
+        <div className="flex min-h-8 items-center justify-between gap-2">
+          <h2 className="text-[15px] font-bold">Daftar soal</h2>
           {onClose && (
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={onClose}
-              aria-label="Tutup daftar soal"
-              className="@max-[17rem]:ml-auto"
-            >
+            <Button variant="outline" size="icon" onClick={onClose} aria-label="Tutup daftar soal">
               <XIcon />
             </Button>
           )}
         </div>
 
-        {/* Panel sempit: ringkasan jadi daftar; panel lebar: tiga kotak. */}
-        <dl className="flex flex-col gap-1 @min-[19rem]:grid @min-[19rem]:grid-cols-3 @min-[19rem]:gap-2">
-          {summary.map((item) => (
-            <div
-              key={item.state}
-              className="flex flex-row-reverse items-center justify-end gap-1 text-xs text-muted-foreground @min-[19rem]:flex-col-reverse @min-[19rem]:justify-center @min-[19rem]:rounded-lg @min-[19rem]:border @min-[19rem]:bg-background @min-[19rem]:py-2.5"
-            >
-              <dt className="flex items-center gap-1.5">
-                <span className={cn("size-2.5 rounded-[3px] @max-[19rem]:hidden", item.swatch)} aria-hidden />
-                <span className="@max-[19rem]:lowercase">{item.label}</span>
+        <dl className="grid grid-cols-3 gap-2 border-b pb-3">
+          {(review ? reviewSummary : workSummary).map((item) => (
+            <div key={item.state} className="flex flex-col-reverse">
+              <dt className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+                <span className={cn("size-2.5 shrink-0 rounded-full", item.swatch)} aria-hidden />
+                {item.label}
               </dt>
-              <dd className="flex items-center gap-1.5 @min-[19rem]:text-xl @min-[19rem]:font-bold @min-[19rem]:text-foreground">
-                <span className={cn("size-2.5 rounded-[3px] @min-[19rem]:hidden", item.swatch)} aria-hidden />
-                {count(item.state)}
-              </dd>
+              <dd className="text-xl font-bold tabular-nums">{count(item.state)}</dd>
             </div>
           ))}
         </dl>
 
-        <ol className="-m-1.5 grid min-h-14 content-start overflow-y-auto p-1.5 [scrollbar-width:thin] grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-[5px] max-md:grid-cols-[repeat(auto-fill,minmax(44px,1fr))]">
-          {states.map((state, index) => (
-            <li key={index}>
-              <button
-                ref={index === current ? currentCell : undefined}
-                type="button"
-                onClick={() => onSelect(index)}
-                aria-label={`Soal ${index + 1}, ${cellLabel[state]}${doubts?.[index] ? ", ragu-ragu" : ""}`}
-                aria-current={index === current ? "step" : undefined}
-                className={cn(
-                  "relative flex aspect-square w-full cursor-pointer items-center justify-center rounded-md border text-xs font-semibold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  cellClass[state],
-                  index === current && "border-foreground ring-1 ring-foreground",
-                )}
-              >
-                {index + 1}
-                {doubts?.[index] && (
-                  <span
-                    className="absolute -top-1 -right-1 size-2.5 rounded-full border border-warm-foreground bg-warm"
-                    aria-hidden
-                  />
-                )}
-              </button>
-            </li>
-          ))}
+        <ol className="-m-1.5 grid min-h-14 grid-cols-[repeat(auto-fill,minmax(26px,1fr))] content-start gap-[5px] overflow-y-auto p-1.5 [scrollbar-width:thin] max-md:grid-cols-[repeat(auto-fill,minmax(44px,1fr))]">
+          {states.map((state, index) => {
+            const doubt = doubts?.[index] ?? false;
+            return (
+              <li key={index}>
+                <button
+                  ref={index === current ? currentCell : undefined}
+                  type="button"
+                  onClick={() => onSelect(index)}
+                  aria-label={`Soal ${index + 1}, ${cellLabel[state]}${doubt ? ", ragu-ragu" : ""}`}
+                  aria-current={index === current ? "step" : undefined}
+                  className={cn(
+                    "relative flex aspect-square w-full cursor-pointer items-center justify-center rounded-md border text-[11px] font-semibold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:text-xs",
+                    cellClass[state],
+                    doubt && !review && "border-amber-500 bg-warm text-warm-foreground hover:bg-warm",
+                    index === current && "border-foreground ring-1 ring-foreground",
+                  )}
+                >
+                  {index + 1}
+                  {/* Di pembahasan warna sudah dipakai untuk benar-salah, jadi ragu-ragu berupa titik. */}
+                  {doubt && review && (
+                    <span
+                      className="absolute -top-1 -right-1 size-2.5 rounded-full border border-warm-foreground bg-warm"
+                      aria-hidden
+                    />
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ol>
 
-        <Button variant="outline" onClick={onFinish}>
+        <Button variant="outline" onClick={onFinish} className="shrink-0 md:h-10">
           {finishLabel}
         </Button>
-
-        <ul className="mt-2 flex flex-col gap-2 border-t pt-5 text-[13px] text-muted-foreground max-md:hidden">
-          {!review && (
-            <>
-              <Hint keys={`A – ${lastLetter}`}>Pilih jawaban</Hint>
-              <Hint keys="Enter">{enterHint}</Hint>
-            </>
-          )}
-          <Hint keys="← →">Pindah soal</Hint>
-        </ul>
+        {note && <p className="-mt-1 text-xs text-muted-foreground">{note}</p>}
       </div>
     </div>
-  );
-}
-
-function Hint({ keys, children }: { keys: string; children: string }) {
-  return (
-    <li className="flex items-center gap-2.5">
-      <Kbd className="h-6 min-w-14 border bg-background">{keys}</Kbd>
-      {children}
-    </li>
   );
 }

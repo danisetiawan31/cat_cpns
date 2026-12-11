@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ExplanationBox } from "@/components/quiz/explanation-box";
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
+import { KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
@@ -19,19 +18,22 @@ type Props = {
   attempt: Attempt;
   results: Record<string, AnswerResult>;
   initialFilter: ReviewFilter;
+  /** Soal yang dibuka pertama, bila dipilih dari peta jawaban. */
+  initialIndex?: number;
   onBack: () => void;
 };
 
 const filters: { value: ReviewFilter; label: string }[] = [
   { value: "all", label: "Semua" },
+  { value: "missed", label: "Salah dan kosong" },
   { value: "wrong", label: "Salah" },
   { value: "empty", label: "Kosong" },
   { value: "doubt", label: "Ragu-ragu" },
 ];
 
-export function TryoutReview({ attempt, results, initialFilter, onBack }: Props) {
+export function TryoutReview({ attempt, results, initialFilter, initialIndex, onBack }: Props) {
   const [filter, setFilter] = useState(initialFilter);
-  const [current, setCurrent] = useState(() => reviewIndices(attempt, initialFilter)[0] ?? 0);
+  const [current, setCurrent] = useState(() => initialIndex ?? reviewIndices(attempt, initialFilter)[0] ?? 0);
   const top = useRef<HTMLDivElement>(null);
 
   const { questions } = attempt.paper;
@@ -105,7 +107,7 @@ export function TryoutReview({ attempt, results, initialFilter, onBack }: Props)
         />
       )}
     >
-      <div ref={top}>
+      <div ref={top} className="flex flex-1 flex-col">
         <div role="group" aria-label="Saring pembahasan" className="mb-5 flex flex-wrap gap-2">
           {filters.map((item) => {
             const count = reviewIndices(attempt, item.value).length;
@@ -117,14 +119,32 @@ export function TryoutReview({ attempt, results, initialFilter, onBack }: Props)
                 aria-pressed={filter === item.value}
                 disabled={count === 0}
                 onClick={() => applyFilter(item.value)}
-                className="rounded-full px-4 tabular-nums aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                className="rounded-full px-4 tabular-nums aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground md:h-8"
               >
                 {item.label} ({count})
               </Button>
             );
           })}
         </div>
-        <QuestionView number={current + 1} total={questions.length} question={question} topic={question.topicName}>
+        <QuestionView
+          number={current + 1}
+          total={questions.length}
+          question={question}
+          topic={question.topicName}
+          actions={
+            <>
+              <QuizActions>
+                <Button variant="outline" disabled={position <= 0} onClick={() => move(-1)} className="max-sm:flex-1">
+                  Sebelumnya
+                </Button>
+                <Button className="ml-auto min-w-30 max-sm:flex-1" onClick={next}>
+                  {last ? "Ke hasil" : "Berikutnya"}
+                </Button>
+              </QuizActions>
+              <KeyboardHint>panah kiri dan kanan untuk pindah soal.</KeyboardHint>
+            </>
+          }
+        >
           <OptionList
             key={question.id}
             options={question.options}
@@ -138,19 +158,6 @@ export function TryoutReview({ attempt, results, initialFilter, onBack }: Props)
           {result && !choice && <p className="text-sm text-muted-foreground">Kamu tidak menjawab soal ini.</p>}
           {doubt && <p className="text-sm text-muted-foreground">Tadi kamu menandai soal ini ragu-ragu.</p>}
           {result && <ExplanationBox explanation={result.explanation} source={result.source} />}
-          <QuizActions>
-            <Button
-              variant="outline"
-              disabled={position <= 0}
-              onClick={() => move(-1)}
-              className="max-sm:h-11 max-sm:flex-1"
-            >
-              <ArrowLeftIcon /> Sebelumnya
-            </Button>
-            <Button className="ml-auto max-sm:h-11 max-sm:flex-1" onClick={next}>
-              {last ? "Ke hasil" : "Berikutnya"} <ArrowRightIcon />
-            </Button>
-          </QuizActions>
         </QuestionView>
       </div>
     </QuizLayout>

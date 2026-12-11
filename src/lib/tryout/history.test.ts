@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addScore, parseHistory } from "./history";
+import { addScore, parseHistory, scoreChange } from "./history";
 
 const record = (endsAt: number, score = 5) => ({ endsAt, finishedAt: endsAt - 1, score, maxScore: 20 });
 
@@ -21,6 +21,26 @@ describe("addScore", () => {
     const history = [record(2), record(1)];
 
     expect(addScore(history, record(1))).toBe(history);
+  });
+});
+
+describe("scoreChange", () => {
+  it("membandingkan dengan tryout tepat sebelumnya", () => {
+    const history = [record(3, 15), record(2, 5), record(1, 20)];
+
+    expect(scoreChange(history, record(3, 15))).toBe(10);
+  });
+
+  it("tetap jalan sebelum tryout ini tercatat", () => {
+    expect(scoreChange([record(1, 20)], record(2, 15))).toBe(-5);
+  });
+
+  it("tidak ada pembanding bila ini yang pertama", () => {
+    expect(scoreChange([record(1)], record(1))).toBeNull();
+  });
+
+  it("tidak membandingkan tryout yang nilai maksimalnya beda", () => {
+    expect(scoreChange([{ ...record(1), maxScore: 500 }], record(2))).toBeNull();
   });
 });
 

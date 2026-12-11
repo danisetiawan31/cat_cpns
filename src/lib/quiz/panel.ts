@@ -1,13 +1,14 @@
-// Lebar panel daftar soal (px): 228 memuat 4 nomor per baris, 408 memuat 8.
+// Lebar panel daftar soal (px): 228 memuat 6 nomor per baris, 340 memuat 10, 408 memuat 12.
 export const PANEL_MIN = 228;
 export const PANEL_MAX = 408;
+export const PANEL_DEFAULT = 340;
 
 export type PanelPrefs = { width: number; open: boolean };
 
-export const DEFAULT_PANEL_PREFS: PanelPrefs = { width: PANEL_MAX, open: true };
+export const DEFAULT_PANEL_PREFS: PanelPrefs = { width: PANEL_DEFAULT, open: true };
 
 export function clampPanelWidth(width: number): number {
-  if (!Number.isFinite(width)) return PANEL_MAX;
+  if (!Number.isFinite(width)) return PANEL_DEFAULT;
   return Math.min(PANEL_MAX, Math.max(PANEL_MIN, Math.round(width)));
 }
 
@@ -16,7 +17,7 @@ export function readPanelPrefs(raw: string | null): PanelPrefs {
   try {
     const saved = JSON.parse(raw) as Partial<PanelPrefs> | null;
     return {
-      width: typeof saved?.width === "number" ? clampPanelWidth(saved.width) : PANEL_MAX,
+      width: typeof saved?.width === "number" ? clampPanelWidth(saved.width) : PANEL_DEFAULT,
       open: typeof saved?.open === "boolean" ? saved.open : true,
     };
   } catch {

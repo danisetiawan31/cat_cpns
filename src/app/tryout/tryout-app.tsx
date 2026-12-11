@@ -16,7 +16,7 @@ import { backToResult, showHash, useHash } from "./use-hash";
 export function TryoutApp({ info }: { info: TryoutInfo }) {
   const attempt = useAttempt();
   const hash = useHash();
-  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const [review, setReview] = useState<{ filter: ReviewFilter; index?: number }>({ filter: "all" });
   const screen = attempt === undefined ? null : tryoutScreen(attempt, hash);
 
   // Tryout yang baru selesai dicatat di alamat, supaya hasilnya tetap terbuka setelah dinilai.
@@ -30,13 +30,21 @@ export function TryoutApp({ info }: { info: TryoutInfo }) {
   if (!attempt || screen === "intro") return <TryoutIntro info={info} last={attempt} />;
   if (screen === "session") return <TryoutSession attempt={attempt} />;
   if (screen === "review" && attempt.results) {
-    return <TryoutReview attempt={attempt} results={attempt.results} initialFilter={filter} onBack={backToResult} />;
+    return (
+      <TryoutReview
+        attempt={attempt}
+        results={attempt.results}
+        initialFilter={review.filter}
+        initialIndex={review.index}
+        onBack={backToResult}
+      />
+    );
   }
   return (
     <TryoutResult
       attempt={attempt}
-      onReview={(next) => {
-        setFilter(next);
+      onReview={(filter, index) => {
+        setReview({ filter, index });
         showHash(REVIEW_HASH);
       }}
     />
