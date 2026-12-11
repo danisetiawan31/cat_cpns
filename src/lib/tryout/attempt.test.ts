@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { answer, createAttempt, finish, formatClock, grade, parseAttempt, secondsLeft, workState } from "./attempt";
+import {
+  answer,
+  createAttempt,
+  dayLabel,
+  finish,
+  formatClock,
+  grade,
+  parseAttempt,
+  reviewIndices,
+  secondsLeft,
+  timeNotice,
+  timeUsedLabel,
+  toCheck,
+  warningSeconds,
+  weakestTopics,
+  workState,
+} from "./attempt";
 import type { TryoutPaper } from "./types";
 
 function question(id: string, topicCode: string) {
@@ -73,10 +89,69 @@ describe("answer", () => {
 });
 
 describe("workState", () => {
-  it("ragu-ragu mengalahkan sudah dijawab", () => {
+  it("dijawab tetap dihitung dijawab walau ditandai ragu-ragu", () => {
     expect(workState({ choice: null, doubt: false })).toBe("idle");
+    expect(workState({ choice: null, doubt: true })).toBe("idle");
     expect(workState({ choice: "A", doubt: false })).toBe("done");
-    expect(workState({ choice: "A", doubt: true })).toBe("doubt");
+    expect(workState({ choice: "A", doubt: true })).toBe("done");
+  });
+});
+
+describe("peringatan waktu", () => {
+  it.each([
+    [90 * 60, 300],
+    [20 * 60, 240],
+    [4 * 60, 48],
+  ])("tryout %i detik mulai memperingatkan di sisa %i detik", (duration, warning) => {
+    expect(warningSeconds(duration)).toBe(warning);
+  });
+
+  it.each([
+    [301, null],
+    [300, "Tinggal 5 menit lagi."],
+    [61, "Tinggal 5 menit lagi."],
+    [60, "Tinggal 1 menit lagi."],
+    [1, "Tinggal 1 menit lagi."],
+    [0, null],
+  ])("tryout 90 menit, sisa %i detik", (left, notice) => {
+    expect(timeNotice(left, 90 * 60)).toBe(notice);
+  });
+
+  it("tryout pendek tidak memperingatkan sejak awal", () => {
+    expect(timeNotice(237, 4 * 60)).toBeNull();
+    expect(timeNotice(48, 4 * 60)).toBe("Waktu hampir habis.");
+  });
+});
+
+describe("toCheck", () => {
+  const kosong = { choice: null, doubt: false };
+  const yakin = { choice: "A", doubt: false };
+  const ragu = { choice: "A", doubt: true };
+
+  it("menunjuk soal pertama yang belum dijawab, walau ada ragu-ragu sebelumnya", () => {
+    expect(toCheck([yakin, ragu, kosong, kosong])).toEqual({ index: 2, kind: "empty" });
+  });
+
+  it("kalau semua dijawab, menunjuk ragu-ragu pertama", () => {
+    expect(toCheck([yakin, ragu, ragu])).toEqual({ index: 1, kind: "doubt" });
+  });
+
+  it("tidak menunjuk apa pun bila semua sudah yakin", () => {
+    expect(toCheck([yakin, yakin])).toBeNull();
+  });
+});
+
+describe("dayLabel", () => {
+  const now = new Date(2026, 11, 11, 0, 30).getTime();
+
+  it.each([
+    ["hari ini", new Date(2026, 11, 11, 0, 5)],
+    ["kemarin", new Date(2026, 11, 10, 23, 55)],
+    ["3 hari lalu", new Date(2026, 11, 8, 12, 0)],
+    // Jam perangkat yang dimundurkan tidak menghasilkan angka negatif.
+    ["hari ini", new Date(2026, 11, 13, 12, 0)],
+  ])("%s", (label, then) => {
+    expect(dayLabel(then.getTime(), now)).toBe(label);
   });
 });
 
@@ -122,5 +197,55 @@ describe("grade", () => {
         { code: "T02", name: "Topik T02", correct: 1, total: 2 },
       ],
     });
+  });
+});
+
+describe("weakestTopics", () => {
+  const topic = (code: string, correct: number, total: number) => ({ code, name: code, correct, total });
+
+  it("mengurutkan dari persentase benar terendah, paling banyak tiga", () => {
+    const topics = [topic("T01", 5, 9), topic("T02", 4, 9), topic("T03", 9, 10), topic("T04", 2, 8)];
+
+    expect(weakestTopics(topics).map((item) => item.code)).toEqual(["T04", "T02", "T01"]);
+  });
+
+  it("bila persentasenya sama, yang paling banyak salah didahulukan", () => {
+    expect(weakestTopics([topic("T01", 1, 2), topic("T02", 4, 8)]).map((item) => item.code)).toEqual(["T02", "T01"]);
+  });
+
+  it("topik yang benar semua tidak disebut", () => {
+    expect(weakestTopics([topic("T01", 3, 3), topic("T02", 1, 3)]).map((item) => item.code)).toEqual(["T02"]);
+    expect(weakestTopics([topic("T01", 3, 3)])).toEqual([]);
+  });
+});
+
+describe("timeUsedLabel", () => {
+  it.each([
+    [20, "kurang dari 1 menit"],
+    [60, "1 menit"],
+    [200, "3 menit"],
+    [600, "10 menit"],
+  ])("selesai setelah %i detik ditulis %s", (seconds, label) => {
+    const done = finish(createAttempt(paper, start), start + seconds * 1000);
+
+    expect(timeUsedLabel(done)).toBe(label);
+  });
+});
+
+describe("reviewIndices", () => {
+  const key = { answerKey: "A", explanation: null, source: null };
+  const attempt = createAttempt(paper, start);
+  attempt.answers[0] = { choice: "A", doubt: true }; // benar, ragu
+  attempt.answers[1] = { choice: "B", doubt: false }; // salah
+  attempt.answers[3] = { choice: "A", doubt: false }; // q4 sudah ditarik
+  attempt.results = { q1: key, q2: key, q3: key };
+
+  it.each([
+    ["all", [0, 1, 2, 3]],
+    ["wrong", [1]],
+    ["empty", [2]],
+    ["doubt", [0]],
+  ] as const)("saringan %s", (filter, expected) => {
+    expect(reviewIndices(attempt, filter)).toEqual(expected);
   });
 });

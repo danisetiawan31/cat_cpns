@@ -2,40 +2,36 @@
 
 import { cn } from "cn";
 import { ArrowLeftIcon, ArrowRightIcon, ClockIcon } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { QuizLayout } from "@/components/quiz/quiz-layout";
+import { QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { answer, finish, formatClock, secondsLeft, workState, type Answer, type Attempt } from "@/lib/tryout/attempt";
+import {
+  answer,
+  finish,
+  formatClock,
+  timeNotice,
+  toCheck,
+  warningSeconds,
+  workState,
+  type Answer,
+  type Attempt,
+} from "@/lib/tryout/attempt";
 import { updateAttempt } from "./attempt-store";
-
-const WARNING_SECONDS = 5 * 60;
-
-// Jam diperiksa berkala, dan sekali lagi saat tab kembali dibuka.
-function subscribeClock(tick: () => void) {
-  const timer = setInterval(tick, 500);
-  document.addEventListener("visibilitychange", tick);
-  return () => {
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", tick);
-  };
-}
+import { useSecondsLeft } from "./use-seconds-left";
 
 export function TryoutSession({ attempt }: { attempt: Attempt }) {
   const [confirming, setConfirming] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  // Dihitung dari jam berakhir, jadi tetap benar setelah laptop tidur atau halaman dimuat ulang.
-  const left = useSyncExternalStore(
-    subscribeClock,
-    () => secondsLeft(attempt, Date.now()),
-    () => attempt.paper.durationSeconds,
-  );
+  const left = useSecondsLeft(attempt);
 
   const { current, answers, paper } = attempt;
   const total = paper.questions.length;
@@ -43,6 +39,10 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
   const entry = answers[current];
   const last = current === total - 1;
   const answered = answers.filter((item) => item.choice).length;
+  const doubts = answers.map((item) => item.doubt);
+  const doubtCount = doubts.filter(Boolean).length;
+  const pending = toCheck(answers);
+  const notice = timeNotice(left, paper.durationSeconds);
 
   function go(index: number) {
     updateAttempt((latest) => ({ ...latest, current: Math.min(total - 1, Math.max(0, index)) }));
@@ -68,7 +68,7 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
       else if (shortcut.type === "move") go(current + shortcut.step);
       else next();
     },
-    !confirming,
+    !confirming && !leaving,
   );
 
   // Waktu habis: tryout ditutup otomatis.
@@ -86,13 +86,13 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
       <QuizLayout
         openLabel={`Daftar soal (${answered}/${total})`}
         topBar={
-          <QuizTopBar exitHref="/" title="Tryout" progress={(answered / total) * 100}>
+          <QuizTopBar exitHref="/" onExit={() => setLeaving(true)} title="Tryout" progress={(answered / total) * 100}>
             <span
               role="timer"
               aria-label="Sisa waktu"
               className={cn(
                 "flex items-center gap-1.5 rounded-full border px-3 py-1 font-semibold text-foreground",
-                left <= WARNING_SECONDS && "border-warm bg-warm text-warm-foreground",
+                left <= warningSeconds(paper.durationSeconds) && "border-warm bg-warm text-warm-foreground",
               )}
             >
               <ClockIcon className="size-4" aria-hidden /> {formatClock(left)}
@@ -102,6 +102,7 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
         panel={({ close, overlay }) => (
           <NumberPanel
             states={answers.map(workState)}
+            doubts={doubts}
             current={current}
             onSelect={(index) => {
               go(index);
@@ -119,6 +120,13 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
         )}
       >
         <div ref={top}>
+          {/* Selalu ada, supaya pembaca layar membacakan kalimatnya saat muncul. */}
+          <p
+            role="status"
+            className={notice ? "mb-4 rounded-lg bg-warm-soft px-3 py-2 text-sm text-warm-foreground" : "sr-only"}
+          >
+            {notice}
+          </p>
           <QuestionView number={current + 1} total={total} question={question}>
             <OptionList
               // Tiap soal punya pilihannya sendiri.
@@ -128,8 +136,8 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
               onChange={(choice) => change({ choice })}
               twoColumns={question.imageUrl !== null}
             />
-            <div className="mt-2 flex flex-wrap gap-3 border-t pt-4">
-              {/* Di HP: dua tombol sejajar, tombol utama selebar layar di bawahnya. */}
+            <QuizActions>
+              {/* Di HP: tombol utama selebar layar di baris bawah. */}
               <Button
                 variant="outline"
                 disabled={current === 0}
@@ -146,25 +154,58 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
               >
                 Ragu-ragu
               </Button>
-              <Button className="ml-auto max-sm:h-11 max-sm:w-full" onClick={next}>
+              <Button
+                // Biru hanya bila ada yang disimpan; melewati soal tidak ditonjolkan.
+                variant={entry.choice || last ? "default" : "outline"}
+                className="ml-auto max-sm:order-last max-sm:h-11 max-sm:w-full"
+                onClick={next}
+              >
                 {last ? "Selesai tryout" : entry.choice ? "Simpan dan lanjutkan" : "Lewati"} <ArrowRightIcon />
               </Button>
-            </div>
+            </QuizActions>
           </QuestionView>
         </div>
       </QuizLayout>
+
+      <Dialog open={leaving} onOpenChange={setLeaving}>
+        <DialogContent showCloseButton={false}>
+          <DialogTitle>Keluar dulu?</DialogTitle>
+          <DialogDescription>
+            Tryout masih berjalan, sisa <strong className="tabular-nums">{formatClock(left)}</strong>. Waktu tidak
+            berhenti kalau kamu keluar.
+          </DialogDescription>
+          <DialogFooter>
+            {/* Ditutup dulu: Next.js menyimpan halaman ini, jadi dialognya tidak boleh ikut tersimpan terbuka. */}
+            <Link href="/" onClick={() => setLeaving(false)} className={buttonVariants({ variant: "outline" })}>
+              Keluar, nanti kembali
+            </Link>
+            <Button onClick={() => setLeaving(false)}>Lanjut mengerjakan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent showCloseButton={false}>
           <DialogTitle>Selesaikan tryout?</DialogTitle>
           <DialogDescription>
-            {answered === total
-              ? "Semua soal sudah dijawab."
-              : `Masih ada ${total - answered} soal yang belum dijawab.`}{" "}
-            Setelah selesai, jawaban tidak bisa diubah.
+            {answered === total ? "Semua soal sudah dijawab" : `${total - answered} soal belum dijawab`}
+            {doubtCount > 0 && `, ${doubtCount} masih ragu-ragu`}. Sisa waktu{" "}
+            <span className="tabular-nums">{formatClock(left)}</span>. Setelah selesai, jawaban tidak bisa diubah.
           </DialogDescription>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Kembali mengerjakan</DialogClose>
+            {pending ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  go(pending.index);
+                  setConfirming(false);
+                }}
+              >
+                {pending.kind === "empty" ? "Lihat yang belum dijawab" : "Lihat yang ragu-ragu"}
+              </Button>
+            ) : (
+              <DialogClose render={<Button variant="outline" />}>Kembali mengerjakan</DialogClose>
+            )}
             <Button onClick={end}>Ya, selesai</Button>
           </DialogFooter>
         </DialogContent>

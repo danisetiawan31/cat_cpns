@@ -9,11 +9,13 @@ import { SiteHeader } from "@/components/home/site-header";
 import { StatsBar } from "@/components/home/stats-bar";
 import { TopicSection } from "@/components/home/topic-section";
 import { getHomeData } from "@/lib/practice/data";
+import { ResumeBanner } from "./tryout/resume-banner";
 
 export default function Home() {
   return (
     <div className="overflow-x-clip bg-[linear-gradient(to_bottom,#e0e7ff,#f3f7ff_65%,#ffffff)] bg-size-[100%_46rem] bg-no-repeat">
       <SiteHeader />
+      <ResumeBanner />
       <main>
         <Hero />
         <Suspense fallback={<HomeSkeleton />}>

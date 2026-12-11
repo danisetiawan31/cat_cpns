@@ -1,25 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import type { ReviewFilter } from "@/lib/tryout/attempt";
+import { RESULT_HASH, REVIEW_HASH, tryoutScreen } from "@/lib/tryout/screen";
 import { useAttempt } from "./attempt-store";
 import Loading from "./loading";
 import { TryoutIntro, type TryoutInfo } from "./tryout-intro";
 import { TryoutResult } from "./tryout-result";
 import { TryoutReview } from "./tryout-review";
 import { TryoutSession } from "./tryout-session";
+import { backToResult, showHash, useHash } from "./use-hash";
 
-// Menentukan layar dari tryout yang tersimpan: belum ada, sedang berjalan, atau selesai.
+// Menentukan layar dari tryout yang tersimpan dan alamat yang sedang dibuka.
 export function TryoutApp({ info }: { info: TryoutInfo }) {
   const attempt = useAttempt();
-  // Disimpan sebagai jam berakhir, supaya tryout baru tidak langsung membuka pembahasan.
-  const [reviewing, setReviewing] = useState<number | null>(null);
+  const hash = useHash();
+  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const screen = attempt === undefined ? null : tryoutScreen(attempt, hash);
+
+  // Tryout yang baru selesai dicatat di alamat, supaya hasilnya tetap terbuka setelah dinilai.
+  // Hanya selama belum dinilai: halaman yang disimpan Next.js tidak boleh memaksa balik ke hasil lama.
+  const ungraded = Boolean(attempt && attempt.finishedAt !== null && !attempt.results);
+  useEffect(() => {
+    if (ungraded && window.location.hash !== RESULT_HASH) showHash(RESULT_HASH, "replace");
+  }, [ungraded]);
 
   if (attempt === undefined) return <Loading />;
-  if (!attempt) return <TryoutIntro info={info} />;
-  if (attempt.finishedAt === null) return <TryoutSession attempt={attempt} />;
-  if (attempt.results && reviewing === attempt.endsAt) {
-    return <TryoutReview attempt={attempt} results={attempt.results} onBack={() => setReviewing(null)} />;
+  if (!attempt || screen === "intro") return <TryoutIntro info={info} last={attempt} />;
+  if (screen === "session") return <TryoutSession attempt={attempt} />;
+  if (screen === "review" && attempt.results) {
+    return <TryoutReview attempt={attempt} results={attempt.results} initialFilter={filter} onBack={backToResult} />;
   }
-  return <TryoutResult attempt={attempt} onReview={() => setReviewing(attempt.endsAt)} />;
+  return (
+    <TryoutResult
+      attempt={attempt}
+      onReview={(next) => {
+        setFilter(next);
+        showHash(REVIEW_HASH);
+      }}
+    />
+  );
 }

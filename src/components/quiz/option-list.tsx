@@ -19,7 +19,7 @@ type Props = {
 type State = "idle" | "selected" | "correct" | "wrong";
 
 const rowClass: Record<State, string> = {
-  idle: "border-border",
+  idle: "border-slate-300",
   selected: "border-primary bg-primary-soft ring-1 ring-primary",
   correct: "border-success bg-success-soft ring-1 ring-success",
   wrong: "border-destructive bg-destructive/5 ring-1 ring-destructive",
@@ -65,7 +65,7 @@ export function OptionList({ options, value, onChange, answerKey = null, disable
               !checked && !disabled && "cursor-pointer hover:border-primary/50",
             )}
           >
-            <RadioGroupItem value={option.letter} className={cn("size-5", dotClass[state])} />
+            <RadioGroupItem value={option.letter} className={cn("size-5 border-slate-500", dotClass[state])} />
             <span className="shrink-0 text-[15px] font-semibold text-muted-foreground">{option.letter}.</span>
             <span className="min-w-0 flex-1 break-words">
               {option.text}

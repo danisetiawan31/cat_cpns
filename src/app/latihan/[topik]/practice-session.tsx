@@ -8,7 +8,7 @@ import { ExplanationBox } from "@/components/quiz/explanation-box";
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { QuizLayout } from "@/components/quiz/quiz-layout";
+import { QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
@@ -131,6 +131,7 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
       panel={({ close, overlay }) => (
         <NumberPanel
           states={states}
+          doubts={entries.map((item) => item.doubt)}
           current={current}
           onSelect={(index) => {
             go(index);
@@ -161,8 +162,8 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
               {failure.message}
             </p>
           )}
-          <div className="mt-2 flex flex-wrap gap-3 border-t pt-4">
-            {/* Di HP: dua tombol sejajar, tombol utama selebar layar di bawahnya. */}
+          <QuizActions>
+            {/* Di HP: tombol utama selebar layar di baris bawah. */}
             <Button
               variant="outline"
               disabled={current === 0}
@@ -180,19 +181,19 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
               Ragu-ragu
             </Button>
             {entry.result ? (
-              <Button className="ml-auto max-sm:h-11 max-sm:w-full" onClick={next}>
+              <Button className="ml-auto max-sm:order-last max-sm:h-11 max-sm:w-full" onClick={next}>
                 {last ? "Lihat hasil" : "Soal berikutnya"} <ArrowRightIcon />
               </Button>
             ) : (
               <Button
-                className="ml-auto max-sm:h-11 max-sm:w-full"
+                className="ml-auto max-sm:order-last max-sm:h-11 max-sm:w-full"
                 disabled={!entry.choice || checking !== null}
                 onClick={() => void check()}
               >
                 {checking === current ? "Memeriksa..." : "Periksa jawaban"}
               </Button>
             )}
-          </div>
+          </QuizActions>
         </QuestionView>
       </div>
     </QuizLayout>

@@ -61,6 +61,7 @@ export async function getTryoutInfo() {
     questionCount,
     durationSeconds: tryoutDuration(questionCount, testType),
     fullCount: testType.questionCount,
+    correctScore: testType.correctScore,
   };
 }
 

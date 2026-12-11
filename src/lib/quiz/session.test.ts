@@ -17,8 +17,9 @@ describe("cellState", () => {
     expect(cellState(diperiksa("A", "B"))).toBe("done");
   });
 
-  it("ragu-ragu didahulukan", () => {
-    expect(cellState({ ...diperiksa("A", "A"), doubt: true })).toBe("doubt");
+  it("ragu-ragu tidak mengubah status; ditandai terpisah", () => {
+    expect(cellState({ ...diperiksa("A", "A"), doubt: true })).toBe("done");
+    expect(cellState({ ...kosong, doubt: true })).toBe("idle");
   });
 });
 

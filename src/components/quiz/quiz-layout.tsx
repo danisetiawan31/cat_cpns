@@ -1,7 +1,7 @@
 "use client";
 
 import { ListIcon } from "lucide-react";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
@@ -54,6 +54,24 @@ type Props = {
   openLabel: string;
 };
 
+const OpenListContext = createContext<{ label: string; open: () => void } | null>(null);
+
+/** Baris tombol di bawah soal. Di HP menempel di dasar layar, lengkap dengan tombol daftar soal. */
+export function QuizActions({ children }: { children: ReactNode }) {
+  const list = useContext(OpenListContext);
+
+  return (
+    <div className="mt-2 flex flex-wrap gap-3 border-t pt-4 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:-mb-6 max-sm:gap-2 max-sm:bg-background max-sm:px-4 max-sm:py-3">
+      {children}
+      {list && (
+        <Button variant="outline" className="size-11 px-0 sm:hidden" aria-label={list.label} onClick={list.open}>
+          <ListIcon />
+        </Button>
+      )}
+    </div>
+  );
+}
+
 // Soal di kiri, daftar soal di kanan. Di website panelnya bisa digeser dan ditutup;
 // di HP panelnya dibuka lewat tombol.
 export function QuizLayout({ topBar, children, panel, openLabel }: Props) {
@@ -67,51 +85,55 @@ export function QuizLayout({ topBar, children, panel, openLabel }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const prefs = readPanelPrefs(raw);
   const docked = desktop === true && prefs.open;
+  const openList = () => (desktop ? savePrefs({ ...prefs, open: true }) : setSheetOpen(true));
 
   return (
-    <div className="flex h-dvh flex-col">
-      {topBar}
-      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 border-t-0">
-        <ResizablePanel id="soal">
-          <main className="h-full overflow-y-auto">
-            <div className="mx-auto flex w-full max-w-206 flex-col gap-4 px-4 py-6 md:px-6 md:py-10">
-              {(desktop === false || (desktop && !prefs.open)) && (
-                <Button
-                  variant="outline"
-                  className="self-end"
-                  onClick={() => (desktop ? savePrefs({ ...prefs, open: true }) : setSheetOpen(true))}
-                >
-                  <ListIcon /> {openLabel}
-                </Button>
-              )}
-              {children}
-            </div>
-          </main>
-        </ResizablePanel>
+    <OpenListContext value={{ label: openLabel, open: openList }}>
+      <div className="flex h-dvh flex-col">
+        {topBar}
+        <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 border-t-0">
+          <ResizablePanel id="soal">
+            <main className="h-full overflow-y-auto">
+              <div className="mx-auto flex w-full max-w-206 flex-col gap-4 px-4 py-6 md:px-6 md:py-10">
+                {(desktop === false || (desktop && !prefs.open)) && (
+                  <Button
+                    variant="outline"
+                    // Di HP tombolnya ada di baris bawah, dekat jempol.
+                    className="self-end max-sm:hidden"
+                    onClick={openList}
+                  >
+                    <ListIcon /> {openLabel}
+                  </Button>
+                )}
+                {children}
+              </div>
+            </main>
+          </ResizablePanel>
 
-        {docked && (
-          <>
-            <ResizableHandle
-              withHandle
-              aria-label="Ubah lebar daftar soal"
-              className="[&>div]:h-12 [&>div]:w-[3px] data-[separator=active]:[&>div]:bg-primary data-[separator=focus]:[&>div]:bg-primary data-[separator=hover]:[&>div]:bg-primary"
-            />
-            <DockedPanel prefs={prefs}>
-              {panel({ close: () => savePrefs({ ...prefs, open: false }), overlay: false })}
-            </DockedPanel>
-          </>
+          {docked && (
+            <>
+              <ResizableHandle
+                withHandle
+                aria-label="Ubah lebar daftar soal"
+                className="[&>div]:h-12 [&>div]:w-[3px] data-[separator=active]:[&>div]:bg-primary data-[separator=focus]:[&>div]:bg-primary data-[separator=hover]:[&>div]:bg-primary"
+              />
+              <DockedPanel prefs={prefs}>
+                {panel({ close: () => savePrefs({ ...prefs, open: false }), overlay: false })}
+              </DockedPanel>
+            </>
+          )}
+        </ResizablePanelGroup>
+
+        {desktop === false && (
+          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+            <SheetContent showCloseButton={false} className="gap-0 bg-muted data-[side=right]:w-[85%]">
+              <SheetTitle className="sr-only">Daftar soal</SheetTitle>
+              {panel({ close: () => setSheetOpen(false), overlay: true })}
+            </SheetContent>
+          </Sheet>
         )}
-      </ResizablePanelGroup>
-
-      {desktop === false && (
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent showCloseButton={false} className="gap-0 bg-muted data-[side=right]:w-[85%]">
-            <SheetTitle className="sr-only">Daftar soal</SheetTitle>
-            {panel({ close: () => setSheetOpen(false), overlay: true })}
-          </SheetContent>
-        </Sheet>
-      )}
-    </div>
+      </div>
+    </OpenListContext>
   );
 }
 

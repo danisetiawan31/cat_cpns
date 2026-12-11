@@ -99,14 +99,78 @@ export function formatClock(seconds: number): string {
   return hours > 0 ? `${hours}:${minutes}:${rest}` : `${minutes}:${rest}`;
 }
 
-export function workState({ choice, doubt }: Answer): CellState {
-  if (doubt) return "doubt";
+export function workState({ choice }: Answer): CellState {
   return choice ? "done" : "idle";
+}
+
+/** Sisa waktu (detik) saat peringatan mulai: 5 menit, atau seperlima durasi bila tryoutnya pendek. */
+export function warningSeconds(durationSeconds: number): number {
+  return Math.min(5 * 60, Math.floor(durationSeconds / 5));
+}
+
+/** Kalimat peringatan waktu; null selama belum perlu. */
+export function timeNotice(left: number, durationSeconds: number): string | null {
+  const warning = warningSeconds(durationSeconds);
+  if (left <= 0 || left > warning) return null;
+  if (warning > 60 && left <= 60) return "Tinggal 1 menit lagi.";
+  return warning === 5 * 60 ? "Tinggal 5 menit lagi." : "Waktu hampir habis.";
+}
+
+/** Soal yang layak dilihat sebelum selesai: yang belum dijawab dulu, lalu yang ragu-ragu. */
+export function toCheck(answers: Answer[]): { index: number; kind: "empty" | "doubt" } | null {
+  const empty = answers.findIndex((item) => !item.choice);
+  if (empty >= 0) return { index: empty, kind: "empty" };
+  const doubt = answers.findIndex((item) => item.doubt);
+  return doubt >= 0 ? { index: doubt, kind: "doubt" } : null;
+}
+
+/** "hari ini", "kemarin", atau "3 hari lalu", menurut tanggal kalender. */
+export function dayLabel(then: number, now: number): string {
+  const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
+  const days = Math.round((startOfDay(now) - startOfDay(then)) / 86_400_000);
+  if (days <= 0) return "hari ini";
+  return days === 1 ? "kemarin" : `${days} hari lalu`;
+}
+
+/** "kurang dari 1 menit" atau "74 menit", dari mulai sampai selesai. */
+export function timeUsedLabel(attempt: Attempt): string {
+  const startedAt = attempt.endsAt - attempt.paper.durationSeconds * 1000;
+  const seconds = ((attempt.finishedAt ?? attempt.endsAt) - startedAt) / 1000;
+  return seconds < 60 ? "kurang dari 1 menit" : `${Math.round(seconds / 60)} menit`;
+}
+
+export type TopicScore = { code: string; name: string; correct: number; total: number };
+
+/** Topik yang paling perlu diulang: persentase benar terendah, lalu yang paling banyak salahnya. */
+export function weakestTopics(topics: TopicScore[], limit = 3): TopicScore[] {
+  const missed = (topic: TopicScore) => topic.total - topic.correct;
+  return topics
+    .filter((topic) => missed(topic) > 0)
+    .sort((a, b) => a.correct / a.total - b.correct / b.total || missed(b) - missed(a) || a.code.localeCompare(b.code))
+    .slice(0, limit);
+}
+
+export type ReviewFilter = "all" | "wrong" | "empty" | "doubt";
+
+/** Nomor soal (mulai dari 0) yang tampil di pembahasan untuk saringan tertentu. */
+export function reviewIndices(attempt: Attempt, filter: ReviewFilter): number[] {
+  return attempt.paper.questions.flatMap((question, index) => {
+    const key = attempt.results?.[question.id]?.answerKey;
+    const { choice, doubt } = attempt.answers[index];
+    const match = {
+      all: true,
+      // Soal yang sudah ditarik tidak punya kunci: bukan salah, bukan kosong.
+      wrong: Boolean(key && choice && choice !== key),
+      empty: Boolean(key && !choice),
+      doubt,
+    }[filter];
+    return match ? [index] : [];
+  });
 }
 
 export function grade(attempt: Attempt) {
   const { questions, correctScore } = attempt.paper;
-  const topics = new Map<string, { code: string; name: string; correct: number; total: number }>();
+  const topics = new Map<string, TopicScore>();
   let correct = 0;
   let wrong = 0;
   let empty = 0;

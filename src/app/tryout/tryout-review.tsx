@@ -7,25 +7,41 @@ import { ExplanationBox } from "@/components/quiz/explanation-box";
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { QuizLayout } from "@/components/quiz/quiz-layout";
+import { QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
 import type { AnswerResult } from "@/lib/practice/types";
 import type { CellState } from "@/lib/quiz/session";
-import type { Attempt } from "@/lib/tryout/attempt";
+import { reviewIndices, type Attempt, type ReviewFilter } from "@/lib/tryout/attempt";
 
-type Props = { attempt: Attempt; results: Record<string, AnswerResult>; onBack: () => void };
+type Props = {
+  attempt: Attempt;
+  results: Record<string, AnswerResult>;
+  initialFilter: ReviewFilter;
+  onBack: () => void;
+};
 
-export function TryoutReview({ attempt, results, onBack }: Props) {
-  const [current, setCurrent] = useState(0);
+const filters: { value: ReviewFilter; label: string }[] = [
+  { value: "all", label: "Semua" },
+  { value: "wrong", label: "Salah" },
+  { value: "empty", label: "Kosong" },
+  { value: "doubt", label: "Ragu-ragu" },
+];
+
+export function TryoutReview({ attempt, results, initialFilter, onBack }: Props) {
+  const [filter, setFilter] = useState(initialFilter);
+  const [current, setCurrent] = useState(() => reviewIndices(attempt, initialFilter)[0] ?? 0);
   const top = useRef<HTMLDivElement>(null);
 
   const { questions } = attempt.paper;
   const question = questions[current];
   const result = results[question.id];
-  const { choice } = attempt.answers[current];
-  const last = current === questions.length - 1;
+  const { choice, doubt } = attempt.answers[current];
+  // Tombol dan panah hanya berpindah di antara soal yang lolos saringan.
+  const list = reviewIndices(attempt, filter);
+  const position = list.indexOf(current);
+  const last = position === list.length - 1;
 
   const states = questions.map((item, index): CellState => {
     const key = results[item.id]?.answerKey;
@@ -34,17 +50,30 @@ export function TryoutReview({ attempt, results, onBack }: Props) {
     return picked === key ? "correct" : "wrong";
   });
 
-  function go(index: number) {
-    setCurrent(Math.min(questions.length - 1, Math.max(0, index)));
+  function move(step: number) {
+    const target = list[position + step];
+    if (target !== undefined) setCurrent(target);
   }
 
   function next() {
     if (last) onBack();
-    else go(current + 1);
+    else move(1);
+  }
+
+  function applyFilter(value: ReviewFilter) {
+    const matches = reviewIndices(attempt, value);
+    setFilter(value);
+    if (!matches.includes(current)) setCurrent(matches[0] ?? current);
+  }
+
+  // Nomor di luar saringan tetap bisa dibuka; saringannya dilepas.
+  function select(index: number) {
+    if (!list.includes(index)) setFilter("all");
+    setCurrent(index);
   }
 
   useQuizKeys([], (shortcut) => {
-    if (shortcut.type === "move") go(current + shortcut.step);
+    if (shortcut.type === "move") move(shortcut.step);
     else next();
   });
 
@@ -56,17 +85,18 @@ export function TryoutReview({ attempt, results, onBack }: Props) {
     <QuizLayout
       openLabel="Daftar soal"
       topBar={
-        <QuizTopBar exitHref="/" title="Pembahasan" progress={((current + 1) / questions.length) * 100}>
-          Soal {current + 1} dari {questions.length}
+        <QuizTopBar exitHref="/" title="Pembahasan">
+          {position + 1} dari {list.length}
         </QuizTopBar>
       }
       panel={({ close, overlay }) => (
         <NumberPanel
           review
           states={states}
+          doubts={attempt.answers.map((item) => item.doubt)}
           current={current}
           onSelect={(index) => {
-            go(index);
+            select(index);
             if (overlay) close();
           }}
           finishLabel="Kembali ke hasil"
@@ -76,7 +106,25 @@ export function TryoutReview({ attempt, results, onBack }: Props) {
       )}
     >
       <div ref={top}>
-        <QuestionView number={current + 1} total={questions.length} question={question}>
+        <div role="group" aria-label="Saring pembahasan" className="mb-5 flex flex-wrap gap-2">
+          {filters.map((item) => {
+            const count = reviewIndices(attempt, item.value).length;
+            return (
+              <Button
+                key={item.value}
+                variant="outline"
+                size="sm"
+                aria-pressed={filter === item.value}
+                disabled={count === 0}
+                onClick={() => applyFilter(item.value)}
+                className="rounded-full px-4 tabular-nums aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              >
+                {item.label} ({count})
+              </Button>
+            );
+          })}
+        </div>
+        <QuestionView number={current + 1} total={questions.length} question={question} topic={question.topicName}>
           <OptionList
             key={question.id}
             options={question.options}
@@ -88,20 +136,21 @@ export function TryoutReview({ attempt, results, onBack }: Props) {
           />
           {!result && <p className="text-sm text-muted-foreground">Soal ini sudah ditarik, jadi tidak dihitung.</p>}
           {result && !choice && <p className="text-sm text-muted-foreground">Kamu tidak menjawab soal ini.</p>}
+          {doubt && <p className="text-sm text-muted-foreground">Tadi kamu menandai soal ini ragu-ragu.</p>}
           {result && <ExplanationBox explanation={result.explanation} source={result.source} />}
-          <div className="mt-2 flex flex-wrap gap-3 border-t pt-4">
+          <QuizActions>
             <Button
               variant="outline"
-              disabled={current === 0}
-              onClick={() => go(current - 1)}
+              disabled={position <= 0}
+              onClick={() => move(-1)}
               className="max-sm:h-11 max-sm:flex-1"
             >
               <ArrowLeftIcon /> Sebelumnya
             </Button>
             <Button className="ml-auto max-sm:h-11 max-sm:flex-1" onClick={next}>
-              {last ? "Kembali ke hasil" : "Soal berikutnya"} <ArrowRightIcon />
+              {last ? "Ke hasil" : "Berikutnya"} <ArrowRightIcon />
             </Button>
-          </div>
+          </QuizActions>
         </QuestionView>
       </div>
     </QuizLayout>

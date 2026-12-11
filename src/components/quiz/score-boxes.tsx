@@ -14,7 +14,7 @@ export function ScoreBoxes({ correct, wrong, empty, emptyLabel }: Props) {
   return (
     <dl className="grid grid-cols-3 gap-2">
       {counts.map((item) => (
-        <div key={item.label} className="flex flex-col-reverse items-center gap-1 rounded-xl border px-2 py-3">
+        <div key={item.label} className="flex flex-col-reverse items-center gap-1 rounded-xl border bg-card px-2 py-3">
           <dt className={cn("flex items-center gap-1 text-xs font-semibold", item.tone)}>
             <item.icon className="size-3.5 shrink-0" aria-hidden /> {item.label}
           </dt>
