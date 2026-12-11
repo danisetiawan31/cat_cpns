@@ -29,7 +29,6 @@ Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 src/app/     halaman dan layout (App Router); alias impor `@/*` menunjuk ke `src/*`
 src/app/latihan/    halaman latihan peserta (pilih jumlah, kerjakan, skor)
 src/app/admin/      halaman admin; `(panel)/` berisi halaman yang butuh login admin
-src/app/komponen/   pratinjau komponen, hanya ada saat development
 src/components/ui/  komponen shadcn/ui
 src/components/quiz/ komponen layar soal; `home/` komponen beranda
 src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`), logika layar soal (`quiz/`)
