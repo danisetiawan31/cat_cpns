@@ -138,7 +138,17 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
     <QuizLayout
       openLabel={`Daftar soal (${checked}/${questions.length})`}
       topBar={
-        <QuizTopBar exitHref="/" title={`Latihan · ${title}`} progress={((current + 1) / questions.length) * 100}>
+        <QuizTopBar
+          exitHref="/"
+          // Di HP hanya nama topik, supaya tidak terpotong.
+          title={
+            <>
+              <span className="max-sm:hidden">Latihan · </span>
+              {title}
+            </>
+          }
+          progress={((current + 1) / questions.length) * 100}
+        >
           Soal {current + 1} dari {questions.length}
         </QuizTopBar>
       }
@@ -176,23 +186,33 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
             </p>
           )}
           <div className="mt-2 flex flex-wrap gap-3 border-t pt-4">
-            <Button variant="outline" disabled={current === 0} onClick={() => go(current - 1)}>
+            {/* Di HP: dua tombol sejajar, tombol utama selebar layar di bawahnya. */}
+            <Button
+              variant="outline"
+              disabled={current === 0}
+              onClick={() => go(current - 1)}
+              className="max-sm:h-11 max-sm:flex-1"
+            >
               <ArrowLeftIcon /> Sebelumnya
             </Button>
             <Button
               variant="outline"
               aria-pressed={entry.doubt}
               onClick={() => update(current, { doubt: !entry.doubt })}
-              className="aria-pressed:border-warm aria-pressed:bg-warm aria-pressed:text-warm-foreground"
+              className="max-sm:h-11 max-sm:flex-1 aria-pressed:border-warm aria-pressed:bg-warm aria-pressed:text-warm-foreground"
             >
               Ragu-ragu
             </Button>
             {entry.result ? (
-              <Button className="ml-auto" onClick={next}>
+              <Button className="ml-auto max-sm:h-11 max-sm:w-full" onClick={next}>
                 {last ? "Lihat hasil" : "Soal berikutnya"} <ArrowRightIcon />
               </Button>
             ) : (
-              <Button className="ml-auto" disabled={!entry.choice || checking !== null} onClick={() => void check()}>
+              <Button
+                className="ml-auto max-sm:h-11 max-sm:w-full"
+                disabled={!entry.choice || checking !== null}
+                onClick={() => void check()}
+              >
                 {checking === current ? "Memeriksa..." : "Periksa jawaban"}
               </Button>
             )}

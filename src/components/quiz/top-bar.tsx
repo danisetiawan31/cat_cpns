@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 
 type Props = {
   exitHref: string;
-  title: string;
+  title: ReactNode;
   /** 0 sampai 100. */
   progress: number;
   /** Isi pojok kanan: nomor soal atau timer. */
