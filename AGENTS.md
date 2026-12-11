@@ -28,10 +28,11 @@ Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 ```
 src/app/     halaman dan layout (App Router); alias impor `@/*` menunjuk ke `src/*`
 src/app/latihan/    halaman latihan peserta (pilih jumlah, kerjakan, skor)
+src/app/tryout/     halaman tryout (pembuka, kerjakan berwaktu, hasil, pembahasan)
 src/app/admin/      halaman admin; `(panel)/` berisi halaman yang butuh login admin
 src/components/ui/  komponen shadcn/ui
 src/components/quiz/ komponen layar soal; `home/` komponen beranda
-src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`), logika layar soal (`quiz/`)
+src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`), logika layar soal (`quiz/`) dan tryout (`tryout/`)
 src/proxy.ts mengalihkan `/admin` ke halaman login bila belum masuk
 public/      aset statis
 docs/        aturan soal dan sumber materi

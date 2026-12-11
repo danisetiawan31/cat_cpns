@@ -49,7 +49,7 @@ Beranda berwarna (gradasi, ikon); layar soal bersih supaya fokus ke soal. Acuan 
 2. **Pilih jumlah** (Latihan): 10, 20, atau semua soal.
 3. **Layar soal** (`web-v3-*.png`): bar atas berisi tombol keluar, judul, nomor soal, dan garis kemajuan; soal di kiri; daftar nomor di kanan. Panel kanan bisa digeser (5 sampai 10 nomor per baris, lihat `acuan-panel-digeser.png`) dan ditutup; ukurannya diingat di browser.
 4. **Hasil latihan**: skor, lalu tombol ulangi, lihat jawaban dan pembahasan, atau pilih topik lain.
-5. **Tryout** (belum dibuat): layar soal yang sama ditambah timer, tanpa memilih topik.
+5. **Tryout**: pembuka berisi aturan singkat, lalu layar soal yang sama dengan sisa waktu di pojok kanan atas, tanpa memilih topik. Hasilnya: nilai, jumlah benar, salah, dan kosong, rincian per topik, lalu pembahasan. Di pembahasan, daftar nomor berwarna benar, salah, atau kosong.
 6. **Catatan salah** (belum dibuat): soal yang pernah salah, dari data di browser.
 7. **Admin**: daftar soal, impor JSON, verifikasi. Di laptop menu ada di samping; impor dan form soal tersusun dua kolom. Acuan: `web-v3.figcraft`, page Admin.
 
@@ -85,3 +85,4 @@ Isi baris baru setiap kali aturan di atas diubah.
 | 2026-12-11 | Bagian 3: warna salah menjadi #B93A34 | Sedikit lebih gelap supaya teksnya tetap kontras di latar lembut. |
 | 2026-12-11 | Bagian 4 dan 5: layar peserta, daftar nomor soal bisa digeser | Mengikuti mockup yang disetujui; pemilik proyek memilih layar soal yang bersih dan daftar nomor yang muat untuk 90 soal lebih. |
 | 2026-12-11 | Bagian 6: website dulu, bukan HP dulu | Pemilik proyek mengutamakan tampilan website; HP tetap harus nyaman dipakai. |
+| 2026-12-11 | Bagian 5: layar tryout | Tryout sudah dibuat; rincian per topik membantu peserta tahu materi yang perlu diulang. |
