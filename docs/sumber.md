@@ -1,6 +1,6 @@
 # Sumber Belajar
 
-Daftar sumber untuk soal. Saat ini hanya sumber SKB Penata Kelola Informatika SPBE Ahli Pertama; sumber SKD ditambahkan saat SKD dikerjakan. Tiap soal di web wajib merujuk ke salah satu sumber di sini lewat field `sumber`. Terakhir diperiksa: 2026-12-11.
+Daftar sumber untuk soal. Saat ini hanya sumber SKB Penata Kelola Informatika SPBE Ahli Pertama; sumber SKD ditambahkan saat SKD dikerjakan. Soal di web sebaiknya merujuk ke salah satu sumber di sini lewat field `sumber`. Terakhir diperiksa: 2026-12-11.
 
 Status: **dibuka** = dokumen sudah dibuka dan dibaca; **sebagian** = hanya sebagian isinya terbaca; **ada, isi belum dibaca** = keberadaan dan nomornya sudah terverifikasi di database peraturan, tetapi isinya belum dibaca.
 

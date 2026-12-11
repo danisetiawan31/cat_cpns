@@ -1,7 +1,7 @@
 -- Aturan data soal: constraint dan trigger pada public.questions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(15);
 
 insert into public.test_types values ('tst', 'Tes', 10, 10, 5, 0), ('oth', 'Lain', 10, 10, 5, 0);
 insert into public.topics values ('tst', 'X01', 'Topik', 'core'), ('oth', 'Y01', 'Topik lain', 'core');
@@ -19,6 +19,7 @@ create function pg_temp.add_question(patch jsonb default '{}') returns uuid lang
 $$;
 
 select lives_ok($$ select pg_temp.add_question() $$, 'soal valid diterima');
+select lives_ok($$ select pg_temp.add_question('{"explanation":null,"source_code":null}') $$, 'pembahasan dan sumber boleh kosong');
 select throws_ok($$ select pg_temp.add_question('{"options":[{"text":"a"},{"text":"b"},{"text":"c"}]}') $$, '23514', null, '3 opsi ditolak');
 select throws_ok($$ select pg_temp.add_question('{"options":[{"text":"a"},{"text":"b"},{"text":"c"},{"text":"d"},{"text":"e"},{"text":"f"}]}') $$, '23514', null, '6 opsi ditolak');
 select throws_ok($$ select pg_temp.add_question('{"answer_key":"E"}') $$, '23514', null, 'kunci di luar opsi ditolak');

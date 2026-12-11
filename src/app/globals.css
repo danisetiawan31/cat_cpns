@@ -1,20 +1,75 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /* Warna dan huruf mengikuti DESIGN.md bagian 3. */
 :root {
-  --background: #fafaf7;
-  --foreground: #1f2933;
+  --background: #ffffff;
+  --foreground: #0a0f1c;
+  --card: #ffffff;
+  --card-foreground: #0a0f1c;
+  --popover: #ffffff;
+  --popover-foreground: #0a0f1c;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eef4ff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0a0f1c;
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0a0f1c;
+  --warm: #fcd34d;
+  --warm-soft: #fef3c7;
+  --warm-foreground: #713f12;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --destructive: #b93a34; /* #C2413B digelapkan sedikit supaya teksnya tetap kontras di latar lembut */
+  --border: #e5e9f0;
+  --input: #d5dbe6;
+  --ring: #2563eb;
+  --radius: 0.625rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: system-ui, sans-serif;
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-warm: var(--warm);
+  --color-warm-soft: var(--warm-soft);
+  --color-warm-foreground: var(--warm-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-inter), system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+    line-height: 1.5;
+  }
 }

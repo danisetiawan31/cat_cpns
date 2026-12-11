@@ -20,7 +20,7 @@ Belum diisi. SKD (Seleksi Kompetensi Dasar: TWK, TIU, TKP) dikerjakan setelah SK
 
 ## 2. Format soal
 
-Setiap soal wajib punya:
+Field setiap soal (wajib kecuali yang ditandai boleh kosong):
 
 | Field | Aturan |
 | --- | --- |
@@ -30,8 +30,8 @@ Setiap soal wajib punya:
 | teks soal | teks biasa atau markdown |
 | opsi | 4 atau 5 opsi (A–D atau A–E), teks biasa atau markdown |
 | kunci | tepat satu opsi (aturan SKB; jenis tes lain ditentukan saat jenis itu ditambahkan) |
-| pembahasan | alasan jawaban benar, ditulis ringkas |
-| sumber | rujukan materi di `docs/sumber.md` |
+| pembahasan | alasan jawaban benar, ditulis ringkas; dianjurkan, boleh kosong |
+| sumber | rujukan materi di `docs/sumber.md`; dianjurkan, boleh kosong |
 | status | draf atau terverifikasi (bagian 3) |
 
 Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap opsi, disimpan di Supabase Storage dan dirujuk lewat URL.
@@ -93,7 +93,7 @@ Bukan dari kisi-kisi jabatan ini. Diambil dari materi pokok dua jabatan lain yan
 
 ## 6. Aturan konten
 
-- Setiap soal wajib punya sumber di field `sumber`.
+- Soal sebaiknya punya sumber di field `sumber` dan pembahasan, tetapi keduanya boleh dilengkapi belakangan (diubah 2026-12-11: tujuan web memudahkan belajar, jadi mengisi soal tidak boleh terhambat).
 - Soal ditulis sendiri berdasarkan materi. Dilarang menyalin soal dari buku, bimbel, atau situs lain.
 - Pembahasan tidak boleh menyalin teks sumber secara panjang; ringkas dengan kata sendiri.
 - Soal tentang regulasi harus menyebut nama dan nomor peraturannya di sumber.
