@@ -25,21 +25,12 @@ export async function getHomeData(): Promise<HomeData> {
   if (topics.error) throw new Error(`Gagal membaca topik: ${topics.error.message}`);
 
   const counted = await Promise.all(
-    topics.data.map(async (topic) => {
-      const { count, error } = await supabase
-        .from("questions")
-        .select("id", { count: "exact", head: true })
-        .eq("test_type_code", DEFAULT_TEST_TYPE)
-        .eq("topic_code", topic.code)
-        .eq("status", "verified");
-      if (error) throw new Error(`Gagal menghitung soal: ${error.message}`);
-      return {
-        code: topic.code,
-        name: topic.name,
-        category: topic.category as Topic["category"],
-        available: count ?? 0,
-      };
-    }),
+    topics.data.map(async (topic) => ({
+      code: topic.code,
+      name: topic.name,
+      category: topic.category as Topic["category"],
+      available: await countQuestions(supabase, topic.code),
+    })),
   );
 
   return {
@@ -50,6 +41,44 @@ export async function getHomeData(): Promise<HomeData> {
     },
     topics: counted,
   };
+}
+
+/** Satu topik untuk halaman latihan; null bila kodenya tidak dikenal. */
+export async function getPracticeTopic(code: string): Promise<{ topic: Topic; correctScore: number } | null> {
+  const supabase = await createServiceClient();
+  const [topic, testType] = await Promise.all([
+    supabase
+      .from("topics")
+      .select("code, name, category")
+      .eq("test_type_code", DEFAULT_TEST_TYPE)
+      .eq("code", code)
+      .maybeSingle(),
+    supabase.from("test_types").select("correct_score").eq("code", DEFAULT_TEST_TYPE).single(),
+  ]);
+  if (topic.error) throw new Error(`Gagal membaca topik: ${topic.error.message}`);
+  if (testType.error) throw new Error(`Gagal membaca jenis tes: ${testType.error.message}`);
+  if (!topic.data) return null;
+
+  return {
+    topic: {
+      code: topic.data.code,
+      name: topic.data.name,
+      category: topic.data.category as Topic["category"],
+      available: await countQuestions(supabase, topic.data.code),
+    },
+    correctScore: testType.data.correct_score,
+  };
+}
+
+async function countQuestions(supabase: Awaited<ReturnType<typeof createServiceClient>>, topicCode: string) {
+  const { count, error } = await supabase
+    .from("questions")
+    .select("id", { count: "exact", head: true })
+    .eq("test_type_code", DEFAULT_TEST_TYPE)
+    .eq("topic_code", topicCode)
+    .eq("status", "verified");
+  if (error) throw new Error(`Gagal menghitung soal: ${error.message}`);
+  return count ?? 0;
 }
 
 export async function getPracticeQuestions(topicCode: string, count: number): Promise<PublicQuestion[]> {
