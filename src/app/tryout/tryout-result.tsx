@@ -125,7 +125,7 @@ export function TryoutResult({ attempt, onReview }: Props) {
     code: topic.code,
     name: topic.name,
     score: topic,
-    lost: (topic.total - topic.correct) * attempt.paper.correctScore,
+    points: { earned: topic.correct * attempt.paper.correctScore, max: topic.total * attempt.paper.correctScore },
   }));
   const weakest = weakestTopics(result.topics, 1)[0];
   const [exam, position] = SUBJECT.split(" · ");
@@ -153,7 +153,7 @@ export function TryoutResult({ attempt, onReview }: Props) {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22.375rem]">
         <TopicTable
           title="Hasil per topik"
-          note="Urut dari poin yang paling banyak hilang"
+          note="Urut dari yang paling perlu dilatih"
           rows={rows}
           withScore
           weakestCode={weakest?.code}

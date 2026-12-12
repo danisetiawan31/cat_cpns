@@ -67,7 +67,7 @@ export function ResultSummary({ attempt, result, history, onReview, onRestart }:
     facts.push({ icon: FlagIcon, tone: "bg-violet-50 text-violet-700", text: `${doubts.total} soal ragu-ragu, ${doubts.correct} ternyata benar` });
   }
   if (missed > 0 && mostLost) {
-    facts.push({ icon: TargetIcon, tone: "bg-blue-50 text-blue-700", text: `${maxScore - score} poin hilang, terbanyak di ${mostLost.name}` });
+    facts.push({ icon: TargetIcon, tone: "bg-blue-50 text-blue-700", text: `Masih bisa tambah ${maxScore - score} poin, terbanyak di ${mostLost.name}` });
   }
 
   return (

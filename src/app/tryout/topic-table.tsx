@@ -13,8 +13,8 @@ export type TopicRow = {
   score?: TopicScore;
   /** Jumlah soal per tryout; dipakai di pembuka. */
   questions?: string;
-  /** Poin yang hilang; dipakai di hasil. */
-  lost?: number;
+  /** Poin yang didapat dari poin maksimal topik; dipakai di hasil. */
+  points?: { earned: number; max: number };
 };
 
 const levels = [
@@ -32,7 +32,7 @@ type Props = { title: string; note?: string; rows: TopicRow[]; withScore: boolea
 /** Satu baris per topik dengan batang kemampuan; dipakai di pembuka dan hasil tryout. */
 export function TopicTable({ title, note, rows, withScore, weakestCode }: Props) {
   const showQuestions = rows.some((row) => row.questions !== undefined);
-  const showLost = rows.some((row) => row.lost !== undefined);
+  const showPoints = rows.some((row) => row.points !== undefined);
 
   return (
     <section className={cn(cardClass, "p-4 sm:px-6 sm:py-5.5")}>
@@ -62,11 +62,7 @@ export function TopicTable({ title, note, rows, withScore, weakestCode }: Props)
             <th className="pb-1.5 pl-2.5 font-semibold">Topik</th>
             {showQuestions && <th className="w-14 pb-1.5 text-right font-semibold">Soal</th>}
             {withScore && <th className="pb-1.5 pl-5 font-semibold">Jawaban benar</th>}
-            {showLost && (
-              <th className="w-14 pb-1.5 sm:w-20">
-                <span className="sr-only">Poin hilang</span>
-              </th>
-            )}
+            {showPoints && <th className="w-16 pb-1.5 pl-3 font-semibold sm:w-24">Poin</th>}
             <th className="w-16 pb-1.5">
               <span className="sr-only">Latihan</span>
             </th>
@@ -113,17 +109,12 @@ export function TopicTable({ title, note, rows, withScore, weakestCode }: Props)
                     )}
                   </td>
                 )}
-                {showLost && (
-                  <td className={cn(cell, "text-right text-xs font-bold whitespace-nowrap tabular-nums")}>
-                    {row.lost ? (
+                {showPoints && (
+                  <td className={cn(cell, "pl-3 text-xs whitespace-nowrap text-muted-foreground tabular-nums")}>
+                    {row.points && (
                       <>
-                        −{row.lost}
-                        <span className="max-sm:sr-only"> poin</span>
+                        <span className="font-bold text-foreground">{row.points.earned}</span> dari {row.points.max}
                       </>
-                    ) : (
-                      <span className="font-normal text-muted-foreground">
-                        0<span className="max-sm:sr-only"> poin</span>
-                      </span>
                     )}
                   </td>
                 )}

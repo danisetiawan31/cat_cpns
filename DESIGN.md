@@ -42,7 +42,7 @@ Komponen dasar (tombol, kartu, dialog, form, progress) memakai shadcn/ui, lalu d
 - **Navbar** (beranda dan tryout): kapsul putih ramping (52 px di laptop, 56 px di HP) yang tetap menempel saat digulir: merek di kiri, tiga tautan berikon di tengah, "Mulai tryout" di kanan (disembunyikan di halaman tryout, karena tujuannya halaman itu sendiri).
 - **Kartu siap mulai** (pembuka tryout): kiri berisi tiga kotak angka berwarna (soal, topik, nilai maksimal), label poin per jawaban, dan empat aturan berikon; kanan panel navy berisi jam ujian dan satu tombol kuning "Mulai tryout".
 - **Kartu hasil** (tryout): bentuk yang sama dengan kartu siap mulai: kiri berisi selisih dengan tryout sebelumnya, tiga kotak benar, salah, dan kosong, batang perbandingannya, dan keterangan berikon; kanan panel navy berisi cincin nilai, tombol kuning pembahasan, dan "Tryout lagi".
-- **Tabel per topik** (tryout): satu komponen untuk pembuka dan hasil: ikon topik, batang berwarna menurut persentase benar (Lemah, Cukup, Kuat) dengan tulisan "2 dari 8 benar", tautan "Latih" tanpa garis tepi, dan topik terlemah disorot. Di pembuka ada jumlah soal, di hasil ada poin yang hilang.
+- **Tabel per topik** (tryout): satu komponen untuk pembuka dan hasil: ikon topik, batang berwarna menurut persentase benar (Lemah, Cukup, Kuat) dengan tulisan "2 dari 8 benar", tautan "Latih" tanpa garis tepi, dan topik terlemah disorot. Di pembuka ada jumlah soal, di hasil ada kolom Poin berisi poin yang didapat dari maksimalnya, tanpa tanda minus.
 
 ## 5. Layar
 
@@ -55,7 +55,7 @@ Beranda berwarna (gradasi, ikon). Pembuka tryout memakai warna dan ikon yang mem
 5. **Tryout** (`tryout-modern-v2-*.png`): pembuka dan hasil memakai navigasi atas, judul, dan dua kolom (HP: satu kolom). Tidak ada pemilihan topik.
    - Pembuka (board "Pembuka C" di canvas desain): judul, lalu kartu siap mulai; di bawahnya tabel topik (jumlah soal, jawaban benar di tryout terakhir, terlemah di atas, tautan Latih) dan di samping grafik lima nilai terakhir beserta rata-ratanya serta topik yang disarankan dilatih. Bagian yang butuh riwayat disembunyikan bila belum pernah tryout.
    - Layar soal: layar soal yang sama, ditambah jam ujian di atas daftar nomor. Tombol utamanya "Lanjut"; di soal terakhir "Simpan dan lanjut". "Keluar" bertanya dulu, dan beranda mengingatkan bila tryout masih berjalan.
-   - Hasil (board "Hasil C" di canvas desain): judul, kartu hasil, lalu tabel per topik (urut dari poin yang paling banyak hilang); di samping peta jawaban yang membuka pembahasan soal yang diklik, dan topik yang disarankan dilatih. Selisih, rata-rata, dan tanda nilai terbaik disembunyikan bila belum ada pembanding.
+   - Hasil (board "Hasil C" di canvas desain): judul, kartu hasil, lalu tabel per topik (urut dari yang paling perlu dilatih); di samping peta jawaban yang membuka pembahasan soal yang diklik, dan topik yang disarankan dilatih. Selisih, rata-rata, dan tanda nilai terbaik disembunyikan bila belum ada pembanding.
    - Pembahasan: daftar nomor berwarna benar, salah, atau kosong, dan soal bisa disaring.
 6. **Catatan salah** (belum dibuat): soal yang pernah salah, dari data di browser.
 7. **Admin**: daftar soal, impor JSON, verifikasi. Di laptop menu ada di samping; impor dan form soal tersusun dua kolom. Acuan: `web-v3.figcraft`, page Admin.
@@ -103,3 +103,4 @@ Isi baris baru setiap kali aturan di atas diubah.
 | 2026-12-12 | Bagian 4 dan 5: pembuka tryout baru | Pemilik proyek menilai pita biru terlalu mirip beranda, lalu kartu yang serba putih terlalu polos, dan memilih versi berwarna. Warna menandai poin per jawaban, topik terlemah, dan jam ujian. Acuan `tryout-modern-v2-*` tidak lagi dipakai untuk pembuka. |
 | 2026-12-12 | Bagian 4 dan 5: hasil tryout baru | Pemilik proyek meminta halaman hasil selaras dengan pembukanya, dan batang per topik tidak dibedakan karena maknanya sama. Kolom benar, salah, dan kosong per topik dihapus; totalnya ada di kartu hasil dan per soalnya di peta jawaban. |
 | 2026-12-12 | Bagian 4, 5, dan 7: layar soal baru | Pemilik proyek menyetujui mockup "Soal C". Layar soal Latihan, tryout, dan pembahasan kini selaras dengan bagian web lainnya. Jam ujian dipindah ke dekat daftar nomor supaya sisa waktu dan waktu per soal terbaca sekali lihat. |
+| 2026-12-12 | Bagian 4 dan 5: kolom Poin di hasil | Angka seperti "−10 poin" terbaca sebagai pengurangan nilai, padahal jawaban salah atau kosong bernilai 0. Sekarang ditulis poin yang didapat, dengan judul kolom. |
