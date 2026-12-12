@@ -13,10 +13,11 @@ import {
   XIcon,
 } from "lucide-react";
 
+import { cardClass } from "@/components/card";
+import { outcomeCellClass } from "@/components/quiz/cell-styles";
 import { Button } from "@/components/ui/button";
 import { byPointsLost, doubtSummary, grade, timeUsedLabel, type Attempt } from "@/lib/tryout/attempt";
 import { addScore, scoreChange, scoreStanding, type ScoreRecord } from "@/lib/tryout/history";
-import { cardClass } from "./brand-page";
 import { IconList, NightPanel, nightButtonClass, StatTiles, type IconItem } from "./card-parts";
 
 type Result = ReturnType<typeof grade>;
@@ -152,11 +153,10 @@ function ScoreDial({ score, maxScore }: { score: number; maxScore: number }) {
 
 type Outcome = "correct" | "wrong" | "empty" | "withdrawn";
 
-// Yang salah diberi garis tepi, supaya beda dari yang benar bukan cuma warnanya.
 const outcomes: Record<Outcome, { label: string; className: string }> = {
-  correct: { label: "benar", className: "border-transparent bg-green-100 text-green-800" },
-  wrong: { label: "salah", className: "border-destructive bg-red-100 text-red-800" },
-  empty: { label: "kosong", className: "border-transparent bg-slate-200 text-slate-600" },
+  correct: { label: "benar", className: outcomeCellClass.correct },
+  wrong: { label: "salah", className: outcomeCellClass.wrong },
+  empty: { label: "kosong", className: outcomeCellClass.empty },
   withdrawn: { label: "ditarik", className: "border-dashed border-input text-muted-foreground" },
 };
 

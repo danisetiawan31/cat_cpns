@@ -159,11 +159,16 @@ export function byPointsLost<T extends TopicScore>(topics: T[]): T[] {
   );
 }
 
-/** Waktu yang tersedia untuk tiap soal yang belum dijawab; null bila tidak ada artinya lagi. */
-export function paceLabel(left: number, unanswered: number): string | null {
+/** Rata-rata waktu untuk tiap soal yang belum dijawab; null bila tidak ada artinya. */
+export function paceDuration(left: number, unanswered: number): string | null {
   if (left <= 0 || unanswered <= 0) return null;
   const seconds = Math.floor(left / unanswered);
-  return `${seconds < 120 ? `${seconds} detik` : `${Math.floor(seconds / 60)} menit`} per soal tersisa`;
+  return seconds < 120 ? `${seconds} detik` : `${Math.floor(seconds / 60)} menit`;
+}
+
+export function paceLabel(left: number, unanswered: number): string | null {
+  const duration = paceDuration(left, unanswered);
+  return duration && `${duration} per soal tersisa`;
 }
 
 /** Berapa soal bertanda ragu-ragu, dan berapa di antaranya ternyata benar. */

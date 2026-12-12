@@ -14,7 +14,7 @@ describe("clampPanelWidth", () => {
 });
 
 describe("readPanelPrefs", () => {
-  const bawaan = { width: 340, open: true };
+  const bawaan = { width: 376, open: true };
 
   it("memakai bawaan bila belum ada simpanan atau isinya rusak", () => {
     expect(readPanelPrefs(null)).toEqual(bawaan);
@@ -28,6 +28,6 @@ describe("readPanelPrefs", () => {
   });
 
   it("merapikan lebar tersimpan yang melewati batas", () => {
-    expect(readPanelPrefs('{"width":50,"open":true}')).toEqual({ width: 228, open: true });
+    expect(readPanelPrefs('{"width":50,"open":true}')).toEqual({ width: 280, open: true });
   });
 });

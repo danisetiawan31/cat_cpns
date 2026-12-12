@@ -2,11 +2,11 @@ import { cn } from "cn";
 import { ArrowRightIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import Link from "next/link";
 
+import { cardClass } from "@/components/card";
 import { buttonVariants } from "@/components/ui/button";
 import { getTopicInfo } from "@/lib/topics";
 import type { TopicScore } from "@/lib/tryout/attempt";
 import { scoreChange, type ScoreRecord } from "@/lib/tryout/history";
-import { cardClass } from "./brand-page";
 import { ScoreChart } from "./score-chart";
 
 /** `records` urut dari yang terbaru; `onShowResult` kosong bila hasil terakhir sudah tidak ada. */

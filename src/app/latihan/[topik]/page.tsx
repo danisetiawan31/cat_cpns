@@ -32,6 +32,7 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
     <PracticeSession
       // Next menyimpan state halaman saat berpindah; tiap kiriman soal dari server memulai sesi baru.
       key={crypto.randomUUID()}
+      code={topic.code}
       title={title}
       questions={questions}
       correctScore={correctScore}

@@ -2,10 +2,10 @@ import { cn } from "cn";
 import { TargetIcon } from "lucide-react";
 import Link from "next/link";
 
+import { cardClass } from "@/components/card";
 import { topicTone } from "@/components/home/topic-card";
 import { getTopicInfo } from "@/lib/topics";
 import type { TopicScore } from "@/lib/tryout/attempt";
-import { cardClass } from "./brand-page";
 
 export type TopicRow = {
   code: string;

@@ -22,5 +22,3 @@ export function BrandPage({ children }: { children: ReactNode }) {
 /** Kotak putih untuk satu kelompok informasi. */
 export const panelClass = "rounded-xl border bg-background p-4 sm:p-5";
 
-/** Kartu di pembuka tryout: sudut lebih bulat dan bayangan tipis. */
-export const cardClass = "rounded-3xl border border-slate-200 bg-background shadow-[0_24px_48px_-34px_rgb(15_23_42/0.4)]";

@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { ClockIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ClockIcon, SaveIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,7 +9,7 @@ import { DoubtButton } from "@/components/quiz/doubt-button";
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
+import { Key, KeyboardHint, QuizActions, QuizLayout, useListDocked } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -26,7 +26,9 @@ import {
   type Answer,
   type Attempt,
 } from "@/lib/tryout/attempt";
+import { SUBJECT } from "@/lib/site";
 import { updateAttempt } from "./attempt-store";
+import { ClockCard } from "./clock-card";
 import { useSecondsLeft } from "./use-seconds-left";
 
 export function TryoutSession({ attempt }: { attempt: Attempt }) {
@@ -45,7 +47,7 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
   const doubtCount = doubts.filter(Boolean).length;
   const pending = toCheck(answers);
   const notice = timeNotice(left, paper.durationSeconds);
-  const pace = paceLabel(left, total - answered);
+  const [, position] = SUBJECT.split(" · ");
 
   function go(index: number) {
     updateAttempt((latest) => ({ ...latest, current: Math.min(total - 1, Math.max(0, index)) }));
@@ -89,24 +91,22 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
       <QuizLayout
         openLabel={`Daftar soal (${answered}/${total})`}
         topBar={
-          <QuizTopBar exitHref="/" onExit={() => setLeaving(true)} title="Tryout SKB" progress={(answered / total) * 100}>
-            <div className="flex items-center gap-3.5">
-              {pace && <span className="text-[13px] max-lg:hidden">{pace}</span>}
-              <span
-                role="timer"
-                aria-label="Sisa waktu"
-                className={cn(
-                  "flex h-9.5 items-center gap-2 rounded-lg border bg-muted px-3 text-lg font-bold text-foreground",
-                  left <= warningSeconds(paper.durationSeconds) && "border-warm bg-warm text-warm-foreground",
-                )}
-              >
-                <ClockIcon className="size-4" aria-hidden /> {formatClock(left)}
-              </span>
-            </div>
+          <QuizTopBar
+            exitHref="/"
+            onExit={() => setLeaving(true)}
+            title="Tryout SKB"
+            subtitle={position}
+            progress={(answered / total) * 100}
+          >
+            <ExamStatus left={left} duration={paper.durationSeconds} answered={answered} total={total} />
           </QuizTopBar>
         }
         panel={({ close, overlay }) => (
           <NumberPanel
+            // Di HP jamnya ada di bar atas.
+            header={
+              overlay ? null : <ClockCard left={left} duration={paper.durationSeconds} unanswered={total - answered} />
+            }
             states={answers.map(workState)}
             doubts={doubts}
             current={current}
@@ -120,41 +120,42 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
               setConfirming(true);
             }}
             onClose={close}
-            note={
-              answered === total ? "Semua soal sudah dijawab." : `Masih ada ${total - answered} soal yang belum dijawab.`
-            }
           />
         )}
       >
         <div ref={top} className="flex flex-1 flex-col">
-          {/* Selalu ada, supaya pembaca layar membacakan kalimatnya saat muncul. */}
-          <p
-            role="status"
-            className={notice ? "mb-4 rounded-lg bg-warm-soft px-3 py-2 text-sm text-warm-foreground" : "sr-only"}
-          >
-            {notice}
-          </p>
+          <TimeNotice text={notice} />
           <QuestionView
             number={current + 1}
             total={total}
             question={question}
-            topic={question.topicName}
+            topic={{ code: question.topicCode, name: question.topicName }}
+            marked={entry.doubt}
             actions={
-              <>
-                <QuizActions>
-                  {/* Di HP: tombol utama selebar layar di baris bawah. */}
-                  <Button variant="outline" disabled={current === 0} onClick={() => go(current - 1)} className="max-sm:flex-1">
-                    Sebelumnya
-                  </Button>
-                  <DoubtButton checked={entry.doubt} onToggle={() => change({ doubt: !entry.doubt })} />
-                  <Button className="ml-auto min-w-30 max-sm:order-last max-sm:w-full" onClick={next}>
-                    {last ? "Simpan dan lanjut" : "Lanjut"}
-                  </Button>
-                </QuizActions>
+              <QuizActions>
+                {/* Di HP: tombol utama selebar layar di baris bawah. */}
+                <Button
+                  variant="outline"
+                  disabled={current === 0}
+                  onClick={() => go(current - 1)}
+                  className="rounded-full px-4.5 font-semibold max-sm:flex-1"
+                >
+                  <ArrowLeftIcon aria-hidden />
+                  Sebelumnya
+                </Button>
+                <DoubtButton checked={entry.doubt} onToggle={() => change({ doubt: !entry.doubt })} />
                 <KeyboardHint>
-                  tekan A sampai {question.options.at(-1)?.letter} untuk memilih, Enter untuk lanjut.
+                  <Key>A</Key>–<Key>{question.options.at(-1)?.letter}</Key> memilih, <Key>Enter</Key> lanjut
                 </KeyboardHint>
-              </>
+                <Button
+                  variant="cta"
+                  className="ml-auto min-w-37 rounded-full font-bold max-sm:order-last max-sm:w-full @3xl:ml-0"
+                  onClick={next}
+                >
+                  {last ? "Simpan dan lanjut" : "Lanjut"}
+                  <ArrowRightIcon aria-hidden />
+                </Button>
+              </QuizActions>
             }
           >
             <OptionList
@@ -214,5 +215,55 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+type StatusProps = { left: number; duration: number; answered: number; total: number };
+
+/** Pojok kanan bar atas. Jamnya pindah ke sini bila daftar soal tidak tampil di samping. */
+function ExamStatus({ left, duration, answered, total }: StatusProps) {
+  const docked = useListDocked();
+  const pace = paceLabel(left, total - answered);
+
+  return (
+    <div className="flex items-center gap-3.5">
+      {docked ? (
+        <span className="flex items-center gap-2 text-[13px] max-lg:hidden">
+          <span className="flex size-7 items-center justify-center rounded-[9px] bg-green-50 text-green-700">
+            <SaveIcon className="size-3.5" aria-hidden />
+          </span>
+          Jawaban tersimpan otomatis
+        </span>
+      ) : (
+        pace && <span className="text-[13px] max-lg:hidden">{pace}</span>
+      )}
+      <span className={cn("text-[13px] font-bold text-foreground", !docked && "max-md:hidden")}>
+        {answered} dari {total} dijawab
+      </span>
+      {!docked && (
+        <span
+          role="timer"
+          aria-label="Sisa waktu"
+          className={cn(
+            "flex h-9 items-center gap-2 rounded-full border bg-muted px-3.5 text-lg font-bold text-foreground",
+            left <= warningSeconds(duration) && "border-warm bg-warm text-warm-foreground",
+          )}
+        >
+          <ClockIcon className="size-4" aria-hidden /> {formatClock(left)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// Selalu ada, supaya pembaca layar membacakan kalimatnya saat muncul.
+// Saat daftar soal tampil, kalimatnya sudah terlihat di kartu jam.
+function TimeNotice({ text }: { text: string | null }) {
+  const docked = useListDocked();
+
+  return (
+    <p role="status" className={text && !docked ? "rounded-2xl bg-warm-soft px-4 py-2 text-sm text-warm-foreground" : "sr-only"}>
+      {text}
+    </p>
   );
 }

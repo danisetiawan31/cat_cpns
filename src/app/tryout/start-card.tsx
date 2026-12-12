@@ -10,8 +10,8 @@ import {
   TimerIcon,
 } from "lucide-react";
 
+import { cardClass } from "@/components/card";
 import { Button } from "@/components/ui/button";
-import { cardClass } from "./brand-page";
 import { IconList, NightPanel, nightButtonClass, StatTiles } from "./card-parts";
 import type { TryoutInfo } from "./tryout-intro";
 

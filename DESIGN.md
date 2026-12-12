@@ -34,10 +34,10 @@ Web ini dipakai siapa saja yang ingin berlatih soal tes CAT (saat ini SKB) denga
 
 Komponen dasar (tombol, kartu, dialog, form, progress) memakai shadcn/ui, lalu disesuaikan dengan warna dan huruf di bagian 3. Komponen di bawah ini adalah hasil yang diharapkan, bukan daftar pustaka.
 
-- **Soal**: satu kotak putih di latar abu muda: nomor soal dan nama topik di atas (topik hanya di tryout), lalu teks, gambar (kalau ada), dan opsi. Tombol ada di bawah kotak. Gambar bisa diklik untuk diperbesar.
-- **Opsi jawaban**: baris lebar penuh, huruf opsi dalam bulatan di kiri; opsi terpilih diberi warna utama, dan di tryout bertulisan "Tersimpan". Soal bergambar menampilkan opsi dua kolom.
-- **Timer**: kecil, di pojok atas layar tryout; berubah warna aksen saat 5 menit terakhir (atau seperlima waktu bila tryoutnya pendek), disertai satu kalimat pemberitahuan.
-- **Daftar nomor soal**: grid berwarna: biru dijawab, kuning ragu-ragu, putih belum (di pembahasan ragu-ragu berupa titik kuning). Tiga angka ringkasan di atas, tombol selesai di bawah, hanya nomornya yang digulung. Ukuran nomor minimal 26 px di laptop, 44 px di HP.
+- **Soal**: satu kartu putih membulat di latar abu muda: ikon dan warna topik, nomor soal, dan nama topik di atas, penanda kuning "Ditandai ragu-ragu" bila ditandai, lalu teks, gambar (kalau ada), dan opsi. Tombol kapsul ada di bawah kartu, dengan petunjuk keyboard di baris yang sama bila cukup lebar. Gambar bisa diklik untuk diperbesar.
+- **Opsi jawaban**: baris lebar penuh, huruf opsi dalam bulatan di kiri; opsi terpilih diberi warna utama, dan di tryout bertanda centang "Tersimpan". Soal bergambar menampilkan opsi dua kolom.
+- **Jam ujian** (tryout): kartu navy di atas daftar nomor, berisi cincin sisa waktu, waktu per soal tersisa, dan jumlah soal belum dijawab. Bila daftar tertutup atau di HP, jamnya pindah ke bar atas. Saat 5 menit terakhir (atau seperlima waktu bila tryoutnya pendek) warnanya jadi jingga, disertai satu kalimat pemberitahuan; tanpa kedip.
+- **Daftar nomor soal**: kartu berisi tiga kotak angka berwarna, grid nomor, dan tombol selesai; hanya nomornya yang digulung. Saat mengerjakan: biru dijawab, kuning ragu-ragu, putih belum. Di pembahasan warnanya sama dengan peta jawaban di hasil, dan ragu-ragu berupa titik kuning. Ukuran nomor minimal 26 px di laptop, 44 px di HP.
 - **Tombol**: satu gaya utama dan satu gaya sekunder. Di pembuka beranda tombol utamanya kuning di atas biru.
 - **Navbar** (beranda dan tryout): kapsul putih ramping (52 px di laptop, 56 px di HP) yang tetap menempel saat digulir: merek di kiri, tiga tautan berikon di tengah, "Mulai tryout" di kanan (disembunyikan di halaman tryout, karena tujuannya halaman itu sendiri).
 - **Kartu siap mulai** (pembuka tryout): kiri berisi tiga kotak angka berwarna (soal, topik, nilai maksimal), label poin per jawaban, dan empat aturan berikon; kanan panel navy berisi jam ujian dan satu tombol kuning "Mulai tryout".
@@ -46,15 +46,15 @@ Komponen dasar (tombol, kartu, dialog, form, progress) memakai shadcn/ui, lalu d
 
 ## 5. Layar
 
-Beranda berwarna (gradasi, ikon). Pembuka tryout memakai warna dan ikon yang membawa informasi, dengan satu panel gelap untuk jam ujian; tanpa pita biru seperti beranda. Hasil tryout memakai gaya yang sama dengan pembukanya. Pembahasan dan layar soal tetap tenang, tanpa gradasi dan hiasan, supaya informasinya yang menonjol. Acuan gambar ada di `docs/mockups/`.
+Beranda berwarna (gradasi, ikon). Pembuka tryout memakai warna dan ikon yang membawa informasi, dengan satu panel gelap untuk jam ujian; tanpa pita biru seperti beranda. Hasil tryout memakai gaya yang sama dengan pembukanya. Latihan, layar soal tryout, dan pembahasan memakai kartu dan warna yang sama, tetapi tetap tenang: gradasi hanya di jam ujian, garis kemajuan, dan tombol utama, dan warna hanya dipakai bila membawa informasi. Acuan gambar ada di `docs/mockups/`.
 
 1. **Beranda** (`beranda-v4-5-navbar-laptop.png`, `beranda-v4-6-navbar-hp.png`): tombol utamanya "Mulai tryout", Latihan per topik tombol kedua. Urutannya: pembuka biru berisi satu soal contoh yang bisa dijawab, ringkasan tryout (jumlah soal, durasi, nilai maksimal, contoh daftar nomor), kartu topik, perbandingan dua mode, dan dua catatan (bukan kisi-kisi resmi; data tetap di perangkat). Angka diambil dari konfigurasi tes. Warna per topik dipakai penuh bila topik sudah punya soal, hanya di ikon bila belum.
 2. **Pilih jumlah** (Latihan): 10, 20, atau semua soal.
-3. **Layar soal** (`web-v3-*.png`): bar atas berisi tombol keluar, judul, nomor soal, dan garis kemajuan (bagian yang sudah dikerjakan; tidak ada di pembahasan); soal di kiri; daftar nomor di kanan. Panel kanan bisa digeser (6 sampai 12 nomor per baris; bawaannya 10) dan ditutup; ukurannya diingat di browser.
+3. **Layar soal** (board "Soal C" di canvas desain): bar atas berisi tombol keluar, judul, nomor soal (di tryout: tanda jawaban tersimpan dan jumlah dijawab), dan garis kemajuan (bagian yang sudah dikerjakan; tidak ada di pembahasan); soal di kiri; daftar nomor di kanan. Panel kanan bisa digeser (7 sampai 12 nomor per baris; bawaannya 10) dan ditutup; ukurannya diingat di browser.
 4. **Hasil latihan**: skor, lalu tombol ulangi, lihat jawaban dan pembahasan, atau pilih topik lain.
 5. **Tryout** (`tryout-modern-v2-*.png`): pembuka dan hasil memakai navigasi atas, judul, dan dua kolom (HP: satu kolom). Tidak ada pemilihan topik.
    - Pembuka (board "Pembuka C" di canvas desain): judul, lalu kartu siap mulai; di bawahnya tabel topik (jumlah soal, jawaban benar di tryout terakhir, terlemah di atas, tautan Latih) dan di samping grafik lima nilai terakhir beserta rata-ratanya serta topik yang disarankan dilatih. Bagian yang butuh riwayat disembunyikan bila belum pernah tryout.
-   - Layar soal: layar soal yang sama, dengan sisa waktu dan waktu per soal tersisa di kanan atas. Tombol utamanya "Lanjut"; di soal terakhir "Simpan dan lanjut". "Keluar" bertanya dulu, dan beranda mengingatkan bila tryout masih berjalan.
+   - Layar soal: layar soal yang sama, ditambah jam ujian di atas daftar nomor. Tombol utamanya "Lanjut"; di soal terakhir "Simpan dan lanjut". "Keluar" bertanya dulu, dan beranda mengingatkan bila tryout masih berjalan.
    - Hasil (board "Hasil C" di canvas desain): judul, kartu hasil, lalu tabel per topik (urut dari poin yang paling banyak hilang); di samping peta jawaban yang membuka pembahasan soal yang diklik, dan topik yang disarankan dilatih. Selisih, rata-rata, dan tanda nilai terbaik disembunyikan bila belum ada pembanding.
    - Pembahasan: daftar nomor berwarna benar, salah, atau kosong, dan soal bisa disaring.
 6. **Catatan salah** (belum dibuat): soal yang pernah salah, dari data di browser.
@@ -71,7 +71,7 @@ Dirancang untuk website dulu, tetap bisa dipakai di HP. Di laptop konten ada di 
 ## 7. Aksesibilitas
 
 - Kontras teks terhadap latar minimal 4,5 : 1.
-- Area sentuh tombol minimal 44 × 44 px. Di laptop, tombol dan tautan beranda boleh 32 sampai 40 px karena dipakai dengan tetikus. Pengecualian lain: nomor soal di laptop minimal 26 px (di atas batas 24 px WCAG 2.2), karena dipakai dengan tetikus dan 100 nomor harus terlihat sekaligus.
+- Area sentuh tombol minimal 44 × 44 px. Di laptop, tombol dan tautan di beranda dan layar soal boleh 32 sampai 40 px karena dipakai dengan tetikus. Pengecualian lain: nomor soal di laptop minimal 26 px (di atas batas 24 px WCAG 2.2), karena dipakai dengan tetikus dan 100 nomor harus terlihat sekaligus.
 - Garis kontrol (lingkaran pilihan) berkontras minimal 3 : 1.
 - Saat soal berganti, fokus pindah ke judul soal supaya pembaca layar membacakannya.
 - Benar dan salah tidak hanya dibedakan dengan warna; selalu ada ikon atau kata.
@@ -102,3 +102,4 @@ Isi baris baru setiap kali aturan di atas diubah.
 | 2026-12-12 | Bagian 4 dan 7: beranda dirampingkan | Pemilik proyek menilai navbar dan tombolnya terlalu besar. Navbar, tombol, judul, dan kartu diperkecil; ukuran di mockup `beranda-v4-*` tidak lagi menjadi acuan. |
 | 2026-12-12 | Bagian 4 dan 5: pembuka tryout baru | Pemilik proyek menilai pita biru terlalu mirip beranda, lalu kartu yang serba putih terlalu polos, dan memilih versi berwarna. Warna menandai poin per jawaban, topik terlemah, dan jam ujian. Acuan `tryout-modern-v2-*` tidak lagi dipakai untuk pembuka. |
 | 2026-12-12 | Bagian 4 dan 5: hasil tryout baru | Pemilik proyek meminta halaman hasil selaras dengan pembukanya, dan batang per topik tidak dibedakan karena maknanya sama. Kolom benar, salah, dan kosong per topik dihapus; totalnya ada di kartu hasil dan per soalnya di peta jawaban. |
+| 2026-12-12 | Bagian 4, 5, dan 7: layar soal baru | Pemilik proyek menyetujui mockup "Soal C". Layar soal Latihan, tryout, dan pembahasan kini selaras dengan bagian web lainnya. Jam ujian dipindah ke dekat daftar nomor supaya sisa waktu dan waktu per soal terbaca sekali lihat. |

@@ -8,6 +8,7 @@ import {
   finish,
   formatClock,
   grade,
+  paceDuration,
   paceLabel,
   parseAttempt,
   reviewIndices,
@@ -271,6 +272,17 @@ describe("byPointsLost", () => {
     const topics = [topic("T01", 3, 9), topic("T02", 2, 8)];
 
     expect(byPointsLost(topics).map((item) => item.code)).toEqual(["T02", "T01"]);
+  });
+});
+
+describe("paceDuration", () => {
+  it.each([
+    [3730, 93, "40 detik"],
+    [600, 4, "2 menit"],
+    [600, 0, null],
+    [0, 5, null],
+  ])("sisa %i detik untuk %i soal", (left, unanswered, duration) => {
+    expect(paceDuration(left, unanswered)).toBe(duration);
   });
 });
 
