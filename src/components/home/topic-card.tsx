@@ -36,7 +36,8 @@ type Props = {
   count: number;
 };
 
-const frame = "flex h-full flex-col items-start gap-2.5 rounded-2xl border px-3 py-4 md:px-4";
+const frame =
+  "flex h-full flex-col items-start gap-2.5 rounded-3xl border px-3 py-4 shadow-[0_24px_48px_-34px_rgb(15_23_42/0.4)] md:px-4";
 
 export function TopicCard({ title, description, icon: Icon, index, href, count }: Props) {
   const tone = tones[index % tones.length];
@@ -53,7 +54,7 @@ export function TopicCard({ title, description, icon: Icon, index, href, count }
     </>
   );
 
-  if (!href) return <div className={cn(frame, "bg-card")}>{content}</div>;
+  if (!href) return <div className={cn(frame, "border-slate-200 bg-card")}>{content}</div>;
 
   return (
     <Link

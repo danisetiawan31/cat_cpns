@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { DEFAULT_TEST_TYPE } from "@/lib/config";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isUuid, shuffle, toPublicQuestion } from "./select";
@@ -6,7 +7,7 @@ import type { AnswerResult, HomeData, PublicQuestion, Topic } from "./types";
 
 // Semua pembacaan di file ini dibatasi ke soal berstatus 'verified'.
 
-export async function getHomeData(): Promise<HomeData> {
+export const getHomeData = cache(async (): Promise<HomeData> => {
   const supabase = await createServiceClient();
   const [testType, topics] = await Promise.all([
     supabase
@@ -41,7 +42,7 @@ export async function getHomeData(): Promise<HomeData> {
     },
     topics: counted,
   };
-}
+});
 
 /** Satu topik untuk halaman latihan; null bila kodenya tidak dikenal. */
 export async function getPracticeTopic(code: string): Promise<{ topic: Topic; correctScore: number } | null> {

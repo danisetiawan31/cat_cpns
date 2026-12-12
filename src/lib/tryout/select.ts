@@ -48,3 +48,24 @@ export function tryoutDuration(picked: number, full: { questionCount: number; du
   const minutes = Math.ceil((picked * full.durationMinutes) / full.questionCount);
   return Math.min(minutes, full.durationMinutes) * 60;
 }
+
+/**
+ * Isi tryout yang bisa disusun dari soal yang tersedia sekarang: hanya topik inti, paling banyak
+ * sesuai aturan tes. Dipakai beranda, supaya angkanya sama dengan halaman Tryout.
+ */
+export function tryoutOffer(
+  full: { questionCount: number; durationMinutes: number; correctScore: number },
+  topics: { category: "core" | "supplementary"; available: number }[],
+) {
+  const core = topics.filter((topic) => topic.category === "core" && topic.available > 0);
+  const questionCount = Math.min(
+    core.reduce((sum, topic) => sum + topic.available, 0),
+    full.questionCount,
+  );
+  return {
+    questionCount,
+    durationSeconds: tryoutDuration(questionCount, full),
+    topicCount: core.length,
+    maxScore: questionCount * full.correctScore,
+  };
+}

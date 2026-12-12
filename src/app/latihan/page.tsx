@@ -45,7 +45,7 @@ function TopicsSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-4" role="status" aria-label="Memuat daftar topik">
       {Array.from({ length: 8 }, (_, index) => (
-        <Skeleton key={index} className="h-44 rounded-[1.125rem] bg-secondary" />
+        <Skeleton key={index} className="h-44 rounded-3xl bg-secondary" />
       ))}
     </div>
   );

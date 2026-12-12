@@ -12,7 +12,7 @@ import {
 
 import { cardClass } from "@/components/card";
 import { Button } from "@/components/ui/button";
-import { IconList, NightPanel, nightButtonClass, StatTiles } from "./card-parts";
+import { ExamClock, IconList, NightPanel, nightButtonClass, ScorePills, StatTiles } from "./card-parts";
 import type { TryoutInfo } from "./tryout-intro";
 
 const rules = [
@@ -21,9 +21,6 @@ const rules = [
   { icon: TimerIcon, tone: "bg-orange-50 text-amber-700", text: "Selesai sendiri saat waktu habis" },
   { icon: BookOpenCheckIcon, tone: "bg-green-50 text-green-700", text: "Pembahasan muncul setelah selesai" },
 ];
-
-const pill = "inline-flex h-8 items-center gap-2 rounded-full pr-1.5 pl-3 text-[13px] font-semibold";
-const pillValue = "inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-white px-1.5 font-extrabold";
 
 type Props = { info: TryoutInfo; starting: boolean; failure: string | null; onStart: () => void };
 
@@ -47,18 +44,9 @@ export function StartCard({ info, starting, failure, onStart }: Props) {
         <StatTiles stats={stats} />
 
         <div>
-          <p className="flex flex-wrap items-center gap-2">
-            <span className={cn(pill, "bg-success-soft text-success")}>
-              Benar <span className={pillValue}>+{info.correctScore}</span>
-            </span>
-            <span className={cn(pill, "bg-red-50 text-destructive")}>
-              Salah <span className={pillValue}>0</span>
-            </span>
-            <span className={cn(pill, "bg-secondary text-slate-600")}>
-              Kosong <span className={pillValue}>0</span>
-            </span>
+          <ScorePills correctScore={info.correctScore}>
             <span className="text-[13px] text-slate-600">Jangan tinggalkan yang kosong.</span>
-          </p>
+          </ScorePills>
           {info.questionCount < info.fullCount && (
             <p className="mt-2 text-[13px] text-muted-foreground">
               Bank soal belum penuh. Tryout lengkap berisi {info.fullCount} soal.
@@ -88,46 +76,5 @@ export function StartCard({ info, starting, failure, onStart }: Props) {
         )}
       </NightPanel>
     </section>
-  );
-}
-
-// 60 garis menit; dihitung sekali karena tidak pernah berubah.
-const ticks = Array.from({ length: 60 }, (_, index) => {
-  const angle = (2 * Math.PI * index) / 60;
-  const major = index % 5 === 0;
-  const point = (radius: number) => ({
-    x: (100 + radius * Math.sin(angle)).toFixed(1),
-    y: (100 - radius * Math.cos(angle)).toFixed(1),
-  });
-  return { from: point(76), to: point(major ? 70 : 73), opacity: major ? 0.55 : 0.25 };
-});
-
-/** Jam ujian: cincin penuh berarti seluruh waktu masih utuh. */
-function ExamClock({ durationSeconds, questionCount }: { durationSeconds: number; questionCount: number }) {
-  return (
-    <div className="relative size-43">
-      <svg className="size-full" viewBox="0 0 200 200" fill="none" aria-hidden>
-        <circle cx="100" cy="100" r="86" className="stroke-white/12" strokeWidth="10" />
-        <circle cx="100" cy="100" r="86" className="stroke-warm" strokeWidth="10" />
-        {ticks.map(({ from, to, opacity }, index) => (
-          <line
-            key={index}
-            x1={from.x}
-            y1={from.y}
-            x2={to.x}
-            y2={to.y}
-            stroke="white"
-            strokeOpacity={opacity}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        ))}
-      </svg>
-      <p className="absolute inset-0 flex flex-col items-center justify-center">
-        {/* Durasi tryout selalu menit bulat (lihat tryoutDuration). */}
-        <span className="text-[40px] leading-tight font-extrabold tabular-nums">{durationSeconds / 60}:00</span>
-        <span className="text-xs text-indigo-200">{Math.round(durationSeconds / questionCount)} detik per soal</span>
-      </p>
-    </div>
   );
 }

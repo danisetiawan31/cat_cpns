@@ -1,44 +1,58 @@
 import { cn } from "cn";
-import { ChartColumnIcon, CheckIcon, ClockIcon } from "lucide-react";
+import { ArrowRightIcon, ChartColumnIcon, CheckIcon, LayersIcon } from "lucide-react";
+import Link from "next/link";
 
-type Props = { topicCount: number; questionCount: number; durationMinutes: number; correctScore: number };
+import { ExamClock, NightPanel, nightButtonClass, ScorePills, StatTiles } from "@/app/tryout/card-parts";
+import { cardClass } from "@/components/card";
+import { buttonVariants } from "@/components/ui/button";
+import { tryoutDuration, tryoutOffer } from "@/lib/tryout/select";
+import type { HomeData } from "@/lib/practice/types";
 
-/** Ringkasan aturan tryout, dengan gambaran daftar nomor soalnya. */
-export function TryoutPreview({ topicCount, questionCount, durationMinutes, correctScore }: Props) {
+/** Tryout yang bisa dikerjakan sekarang, dengan gambaran daftar nomor saat bank soalnya penuh. */
+export function TryoutPreview({ testType, topics }: HomeData) {
+  const offer = tryoutOffer(testType, topics);
+  const full = offer.questionCount >= testType.questionCount;
+  // Bank masih kosong: tampilkan aturan tes lengkapnya.
+  const shown = offer.questionCount > 0 ? offer : {
+    questionCount: testType.questionCount,
+    durationSeconds: tryoutDuration(testType.questionCount, testType),
+    topicCount: topics.filter((topic) => topic.category === "core").length,
+    maxScore: testType.questionCount * testType.correctScore,
+  };
   const stats = [
-    { value: questionCount, label: "soal", icon: CheckIcon, tile: "bg-primary", soft: "bg-primary-soft" },
-    { value: durationMinutes, label: "menit", icon: ClockIcon, tile: "bg-violet-600", soft: "bg-violet-50" },
-    { value: questionCount * correctScore, label: "nilai maksimal", icon: ChartColumnIcon, tile: "bg-amber-700", soft: "bg-orange-50" },
+    { icon: CheckIcon, solid: "bg-blue-600", soft: "bg-blue-50", value: shown.questionCount, label: "soal" },
+    { icon: LayersIcon, solid: "bg-violet-600", soft: "bg-violet-50", value: shown.topicCount, label: "topik, dibagi rata" },
+    { icon: ChartColumnIcon, solid: "bg-amber-700", soft: "bg-orange-50", value: shown.maxScore, label: "nilai maksimal" },
   ];
 
   return (
-    <section
-      id="tryout"
-      className="mx-auto grid w-full max-w-6xl items-center gap-7 px-5 pt-11 md:px-6 md:pt-16 lg:grid-cols-[27rem_minmax(0,1fr)] lg:gap-12"
-    >
-      <div className="flex flex-col gap-4">
-        <h2 className="text-[1.375rem] leading-tight font-extrabold tracking-tight md:text-[1.625rem]">
-          Sekali tryout, seperti ujian sungguhan
-        </h2>
-        <dl className="grid grid-cols-3 gap-2.5 md:gap-3">
-          {stats.map(({ value, label, icon: Icon, tile, soft }) => (
-            <div key={label} className={cn("flex flex-col gap-1.5 rounded-2xl px-2.5 py-3.5 md:p-4", soft)}>
-              <span className={cn("flex size-9 items-center justify-center rounded-xl text-white", tile)} aria-hidden>
-                <Icon className="size-4.5" />
-              </span>
-              <div className="flex flex-col-reverse">
-                <dt className="text-xs text-slate-600 md:text-[13px]">{label}</dt>
-                <dd className="text-2xl leading-tight font-extrabold tabular-nums md:text-[1.75rem]">{value}</dd>
-              </div>
-            </div>
-          ))}
-        </dl>
-        <p className="text-[15px] text-slate-700">
-          Soal dibagi rata dari {topicCount} topik. Benar bernilai {correctScore} dan salah tidak mengurangi nilai, jadi
-          jangan biarkan ada yang kosong.
-        </p>
+    <section id="tryout" className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 pt-11 md:px-6 md:pt-14">
+      <h2 className="mb-4.5 text-[1.375rem] leading-tight font-extrabold tracking-tight md:text-[1.625rem]">
+        Sekali tryout, seperti ujian sungguhan
+      </h2>
+      <div className={cn(cardClass, "grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_22.375rem]")}>
+        <div className="flex flex-col justify-center gap-4.5 p-4 sm:p-6">
+          <StatTiles stats={stats} />
+          <div>
+            <ScorePills correctScore={testType.correctScore} />
+            {!full && (
+              <p className="mt-2 text-[13px] text-slate-600">
+                Bank soal belum penuh. Tryout lengkap berisi {testType.questionCount} soal dalam {testType.durationMinutes}{" "}
+                menit, nilai maksimal {testType.questionCount * testType.correctScore}.
+              </p>
+            )}
+          </div>
+          <NumberMap count={testType.questionCount} />
+        </div>
+        <NightPanel>
+          <p className="relative text-[13px] font-semibold text-indigo-200">Waktu pengerjaan</p>
+          <ExamClock durationSeconds={shown.durationSeconds} questionCount={shown.questionCount} />
+          <Link href="/tryout" className={buttonVariants({ className: nightButtonClass })}>
+            Mulai tryout <ArrowRightIcon aria-hidden />
+          </Link>
+          <p className="relative text-xs text-indigo-200">Waktu tetap jalan walau halaman ditutup</p>
+        </NightPanel>
       </div>
-      <NumberMap count={questionCount} />
     </section>
   );
 }
@@ -52,20 +66,23 @@ const legend = [
   { label: "Belum", swatch: "border-slate-400 bg-white" },
 ];
 
-// Hiasan: keadaan nomor dan sisa waktunya hanya contoh.
+// Hiasan: keadaan nomornya hanya contoh.
 function NumberMap({ count }: { count: number }) {
   return (
-    <div className="flex flex-col gap-4 rounded-[1.25rem] border bg-card px-3 py-4 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-bold sm:text-base">Daftar soal saat tryout</p>
-          <p className="text-[13px] text-slate-600">Contoh tampilan</p>
-        </div>
-        <p className="flex items-center gap-2 rounded-[0.625rem] bg-[#111a3a] px-3 py-1.5 text-sm font-bold text-white" aria-hidden>
-          <ClockIcon className="size-5 text-warm" /> 58:20
-        </p>
+    <div className="border-t pt-4">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-extrabold">
+          Daftar nomor saat tryout lengkap <span className="font-medium text-slate-600">(contoh)</span>
+        </h3>
+        <ul className="flex flex-wrap gap-3.5 text-xs text-slate-600">
+          {legend.map(({ label, swatch }) => (
+            <li key={label} className="flex items-center gap-1.5">
+              <span className={cn("size-2.5 rounded-[3px] border", swatch)} aria-hidden /> {label}
+            </li>
+          ))}
+        </ul>
       </div>
-      <ol className="mx-auto grid w-full max-w-xl grid-cols-10 gap-[5px] lg:grid-cols-20" aria-hidden>
+      <ol className="grid grid-cols-10 gap-[5px] lg:grid-cols-20" aria-hidden>
         {Array.from({ length: count }, (_, index) => {
           const number = index + 1;
           const doubt = doubts.includes(number);
@@ -88,13 +105,6 @@ function NumberMap({ count }: { count: number }) {
           );
         })}
       </ol>
-      <ul className="flex flex-wrap justify-center gap-4 text-[13px] text-slate-700">
-        {legend.map(({ label, swatch }) => (
-          <li key={label} className="flex items-center gap-1.5">
-            <span className={cn("size-3.5 rounded border", swatch)} aria-hidden /> {label}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

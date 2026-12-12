@@ -13,7 +13,7 @@ import { ResumeBanner } from "./tryout/resume-banner";
 
 export default function Home() {
   return (
-    <div className="overflow-x-clip">
+    <div className="overflow-x-clip bg-muted">
       <SiteHeader />
       <main>
         <Hero notice={<ResumeBanner />} />
@@ -32,14 +32,9 @@ async function HomeContent() {
 
   return (
     <>
-      <TryoutPreview
-        topicCount={topics.filter((topic) => topic.category === "core").length}
-        questionCount={testType.questionCount}
-        durationMinutes={testType.durationMinutes}
-        correctScore={testType.correctScore}
-      />
+      <TryoutPreview testType={testType} topics={topics} />
       <TopicSection topics={topics} />
-      <ModeSection questionCount={testType.questionCount} durationMinutes={testType.durationMinutes} />
+      <ModeSection testType={testType} topics={topics} />
     </>
   );
 }

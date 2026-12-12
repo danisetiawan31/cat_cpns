@@ -20,9 +20,9 @@ const notes = [
 
 export function NotesSection() {
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 pt-10 pb-10 md:grid-cols-2 md:gap-6 md:px-6 md:pt-14 md:pb-16">
+    <div className="mx-auto grid w-full max-w-6xl gap-4 px-5 pt-10 pb-10 md:grid-cols-2 md:gap-5 md:px-6 md:pb-14">
       {notes.map(({ title, body, icon: Icon, tile, soft }) => (
-        <div key={title} className={cn("flex gap-3.5 rounded-2xl p-4.5", soft)}>
+        <div key={title} className={cn("flex gap-3.5 rounded-3xl p-4.5 sm:px-5", soft)}>
           <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl text-white", tile)} aria-hidden>
             <Icon className="size-5" />
           </span>

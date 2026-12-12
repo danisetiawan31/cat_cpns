@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickBalanced, topicShares, tryoutDuration } from "./select";
+import { pickBalanced, topicShares, tryoutDuration, tryoutOffer } from "./select";
 
 type Item = { id: string; topicCode: string };
 
@@ -95,5 +95,29 @@ describe("tryoutDuration", () => {
     [120, 5400],
   ])("%i soal mendapat %i detik", (count, seconds) => {
     expect(tryoutDuration(count, full)).toBe(seconds);
+  });
+});
+
+describe("tryoutOffer", () => {
+  const rules = { questionCount: 100, durationMinutes: 90, correctScore: 5 };
+  const topic = (category: "core" | "supplementary", available: number) => ({ category, available });
+
+  it("mengikuti soal inti yang tersedia saat bank belum penuh", () => {
+    const offer = tryoutOffer(rules, [topic("core", 2), topic("core", 1), topic("core", 1), topic("core", 0)]);
+
+    expect(offer).toEqual({ questionCount: 4, durationSeconds: 240, topicCount: 3, maxScore: 20 });
+  });
+
+  it("tidak melebihi aturan tes saat soal berlebih", () => {
+    const offer = tryoutOffer(rules, [topic("core", 80), topic("core", 80)]);
+
+    expect(offer).toEqual({ questionCount: 100, durationSeconds: 5400, topicCount: 2, maxScore: 500 });
+  });
+
+  it("tidak menghitung topik tambahan", () => {
+    const offer = tryoutOffer(rules, [topic("core", 2), topic("supplementary", 30)]);
+
+    expect(offer.questionCount).toBe(2);
+    expect(offer.topicCount).toBe(1);
   });
 });
