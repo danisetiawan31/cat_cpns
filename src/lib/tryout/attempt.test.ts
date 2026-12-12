@@ -266,6 +266,12 @@ describe("byPointsLost", () => {
 
     expect(byPointsLost(topics).map((item) => item.code)).toEqual(["T01", "T02", "T04", "T03"]);
   });
+
+  it("bila poin hilangnya sama, mendahulukan yang persentase benarnya lebih rendah", () => {
+    const topics = [topic("T01", 3, 9), topic("T02", 2, 8)];
+
+    expect(byPointsLost(topics).map((item) => item.code)).toEqual(["T02", "T01"]);
+  });
 });
 
 describe("paceLabel", () => {

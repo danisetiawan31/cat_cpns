@@ -151,10 +151,12 @@ export function weakestTopics(topics: TopicScore[], limit = 3): TopicScore[] {
     .slice(0, limit);
 }
 
-/** Topik yang paling banyak kehilangan poin di depan. */
+/** Topik yang paling banyak kehilangan poin di depan; bila sama, yang persentase benarnya lebih rendah. */
 export function byPointsLost<T extends TopicScore>(topics: T[]): T[] {
   const missed = (topic: T) => topic.total - topic.correct;
-  return [...topics].sort((a, b) => missed(b) - missed(a) || a.code.localeCompare(b.code));
+  return [...topics].sort(
+    (a, b) => missed(b) - missed(a) || a.correct / a.total - b.correct / b.total || a.code.localeCompare(b.code),
+  );
 }
 
 /** Waktu yang tersedia untuk tiap soal yang belum dijawab; null bila tidak ada artinya lagi. */
