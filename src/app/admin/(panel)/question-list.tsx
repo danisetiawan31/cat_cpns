@@ -9,7 +9,8 @@ import { useFormStatus } from "react-dom";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { deleteQuestion, verifyAll, verifyQuestion } from "./question-actions";
+import { listHref, type ListFilter } from "@/lib/questions/list";
+import { deleteQuestion, verifyListed, verifyQuestion } from "./question-actions";
 
 export type ListedQuestion = {
   id: string;
@@ -79,13 +80,13 @@ function confirmFirst(message: string) {
   };
 }
 
-export function VerifyAllButton({ topic, count }: { topic: string; count: number }) {
+export function VerifyListedButton({ ids }: { ids: string[] }) {
   return (
     <form
-      action={verifyAll.bind(null, topic || null)}
-      onSubmit={confirmFirst(`Tandai ${count} soal draf sebagai terverifikasi?`)}
+      action={verifyListed.bind(null, ids)}
+      onSubmit={confirmFirst(`Tandai ${ids.length} soal draf yang tampil di daftar ini sebagai terverifikasi?`)}
     >
-      <SubmitButton>Verifikasi semua ({count})</SubmitButton>
+      <SubmitButton>Verifikasi yang tampil ({ids.length})</SubmitButton>
     </form>
   );
 }
@@ -103,7 +104,7 @@ function StatusBadge({ verified }: { verified: boolean }) {
   );
 }
 
-export function QuestionList({ questions }: { questions: ListedQuestion[] }) {
+export function QuestionList({ questions, filter }: { questions: ListedQuestion[]; filter: ListFilter }) {
   return (
     <ul className="flex flex-col gap-3">
       {questions.map((question) => (
@@ -146,7 +147,7 @@ export function QuestionList({ questions }: { questions: ListedQuestion[] }) {
                     <SubmitButton>Verifikasi</SubmitButton>
                   </form>
                 )}
-                <Link href={`/admin/soal/${question.id}`} className={buttonVariants({ variant: "outline" })}>
+                <Link href={listHref(filter, `/admin/soal/${question.id}`)} className={buttonVariants({ variant: "outline" })}>
                   Ubah
                 </Link>
                 <form

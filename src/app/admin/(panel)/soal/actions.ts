@@ -7,29 +7,44 @@ import { DEFAULT_TEST_TYPE } from "@/lib/config";
 import { loadImportContext } from "@/lib/questions/context";
 import { questionFromForm } from "@/lib/questions/form";
 import { checkQuestion } from "@/lib/questions/import";
+import { listFilter, listHref, type ListFilter } from "@/lib/questions/list";
 
 export async function saveQuestion(
   id: string | null,
+  back: ListFilter,
   _previous: { error: string | null },
   formData: FormData,
 ): Promise<{ error: string | null }> {
   const supabase = await requireAdmin();
   const context = await loadImportContext(supabase);
-  // Aturannya sama dengan impor, kecuali soal kembar: saat mengubah, soalnya memang sudah ada.
-  const checked = checkQuestion(questionFromForm(formData), { ...context, existingBodies: new Set() });
+  if (id) {
+    // Isi lamanya sendiri bukan soal kembar.
+    const { data, error } = await supabase.from("questions").select("body").eq("id", id).maybeSingle();
+    if (error) return { error: `Gagal membaca soal: ${error.message}` };
+    if (!data) return { error: "Soal ini sudah tidak ada." };
+    context.existingBodies.delete(data.body.trim());
+  }
+  const checked = checkQuestion(questionFromForm(formData), context);
   if (checked.question === null) return { error: checked.reason };
 
-  if (id) {
-    const { data, error } = await supabase.from("questions").update(checked.question).eq("id", id).select("id");
-    if (error) return { error: `Gagal menyimpan: ${error.message}` };
-    if (data.length === 0) return { error: "Soal ini sudah tidak ada." };
-  } else {
-    const { error } = await supabase
-      .from("questions")
-      .insert({ ...checked.question, test_type_code: DEFAULT_TEST_TYPE });
-    if (error) return { error: `Gagal menyimpan: ${error.message}` };
+  const { data, error } = id
+    ? await supabase.from("questions").update(checked.question).eq("id", id).select("id, status")
+    : await supabase
+        .from("questions")
+        .insert({ ...checked.question, test_type_code: DEFAULT_TEST_TYPE })
+        .select("id, status");
+  if (error) return { error: `Gagal menyimpan: ${error.message}` };
+  const row = data[0];
+  if (!row) return { error: "Soal ini sudah tidak ada." };
+
+  let status: string = row.status;
+  if (formData.get("intent") === "verify" && status !== "verified") {
+    // Terpisah dari penyimpanan: database mengembalikan soal yang isinya berubah ke draf.
+    const verify = await supabase.from("questions").update({ status: "verified" }).eq("id", row.id);
+    if (verify.error) console.error(verify.error);
+    status = verify.error ? "unverified" : "verified";
   }
 
   revalidatePath("/admin");
-  redirect("/admin");
+  redirect(listHref(listFilter(back), "/admin", { saved: status }));
 }

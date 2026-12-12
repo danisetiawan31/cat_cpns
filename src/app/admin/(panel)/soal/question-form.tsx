@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { QuestionInput } from "@/lib/questions/import";
+import { listHref, type ListFilter } from "@/lib/questions/list";
 import { saveQuestion } from "./actions";
 
 export type Choices = {
@@ -15,12 +16,18 @@ export type Choices = {
   sources: { code: string; name: string }[];
 };
 
-type Props = Choices & { id: string | null; question: QuestionInput | null; verified: boolean };
+type Props = Choices & {
+  id: string | null;
+  question: QuestionInput | null;
+  verified: boolean;
+  /** Filter daftar asal, dipakai untuk kembali ke sana. */
+  filter: ListFilter;
+};
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 
-export function QuestionForm({ id, question, verified, topics, sources }: Props) {
-  const [state, action, pending] = useActionState(saveQuestion.bind(null, id), { error: null });
+export function QuestionForm({ id, question, verified, filter, topics, sources }: Props) {
+  const [state, action, pending] = useActionState(saveQuestion.bind(null, id, filter), { error: null });
 
   // Next.js mempertahankan isian saat pindah halaman. Setelah berhasil disimpan,
   // form dikosongkan supaya soal berikutnya mulai dari awal.
@@ -42,7 +49,8 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
   // padahal isian harus tetap ada bila ditolak.
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    // Tombol yang ditekan ikut dikirim: "Simpan" atau "Simpan dan verifikasi".
+    const formData = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
     submitted.current = true;
     startTransition(() => action(formData));
   }
@@ -55,7 +63,7 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
     >
       {verified && (
         <p className="rounded-xl border border-warm bg-warm-soft px-4 py-3 text-sm font-semibold text-warm-foreground lg:col-span-2">
-          Mengubah isi akan mengembalikan soal ke draf.
+          Mengubah isi mengembalikan soal ke draf, kecuali disimpan dengan “Simpan dan verifikasi”.
         </p>
       )}
 
@@ -146,11 +154,14 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
             {state.error}
           </p>
         )}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={pending}>
             {pending ? "Menyimpan…" : "Simpan"}
           </Button>
-          <Link href="/admin" className={buttonVariants({ variant: "outline" })}>
+          <Button type="submit" name="intent" value="verify" variant="outline" disabled={pending}>
+            Simpan dan verifikasi
+          </Button>
+          <Link href={listHref(filter)} className={buttonVariants({ variant: "outline" })}>
             Batal
           </Link>
         </div>

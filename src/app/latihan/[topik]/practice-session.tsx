@@ -161,13 +161,20 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
                     {last ? "Lihat hasil" : "Lanjut"}
                   </Button>
                 ) : (
-                  <Button
-                    className="ml-auto min-w-30 max-sm:order-last max-sm:w-full"
-                    disabled={!entry.choice || checking !== null}
-                    onClick={() => void check()}
-                  >
-                    {checking === current ? "Memeriksa..." : "Periksa jawaban"}
-                  </Button>
+                  // Di HP keduanya satu baris sendiri.
+                  <div className="ml-auto flex gap-2 max-sm:order-last max-sm:w-full">
+                    {/* Boleh pindah tanpa menjawab; soalnya tetap tercatat belum diperiksa. */}
+                    <Button variant="ghost" className="md:h-10" disabled={checking !== null} onClick={next}>
+                      Lewati
+                    </Button>
+                    <Button
+                      className="min-w-30 max-sm:flex-1 md:h-10"
+                      disabled={!entry.choice || checking !== null}
+                      onClick={() => void check()}
+                    >
+                      {checking === current ? "Memeriksa..." : "Periksa jawaban"}
+                    </Button>
+                  </div>
                 )}
               </QuizActions>
               <KeyboardHint>

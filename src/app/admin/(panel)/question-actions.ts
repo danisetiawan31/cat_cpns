@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
+import { isUuid } from "@/lib/practice/select";
 
 export async function verifyQuestion(id: string) {
   const supabase = await requireAdmin();
@@ -11,16 +11,21 @@ export async function verifyQuestion(id: string) {
   refresh();
 }
 
-export async function verifyAll(topic: string | null) {
+// Hanya draf yang sedang tampil di daftar, supaya tidak ada yang lolos tanpa terlihat.
+export async function verifyListed(ids: string[]) {
   const supabase = await requireAdmin();
-  let query = supabase
-    .from("questions")
-    .update({ status: "verified" })
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
-    .eq("status", "draft");
-  if (topic) query = query.eq("topic_code", topic);
-  const { error } = await query;
-  if (error) throw new Error(`Gagal memverifikasi: ${error.message}`);
+  // Isi dari browser tidak dipercaya, termasuk tipenya.
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string" && isUuid(id))) return;
+
+  // Dicicil, supaya alamat permintaan ke database tidak terlalu panjang.
+  for (let from = 0; from < ids.length; from += 100) {
+    const { error } = await supabase
+      .from("questions")
+      .update({ status: "verified" })
+      .eq("status", "draft")
+      .in("id", ids.slice(from, from + 100));
+    if (error) throw new Error(`Gagal memverifikasi: ${error.message}`);
+  }
   refresh();
 }
 

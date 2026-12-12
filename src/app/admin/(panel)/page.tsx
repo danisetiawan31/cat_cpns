@@ -4,17 +4,26 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_TEST_TYPE } from "@/lib/config";
-import { Filters, QuestionList, VerifyAllButton } from "./question-list";
+import { listFilter, listHref } from "@/lib/questions/list";
+import { Filters, QuestionList, VerifyListedButton } from "./question-list";
 
 export const metadata: Metadata = { title: "Soal · Latihan CAT" };
 
 const LIMIT = 200;
 
+// Pesan setelah menyimpan satu soal; kuncinya status soal sesudah disimpan.
+const SAVED_MESSAGES: Record<string, string> = {
+  draft: "Soal tersimpan sebagai draf. Peserta belum melihatnya.",
+  verified: "Soal tersimpan dan terverifikasi.",
+  unverified: "Soal tersimpan, tetapi belum terverifikasi. Coba tombol Verifikasi.",
+};
+
 export default async function QuestionsPage({ searchParams }: PageProps<"/admin">) {
   const supabase = await requireAdmin();
   const params = await searchParams;
-  const topic = typeof params.topic === "string" ? params.topic : "";
-  const status = params.status === "draft" || params.status === "verified" ? params.status : "";
+  const filter = listFilter(params);
+  const { topic, status } = filter;
+  const saved = typeof params.saved === "string" ? SAVED_MESSAGES[params.saved] : undefined;
   const imported = Number(params.imported) || 0;
 
   let list = supabase
@@ -48,12 +57,14 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
   const rows = questions.data ?? [];
   const total = questions.count ?? 0;
   const draftTotal = draftCount.count ?? 0;
+  const shownDrafts = rows.filter((row) => row.status === "draft").map((row) => row.id);
+  const hiddenDrafts = status === "verified" ? 0 : draftTotal - shownDrafts.length;
 
   return (
     <>
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Soal</h1>
-        <Link href="/admin/soal/baru" className={buttonVariants({ variant: "outline" })}>
+        <Link href={listHref(filter, "/admin/soal/baru")} className={buttonVariants({ variant: "outline" })}>
           <PlusIcon aria-hidden="true" />
           Tambah soal
         </Link>
@@ -65,14 +76,26 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
         </p>
       )}
 
+      {saved && (
+        <p role="status" className="rounded-xl border border-primary bg-primary-soft px-4 py-3">
+          {saved}
+        </p>
+      )}
+
       <Filters topics={topics.data ?? []} topic={topic} status={status} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground">
           {total} soal{total > rows.length && `, ditampilkan ${rows.length} terbaru`}
         </p>
-        {status !== "verified" && draftTotal > 0 && <VerifyAllButton topic={topic} count={draftTotal} />}
+        {shownDrafts.length > 0 && <VerifyListedButton ids={shownDrafts} />}
       </div>
+      {hiddenDrafts > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {hiddenDrafts} draf lain belum tampil.{" "}
+          {status === "draft" ? "Muncul setelah yang tampil diverifikasi." : "Pilih status Draf untuk melihatnya."}
+        </p>
+      )}
 
       {rows.length === 0 ? (
         <p>
@@ -84,6 +107,7 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
         </p>
       ) : (
         <QuestionList
+          filter={filter}
           questions={rows.map((row) => ({
             id: row.id,
             topicCode: row.topic_code,

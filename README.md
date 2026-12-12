@@ -38,7 +38,7 @@ Untuk memakai database cloud, buat akunnya di dashboard Supabase project tersebu
 
 ## Mengisi soal
 
-Menu Impor menerima file JSON (contohnya `public/contoh-impor.json`). Soal masuk sebagai draf; tombol Verifikasi semua menandainya siap dipakai.
+Menu Impor menerima file JSON (contohnya `public/contoh-impor.json`). Soal masuk sebagai draf; tombol Verifikasi yang tampil menandai draf di daftar siap dipakai.
 
 ## Dokumen
 
