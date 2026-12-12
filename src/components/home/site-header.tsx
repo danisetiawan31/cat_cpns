@@ -9,7 +9,7 @@ import { Logo } from "@/components/logo";
 
 const links = [
   { href: "/", label: "Beranda", icon: HouseIcon },
-  { href: "/#topik", label: "Latihan", icon: BookOpenIcon },
+  { href: "/latihan", label: "Latihan", icon: BookOpenIcon },
   { href: "/tryout", label: "Tryout", icon: ClockIcon },
 ];
 
@@ -19,7 +19,7 @@ const cta =
 
 type Props = {
   /** Halaman yang sedang dibuka. */
-  current?: "/" | "/tryout";
+  current?: "/" | "/latihan" | "/tryout";
   /** Menggantikan perpindahan bawaan saat tautan halaman ini diklik. */
   onCurrentClick?: () => void;
 };

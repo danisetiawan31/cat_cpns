@@ -37,7 +37,7 @@ export function Hero({ notice }: { notice?: ReactNode }) {
               <Link href="/tryout" className={cn(action, "bg-warm font-bold text-[#422006] hover:brightness-105")}>
                 Mulai tryout
               </Link>
-              <Link href="#topik" className={cn(action, "border border-white/50 bg-white/10 font-semibold hover:bg-white/20")}>
+              <Link href="/latihan" className={cn(action, "border border-white/50 bg-white/10 font-semibold hover:bg-white/20")}>
                 Latihan per topik
               </Link>
             </div>

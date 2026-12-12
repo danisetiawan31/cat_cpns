@@ -27,7 +27,7 @@ Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 
 ```
 src/app/     halaman dan layout (App Router); alias impor `@/*` menunjuk ke `src/*`
-src/app/latihan/    halaman latihan peserta (pilih jumlah, kerjakan, skor)
+src/app/latihan/    halaman latihan peserta (pilih topik, pilih jumlah, kerjakan, skor)
 src/app/tryout/     halaman tryout (pembuka, kerjakan berwaktu, hasil, pembahasan)
 src/app/admin/      halaman admin; `(panel)/` berisi halaman yang butuh login admin
 src/components/ui/  komponen shadcn/ui

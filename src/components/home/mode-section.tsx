@@ -20,7 +20,7 @@ export function ModeSection({ questionCount, durationMinutes }: { questionCount:
             { label: "Pembahasan", value: "Langsung setelah menjawab" },
           ]}
           actionLabel="Pilih topik"
-          href="#topik"
+          href="/latihan"
         />
         <ModeCard
           tone="dark"

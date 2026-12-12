@@ -37,6 +37,12 @@ export function countChoices(available: number): number[] {
   return [...[10, 20].filter((count) => count < available), available];
 }
 
+/** Jumlah yang diketik peserta, dirapikan ke 1 sampai soal yang tersedia. */
+export function clampCount(value: number, available: number): number {
+  if (Number.isNaN(value)) return 1;
+  return Math.min(available, Math.max(1, Math.floor(value)));
+}
+
 // Membaca ?jumlah= dari alamat halaman. null berarti peserta diminta memilih.
 export function parseCount(value: string | undefined, available: number): number | null {
   const count = Number(value);

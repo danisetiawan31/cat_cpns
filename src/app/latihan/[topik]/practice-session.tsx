@@ -14,7 +14,7 @@ import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
 import type { PublicQuestion } from "@/lib/practice/types";
-import { cellState, summarize, type Entry } from "@/lib/quiz/session";
+import { cellState, type Entry } from "@/lib/quiz/session";
 import { checkAnswer } from "./actions";
 import { PracticeSummary } from "./practice-summary";
 
@@ -95,14 +95,14 @@ export function PracticeSession({ code, title, questions, correctScore }: Props)
   if (finished) {
     return (
       <PracticeSummary
+        code={code}
         title={title}
-        {...summarize(entries, correctScore)}
-        checked={checked}
+        questions={questions}
+        entries={entries}
         correctScore={correctScore}
         restarting={restarting}
-        onBack={() => {
-          const unchecked = entries.findIndex((item) => !item.result);
-          go(unchecked === -1 ? 0 : unchecked);
+        onOpen={(index) => {
+          go(index);
           setFinished(false);
         }}
         // Server mengirim soal acak yang baru dengan kunci sesi baru.
@@ -116,7 +116,7 @@ export function PracticeSession({ code, title, questions, correctScore }: Props)
       openLabel={`Daftar soal (${checked}/${questions.length})`}
       topBar={
         <QuizTopBar
-          exitHref="/"
+          exitHref="/latihan"
           // Di HP hanya nama topik, supaya tidak terpotong.
           title={
             <>

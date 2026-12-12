@@ -126,7 +126,7 @@ export function ResultSummary({ attempt, result, history, onReview, onRestart }:
 const CIRCUMFERENCE = 2 * Math.PI * 86;
 
 /** Panjang busur kuning sama dengan bagian nilai dari nilai maksimalnya. */
-function ScoreDial({ score, maxScore }: { score: number; maxScore: number }) {
+export function ScoreDial({ score, maxScore }: { score: number; maxScore: number }) {
   return (
     <div className="relative size-39">
       <svg className="size-full -rotate-90" viewBox="0 0 200 200" fill="none" aria-hidden>
