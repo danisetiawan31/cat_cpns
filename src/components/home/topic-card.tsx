@@ -2,61 +2,69 @@ import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
-
+// Warna per topik: dipakai penuh bila topik sudah punya soal, hanya di ikon bila belum.
 const tones = [
-  "from-blue-500 to-blue-600",
-  "from-violet-500 to-violet-700",
-  "from-cyan-500 to-cyan-700",
-  "from-amber-500 to-amber-600",
+  { solid: "bg-blue-600 text-white", soft: "bg-blue-50 text-blue-600", card: "border-blue-200 bg-blue-50" },
+  { solid: "bg-violet-600 text-white", soft: "bg-violet-50 text-violet-600", card: "border-violet-200 bg-violet-50" },
+  { solid: "bg-cyan-700 text-white", soft: "bg-cyan-50 text-cyan-700", card: "border-cyan-200 bg-cyan-50" },
+  { solid: "bg-amber-700 text-white", soft: "bg-orange-50 text-amber-700", card: "border-orange-200 bg-orange-50" },
+  { solid: "bg-indigo-600 text-white", soft: "bg-indigo-50 text-indigo-600", card: "border-indigo-200 bg-indigo-50" },
+  { solid: "bg-green-700 text-white", soft: "bg-green-50 text-green-700", card: "border-green-200 bg-green-50" },
+  { solid: "bg-pink-700 text-white", soft: "bg-pink-50 text-pink-700", card: "border-pink-200 bg-pink-50" },
+  { solid: "bg-teal-700 text-white", soft: "bg-teal-50 text-teal-700", card: "border-teal-200 bg-teal-50" },
+  { solid: "bg-yellow-700 text-white", soft: "bg-yellow-50 text-yellow-700", card: "border-yellow-200 bg-yellow-50" },
+  { solid: "bg-blue-700 text-white", soft: "bg-blue-50 text-blue-700", card: "border-blue-200 bg-blue-50" },
+  { solid: "bg-purple-600 text-white", soft: "bg-purple-50 text-purple-600", card: "border-purple-200 bg-purple-50" },
+  { solid: "bg-sky-700 text-white", soft: "bg-sky-50 text-sky-700", card: "border-sky-200 bg-sky-50" },
 ];
 
+/** Warna topik inti menurut kodenya, supaya sama dengan urutan kartu di beranda (T01 pertama). */
+export function topicTone(code: string) {
+  const index = Number(code.slice(1)) - 1;
+  return tones[index >= 0 ? index % tones.length : 0];
+}
+
 type Props = {
-  code: string;
   title: string;
   description: string;
   icon: LucideIcon;
-  /** Urutan kartu; warna ikon berputar mengikutinya. */
+  /** Urutan kartu; warnanya mengikuti urutan ini. */
   index: number;
   /** null berarti topik belum punya soal. */
   href: string | null;
   /** Jumlah soal yang tersedia. */
-  count?: number;
+  count: number;
 };
 
-const frame = "relative flex h-full flex-col gap-1 rounded-2xl border p-5";
+const frame = "flex h-full flex-col items-start gap-2.5 rounded-2xl border px-3 py-4 md:px-4";
 
-export function TopicCard({ code, title, description, icon: Icon, index, href, count }: Props) {
-  if (!href) {
-    return (
-      <div className={cn(frame, "bg-muted")}>
-        <span className="mb-3 size-12 rounded-xl bg-secondary" aria-hidden />
-        <h3 className="font-bold text-muted-foreground">{title}</h3>
-        <p className="text-[13px] text-muted-foreground">Belum ada soal</p>
-      </div>
-    );
-  }
+export function TopicCard({ title, description, icon: Icon, index, href, count }: Props) {
+  const tone = tones[index % tones.length];
+  const content = (
+    <>
+      <span className={cn("flex size-9 items-center justify-center rounded-xl", href ? tone.solid : tone.soft)}>
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <h3 className="text-[15px] leading-snug font-bold">{title}</h3>
+      <p className="text-[13px] leading-snug text-slate-600">{description}</p>
+      <p className={cn("mt-auto rounded-full px-2.5 py-1 text-xs font-bold", href ? tone.solid : "bg-secondary text-slate-600")}>
+        {href ? `${count} soal` : "Segera"}
+      </p>
+    </>
+  );
+
+  if (!href) return <div className={cn(frame, "bg-card")}>{content}</div>;
 
   return (
     <Link
       href={href}
       className={cn(
         frame,
-        "bg-card shadow-[0_12px_30px_-18px_rgb(15_23_42/0.25)] transition outline-none hover:-translate-y-0.5 hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transform-none",
+        tone.card,
+        "transition outline-none hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-18px_rgb(15_23_42/0.35)] focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transform-none",
       )}
     >
-      <Badge className="absolute top-4 right-4 bg-primary-soft font-semibold text-slate-600">{code}</Badge>
-      <span
-        className={cn(
-          "mb-3 flex size-12 items-center justify-center rounded-xl bg-linear-to-br text-white",
-          tones[index % tones.length],
-        )}
-      >
-        <Icon className="size-6" aria-hidden />
-      </span>
-      <h3 className="font-bold">{title}</h3>
-      <p className="text-[13px] text-muted-foreground">{description}</p>
-      {count !== undefined && <p className="mt-auto pt-3 text-xs font-semibold text-primary">{count} soal</p>}
+      {content}
     </Link>
   );
 }

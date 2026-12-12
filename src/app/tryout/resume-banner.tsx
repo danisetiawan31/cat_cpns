@@ -26,7 +26,7 @@ function Banner({ attempt }: { attempt: Attempt }) {
             {left > 0 ? `Sisa waktu ${formatClock(left)}` : "Jawabanmu masih tersimpan."}
           </span>
         </p>
-        <Link href="/tryout" className={buttonVariants({ className: "shrink-0" })}>
+        <Link href="/tryout" className={buttonVariants({ className: "shrink-0 rounded-full md:h-9" })}>
           {left > 0 ? "Lanjutkan" : "Lihat nilai"}
         </Link>
       </div>
