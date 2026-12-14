@@ -7,8 +7,8 @@ export function HomeSkeleton() {
       <Skeleton className="mt-11 h-56 rounded-3xl bg-secondary md:mt-14" />
       <div className="pt-11 md:pt-18">
         <Skeleton className="mb-5 h-9 w-full max-w-xs bg-secondary" />
-        <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-4">
-          {Array.from({ length: 8 }, (_, index) => (
+        <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} className="h-44 rounded-3xl bg-secondary" />
           ))}
         </div>

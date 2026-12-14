@@ -10,7 +10,11 @@ const topic = (code: string, category: "core" | "supplementary", available: numb
 
 describe("getTopicInfo", () => {
   it("memberi judul pendek untuk kode yang dikenal", () => {
-    expect(getTopicInfo("T01", "nama panjang").title).toBe("Dasar hukum SPBE");
+    expect(getTopicInfo("P01", "nama panjang").title).toBe("Layanan TI");
+  });
+
+  it("tidak lagi mengenal kode topik lama", () => {
+    expect(getTopicInfo("T01", "nama panjang").title).toBe("nama panjang");
   });
 
   it("memakai nama dari database untuk kode yang tidak dikenal", () => {
@@ -21,10 +25,7 @@ describe("getTopicInfo", () => {
   });
 
   it("punya keterangan untuk semua topik bawaan", () => {
-    const codes = [
-      ...Array.from({ length: 12 }, (_, i) => `T${String(i + 1).padStart(2, "0")}`),
-      ...Array.from({ length: 8 }, (_, i) => `P0${i + 1}`),
-    ];
+    const codes = Array.from({ length: 6 }, (_, i) => `P0${i + 1}`);
     for (const code of codes) expect(getTopicInfo(code, "").title, code).not.toBe("");
   });
 });

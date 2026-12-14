@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { HeroCards } from "@/components/home/hero-cards";
-import { SUBJECT } from "@/lib/site";
 
 const promises = ["Gratis", "Tanpa akun", "Ada pembahasan"];
 
@@ -18,7 +17,7 @@ export function Hero({ notice }: { notice?: ReactNode }) {
       <div className="[&>div]:pt-5">{notice}</div>
       <section className="mx-auto grid w-full max-w-6xl items-center gap-9 px-5 pt-7 md:px-6 lg:grid-cols-[minmax(0,31.25rem)_minmax(0,33.75rem)] lg:justify-between lg:gap-6">
         <div className="flex flex-col items-start gap-5">
-          <p className="rounded-full bg-primary-soft px-3 py-1.5 text-[11px] font-bold text-blue-700 sm:text-xs">{SUBJECT}</p>
+          <p className="rounded-full bg-primary-soft px-3 py-1.5 text-[11px] font-bold text-blue-700 sm:text-xs">SKD · SKB Pranata Komputer</p>
           <h1 className="text-[2rem] leading-[1.08] font-extrabold tracking-tight sm:text-[2.75rem] lg:text-[3.25rem]">
             Latihan SKB,
             <br />

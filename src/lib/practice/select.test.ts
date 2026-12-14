@@ -20,7 +20,7 @@ describe("toPublicQuestion", () => {
   // Baris lengkap seperti dari database, termasuk yang tidak boleh sampai ke peserta.
   const row = {
     id: "q1",
-    body: "Apa kepanjangan dari SPBE?",
+    body: "Apa kepanjangan dari SLA?",
     image_url: null,
     options: [{ text: "Satu" }, { text: "Dua", image_url: "https://contoh.test/dua.png" }, { text: "Tiga" }, { text: "Empat" }, { text: "Lima" }],
     answer_key: "B",

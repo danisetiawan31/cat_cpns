@@ -8,7 +8,7 @@ const context = {
 };
 const soal = (patch: object = {}) => ({
   topic_code: "T01",
-  body: "Apa itu SPBE?",
+  body: "Apa itu SLA?",
   options: ["a", "b", "c", "d"],
   answer_key: "A",
   ...patch,
@@ -18,7 +18,7 @@ const run = (data: unknown) => parseImport(JSON.stringify(data), context);
 test("soal minimal diterima dengan nilai bawaan", () => {
   expect(run([soal()]).rows[0].question).toEqual({
     topic_code: "T01",
-    body: "Apa itu SPBE?",
+    body: "Apa itu SLA?",
     answer_key: "A",
     difficulty: "medium",
     options: [{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }],

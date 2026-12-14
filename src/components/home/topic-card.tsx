@@ -18,7 +18,7 @@ const tones = [
   { solid: "bg-sky-700 text-white", soft: "bg-sky-50 text-sky-700", card: "border-sky-200 bg-sky-50" },
 ];
 
-/** Warna topik inti menurut kodenya, supaya sama dengan urutan kartu di beranda (T01 pertama). */
+/** Warna topik inti menurut kodenya, supaya sama dengan urutan kartu di beranda (P01 pertama). */
 export function topicTone(code: string) {
   const index = Number(code.slice(1)) - 1;
   return tones[index >= 0 ? index % tones.length : 0];

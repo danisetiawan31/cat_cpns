@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Impor Soal · Latihan CAT" };
 
 const EXAMPLE = `[
   {
-    "topic_code": "T01",
+    "topic_code": "P01",
     "body": "Pertanyaannya?",
     "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D"],
     "answer_key": "A",

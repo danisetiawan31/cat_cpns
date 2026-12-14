@@ -9,7 +9,7 @@ import { topicTone } from "@/components/home/topic-card";
 import { getTopicInfo } from "@/lib/topics";
 import { grade, weakestTopics } from "@/lib/tryout/attempt";
 
-const example = { code: "T04", name: "Infrastruktur", correct: 2, total: 8 };
+const example = { code: "P04", name: "Infrastruktur TI", correct: 2, total: 8 };
 const segments = 8;
 
 const frame = "block w-full -rotate-2 rounded-[1.125rem] border border-slate-200 bg-white px-4 py-3.5";

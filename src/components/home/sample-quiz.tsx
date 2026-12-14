@@ -8,11 +8,7 @@ import { useState } from "react";
 import { floatShadow } from "@/components/card";
 
 // Satu soal contoh untuk dicoba di beranda. Bukan dari bank soal, jadi jawabannya tidak dinilai.
-const options = [
-  "Sistem Pelayanan Birokrasi Elektronik",
-  "Sistem Pemerintahan Berbasis Elektronik",
-  "Standar Pemerintahan Berbasis Elektronik",
-];
+const options = ["System Level Access", "Service Level Agreement", "Service Log Analysis"];
 const answer = 1;
 
 const focus = "outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -29,10 +25,10 @@ export function SampleQuiz() {
         </span>
         <div>
           <p className="text-sm font-extrabold">Coba satu soal</p>
-          <p className="text-xs text-slate-600">Dasar hukum SPBE</p>
+          <p className="text-xs text-slate-600">Manajemen layanan TI</p>
         </div>
       </div>
-      <h2 className="text-lg leading-snug font-extrabold">Apa kepanjangan dari SPBE?</h2>
+      <h2 className="text-lg leading-snug font-extrabold">Apa kepanjangan dari SLA?</h2>
       <ul className="flex flex-col gap-2">
         {options.map((option, index) => {
           const right = answered && index === answer;
@@ -79,10 +75,10 @@ export function SampleQuiz() {
           <>
             <p className="font-bold">{picked === answer ? "Tepat sekali." : "Belum tepat. Jawabannya B."}</p>
             <p className="text-slate-700">
-              SPBE diatur dalam Peraturan Presiden Nomor 95 Tahun 2018 tentang Sistem Pemerintahan Berbasis Elektronik.
+              SLA adalah kesepakatan tingkat layanan antara penyedia dan pengguna layanan, misalnya batas waktu pemulihan gangguan.
             </p>
             <div className="flex flex-wrap items-center gap-x-4 font-semibold">
-              <Link href="/latihan/T01" className={cn("flex min-h-11 items-center rounded-md text-blue-700 hover:underline md:min-h-8", focus)}>
+              <Link href="/latihan/P01" className={cn("flex min-h-11 items-center rounded-md text-blue-700 hover:underline md:min-h-8", focus)}>
                 Lanjut ke latihan topik ini
               </Link>
               <button

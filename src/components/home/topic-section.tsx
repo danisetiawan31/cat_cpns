@@ -24,7 +24,7 @@ export function TopicSection({ topics }: { topics: Topic[] }) {
 
 export function TopicGrid({ topics }: { topics: Topic[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-3">
       {topics.map((topic, index) => {
         const info = getTopicInfo(topic.code, topic.name);
         return (

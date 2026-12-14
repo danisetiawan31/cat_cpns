@@ -15,7 +15,7 @@ export function TopicSwitcher({ topics, current }: { topics: Topic[]; current: s
   return (
     <section className={cn(cardClass, "p-4 sm:px-6 sm:py-5.5")}>
       <h2 className="text-[15px] font-bold">Latih topik lain</h2>
-      <ul className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <ul className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-3">
         {[...core, ...supplementary].map((topic) => {
           const { title, icon: Icon } = getTopicInfo(topic.code, topic.name);
           const open = topic.code === current;
