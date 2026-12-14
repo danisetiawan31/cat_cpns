@@ -6,9 +6,9 @@ select plan(4);
 select results_eq(
   $$ select question_count, duration_minutes, correct_score, wrong_score from public.test_types where code = 'skb' $$,
   $$ values (100, 90, 5, 0) $$, 'aturan SKB');
-select is((select count(*) from public.topics where test_type_code = 'skb' and category = 'core'), 12::bigint, '12 topik utama');
-select is((select count(*) from public.topics where test_type_code = 'skb' and category = 'supplementary'), 8::bigint, '8 topik pembanding');
-select is((select count(*) from public.sources), 11::bigint, '11 sumber');
+select is((select count(*) from public.topics where test_type_code = 'skb' and category = 'core'), 6::bigint, '6 topik utama');
+select is((select count(*) from public.topics where test_type_code = 'skb' and category = 'supplementary'), 0::bigint, 'tanpa topik pembanding');
+select is((select count(*) from public.sources), 4::bigint, '4 sumber');
 
 select * from finish();
 rollback;
