@@ -6,7 +6,7 @@ Panduan untuk siapa pun (manusia atau AI) yang mengerjakan repo ini. Status: **d
 
 ## 1. Proyek
 
-Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini baru SKB untuk Penata Kelola Informatika SPBE Ahli Pertama; SKD menyusul. Terbuka untuk siapa saja yang membutuhkan (diubah 2026-12-11; sebelumnya hanya untuk penulis dan teman-temannya). Ada sisi peserta (tanpa akun) dan sisi admin. Hanya admin yang bisa menambah, mengubah, menghapus, dan memverifikasi data.
+Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini baru SKB untuk Pranata Komputer Ahli Pertama; SKD tampil bertanda "Segera" (diubah 2026-12-14, sebelumnya Penata Kelola Informatika SPBE). Terbuka untuk siapa saja yang membutuhkan (diubah 2026-12-11; sebelumnya hanya untuk penulis dan teman-temannya). Ada sisi peserta (tanpa akun) dan sisi admin. Hanya admin yang bisa menambah, mengubah, menghapus, dan memverifikasi data.
 
 ## 2. Stack
 
@@ -28,10 +28,10 @@ Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 ```
 src/app/     halaman dan layout (App Router); alias impor `@/*` menunjuk ke `src/*`
 src/app/latihan/    halaman latihan peserta (pilih topik, pilih jumlah, kerjakan, skor)
-src/app/tryout/     halaman tryout (pembuka, kerjakan berwaktu, hasil, pembahasan)
+src/app/tryout/     pilih jenis tes; `[tes]/` berisi tryout (pembuka, kerjakan berwaktu, hasil, pembahasan)
 src/app/admin/      halaman admin; `(panel)/` berisi halaman yang butuh login admin
 src/components/ui/  komponen shadcn/ui
-src/components/quiz/ komponen layar soal; `home/` komponen beranda
+src/components/quiz/ komponen layar soal; `home/` komponen beranda; langsung di `components/` potongan lintas halaman
 src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`), logika layar soal (`quiz/`) dan tryout (`tryout/`)
 src/proxy.ts mengalihkan `/admin` ke halaman login bila belum masuk
 public/      aset statis
