@@ -1,4 +1,4 @@
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
+import type { TestTypeCode } from "@/lib/config";
 import type { createClient } from "@/lib/supabase/server";
 import type { ImportContext } from "./import";
 
@@ -7,7 +7,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 // Data pembanding untuk memeriksa soal: kode yang dikenal dan soal yang sudah ada.
 export async function loadImportContext(supabase: Supabase): Promise<ImportContext> {
   const [topics, sources] = await Promise.all([
-    supabase.from("topics").select("code").eq("test_type_code", DEFAULT_TEST_TYPE),
+    supabase.from("topics").select("code, test_type_code"),
     supabase.from("sources").select("code"),
   ]);
   if (topics.error) throw new Error(`Gagal membaca topik: ${topics.error.message}`);
@@ -28,7 +28,7 @@ export async function loadImportContext(supabase: Supabase): Promise<ImportConte
   }
 
   return {
-    topicCodes: new Set(topics.data.map((row) => row.code)),
+    topics: new Map(topics.data.map((row) => [row.code, row.test_type_code as TestTypeCode])),
     sourceCodes: new Set(sources.data.map((row) => row.code)),
     existingBodies,
   };

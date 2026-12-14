@@ -1,5 +1,5 @@
 import "server-only";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
+import type { TestTypeCode } from "@/lib/config";
 import { toAnswerResult } from "@/lib/practice/data";
 import { toPublicQuestion } from "@/lib/practice/select";
 import type { AnswerResult } from "@/lib/practice/types";
@@ -12,11 +12,11 @@ import type { TryoutPaper } from "./types";
 
 type Client = Awaited<ReturnType<typeof createServiceClient>>;
 
-async function readTestType(supabase: Client) {
+async function readTestType(supabase: Client, testType: TestTypeCode) {
   const { data, error } = await supabase
     .from("test_types")
     .select("question_count, duration_minutes, correct_score")
-    .eq("code", DEFAULT_TEST_TYPE)
+    .eq("code", testType)
     .single();
   if (error) throw new Error(`Gagal membaca jenis tes: ${error.message}`);
   return {
@@ -27,18 +27,18 @@ async function readTestType(supabase: Client) {
 }
 
 // Daftar soal yang boleh masuk tryout: terverifikasi dan dari topik inti.
-async function readBank(supabase: Client) {
+async function readBank(supabase: Client, testType: TestTypeCode) {
   const topics = await supabase
     .from("topics")
     .select("code, name")
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
+    .eq("test_type_code", testType)
     .eq("category", "core");
   if (topics.error) throw new Error(`Gagal membaca topik: ${topics.error.message}`);
 
   const questions = await supabase
     .from("questions")
     .select("id, topic_code")
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
+    .eq("test_type_code", testType)
     .eq("status", "verified")
     .in(
       "topic_code",
@@ -52,18 +52,18 @@ async function readBank(supabase: Client) {
   };
 }
 
-export async function getTryoutInfo() {
+export async function getTryoutInfo(testType: TestTypeCode) {
   const supabase = await createServiceClient();
-  const [testType, bank] = await Promise.all([readTestType(supabase), readBank(supabase)]);
-  const questionCount = Math.min(bank.items.length, testType.questionCount);
+  const [rules, bank] = await Promise.all([readTestType(supabase, testType), readBank(supabase, testType)]);
+  const questionCount = Math.min(bank.items.length, rules.questionCount);
 
   return {
     questionCount,
-    durationSeconds: tryoutDuration(questionCount, testType),
-    fullCount: testType.questionCount,
-    correctScore: testType.correctScore,
+    durationSeconds: tryoutDuration(questionCount, rules),
+    fullCount: rules.questionCount,
+    correctScore: rules.correctScore,
     // Hanya topik yang punya soal; urut kode.
-    topics: topicShares(bank.items, testType.questionCount).map(({ topicCode, min, max }) => ({
+    topics: topicShares(bank.items, rules.questionCount).map(({ topicCode, min, max }) => ({
       code: topicCode,
       name: bank.topicNames.get(topicCode) ?? topicCode,
       min,
@@ -73,10 +73,10 @@ export async function getTryoutInfo() {
 }
 
 /** Soal satu tryout, tanpa kunci dan pembahasan; null bila belum ada soal. */
-export async function getTryoutPaper(): Promise<TryoutPaper | null> {
+export async function getTryoutPaper(testType: TestTypeCode): Promise<TryoutPaper | null> {
   const supabase = await createServiceClient();
-  const [testType, bank] = await Promise.all([readTestType(supabase), readBank(supabase)]);
-  const picked = pickBalanced(bank.items, testType.questionCount, Math.random);
+  const [rules, bank] = await Promise.all([readTestType(supabase, testType), readBank(supabase, testType)]);
+  const picked = pickBalanced(bank.items, rules.questionCount, Math.random);
   if (picked.length === 0) return null;
 
   // answer_key dan explanation sengaja tidak diambil.
@@ -99,14 +99,14 @@ export async function getTryoutPaper(): Promise<TryoutPaper | null> {
 
   return {
     questions,
-    durationSeconds: tryoutDuration(questions.length, testType),
-    correctScore: testType.correctScore,
+    durationSeconds: tryoutDuration(questions.length, rules),
+    correctScore: rules.correctScore,
   };
 }
 
 /** Jumlah soal paling banyak dalam satu tryout. */
-export async function getTryoutLimit(): Promise<number> {
-  return (await readTestType(await createServiceClient())).questionCount;
+export async function getTryoutLimit(testType: TestTypeCode): Promise<number> {
+  return (await readTestType(await createServiceClient(), testType)).questionCount;
 }
 
 /** Kunci dan pembahasan per id; soal yang sudah tidak terverifikasi tidak ikut. */
@@ -115,7 +115,6 @@ export async function findAnswers(ids: string[]): Promise<Record<string, AnswerR
   const { data, error } = await supabase
     .from("questions")
     .select("id, answer_key, explanation, source_detail, sources(name)")
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
     .eq("status", "verified")
     .in("id", ids);
   if (error) throw new Error(`Gagal membaca jawaban: ${error.message}`);

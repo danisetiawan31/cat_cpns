@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
 import { loadImportContext } from "@/lib/questions/context";
 import { questionFromForm } from "@/lib/questions/form";
 import { checkQuestion } from "@/lib/questions/import";
@@ -29,10 +28,7 @@ export async function saveQuestion(
 
   const { data, error } = id
     ? await supabase.from("questions").update(checked.question).eq("id", id).select("id, status")
-    : await supabase
-        .from("questions")
-        .insert({ ...checked.question, test_type_code: DEFAULT_TEST_TYPE })
-        .select("id, status");
+    : await supabase.from("questions").insert(checked.question).select("id, status");
   if (error) return { error: `Gagal menyimpan: ${error.message}` };
   const row = data[0];
   if (!row) return { error: "Soal ini sudah tidak ada." };

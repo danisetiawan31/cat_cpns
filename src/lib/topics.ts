@@ -8,6 +8,7 @@ import {
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
+import { TEST_TYPES } from "./config";
 
 import type { Topic } from "./practice/types";
 
@@ -33,4 +34,12 @@ export function splitTopics(all: Topic[]) {
     core: all.filter((topic) => topic.category === "core"),
     supplementary: all.filter((topic) => topic.category === "supplementary" && topic.available > 0),
   };
+}
+
+/** Topik per jenis tes, urut sesuai `TEST_TYPES`; jenis tes tanpa topik tidak ikut. */
+export function groupByTestType<T extends { test_type_code: string }>(topics: T[]) {
+  return TEST_TYPES.map(({ code, label }) => ({
+    label,
+    topics: topics.filter((topic) => topic.test_type_code === code),
+  })).filter((group) => group.topics.length > 0);
 }

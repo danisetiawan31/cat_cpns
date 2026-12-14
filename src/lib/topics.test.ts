@@ -1,11 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { getTopicInfo, splitTopics } from "./topics";
+import { getTopicInfo, groupByTestType, splitTopics } from "./topics";
 
 const topic = (code: string, category: "core" | "supplementary", available: number) => ({
   code,
   name: code,
   category,
   available,
+});
+
+describe("groupByTestType", () => {
+  const row = (code: string, test_type_code: string) => ({ code, test_type_code });
+
+  it("mengelompokkan SKD lebih dulu dan membuang kelompok kosong", () => {
+    const groups = groupByTestType([row("P01", "skb"), row("W01", "skd"), row("P02", "skb")]);
+    expect(groups.map((group) => [group.label, group.topics.map((topic) => topic.code)])).toEqual([
+      ["SKD", ["W01"]],
+      ["SKB", ["P01", "P02"]],
+    ]);
+    expect(groupByTestType([row("P01", "skb")]).map((group) => group.label)).toEqual(["SKB"]);
+  });
 });
 
 describe("getTopicInfo", () => {

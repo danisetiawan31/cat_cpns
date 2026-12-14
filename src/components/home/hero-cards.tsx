@@ -44,7 +44,7 @@ export function HeroCards() {
 }
 
 async function TimerBadge() {
-  const { testType } = await getHomeData();
+  const { testType } = await getHomeData("skb");
 
   return (
     <p className={cn("absolute top-1.5 right-0 flex rotate-3 items-center gap-2.5 rounded-2xl bg-[#111a3a] px-3.5 py-2.5 text-white", floatShadow, enter)}>
@@ -58,7 +58,7 @@ async function TimerBadge() {
 }
 
 async function PointsBadge() {
-  const { testType } = await getHomeData();
+  const { testType } = await getHomeData("skb");
 
   return (
     <p className={cn("flex rotate-2 items-center gap-2.5 rounded-[1.125rem] border border-slate-200 bg-white px-3.5 py-2.5 sm:mt-7.5 sm:mr-2", floatShadow, enter)}>

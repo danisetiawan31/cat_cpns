@@ -24,7 +24,7 @@ export default function PracticeTopicsPage() {
 }
 
 async function Topics() {
-  const { topics } = await getHomeData();
+  const { topics } = await getHomeData("skb");
   const { core, supplementary } = splitTopics(topics);
 
   return (

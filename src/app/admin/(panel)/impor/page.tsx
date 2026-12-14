@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
+import { groupByTestType } from "@/lib/topics";
 import { CopyButton } from "./copy-button";
 import { ImportForm } from "./import-form";
 
@@ -23,12 +23,14 @@ export default async function ImportPage() {
   const supabase = await requireAdmin();
   const { data: topics, error } = await supabase
     .from("topics")
-    .select("code, name")
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
-    .order("category").order("code");
+    .select("code, name, test_type_code")
+    .order("category")
+    .order("code");
   if (error) throw new Error(`Gagal membaca topik: ${error.message}`);
 
-  const topicList = topics.map((topic) => `${topic.code} ${topic.name}`).join("\n");
+  const topicList = groupByTestType(topics)
+    .map((group) => `${group.label}\n${group.topics.map((topic) => `${topic.code} ${topic.name}`).join("\n")}`)
+    .join("\n\n");
   const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (4 atau 5), answer_key.\ndifficulty: mudah, sedang, atau sulit.\n\nKode topik:\n${topicList}`;
 
   return (

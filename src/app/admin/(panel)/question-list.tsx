@@ -8,8 +8,9 @@ import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
 import { listHref, type ListFilter } from "@/lib/questions/list";
+import { groupByTestType } from "@/lib/topics";
 import { deleteQuestion, verifyListed, verifyQuestion } from "./question-actions";
 
 export type ListedQuestion = {
@@ -23,7 +24,7 @@ export type ListedQuestion = {
   verified: boolean;
 };
 
-type Topic = { code: string; name: string };
+type Topic = { code: string; name: string; test_type_code: string };
 
 export function Filters({ topics, topic, status }: { topics: Topic[]; topic: string; status: string }) {
   return (
@@ -39,10 +40,14 @@ export function Filters({ topics, topic, status }: { topics: Topic[]; topic: str
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         >
           <NativeSelectOption value="">Semua topik</NativeSelectOption>
-          {topics.map((item) => (
-            <NativeSelectOption key={item.code} value={item.code}>
-              {item.code} {item.name}
-            </NativeSelectOption>
+          {groupByTestType(topics).map((group) => (
+            <NativeSelectOptGroup key={group.label} label={group.label}>
+              {group.topics.map((item) => (
+                <NativeSelectOption key={item.code} value={item.code}>
+                  {item.code} {item.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelectOptGroup>
           ))}
         </NativeSelect>
       </div>

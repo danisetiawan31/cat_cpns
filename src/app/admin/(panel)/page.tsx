@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
 import { listFilter, listHref } from "@/lib/questions/list";
 import { Filters, QuestionList, VerifyListedButton } from "./question-list";
 
@@ -31,14 +30,12 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
     .select("id, topic_code, body, options, answer_key, explanation, source_code, source_detail, status", {
       count: "exact",
     })
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
     .order("created_at", { ascending: false })
     .order("id")
     .limit(LIMIT);
   let drafts = supabase
     .from("questions")
     .select("id", { count: "exact", head: true })
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
     .eq("status", "draft");
   if (topic) {
     list = list.eq("topic_code", topic);
@@ -49,7 +46,7 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
   const [questions, draftCount, topics] = await Promise.all([
     list,
     drafts,
-    supabase.from("topics").select("code, name").eq("test_type_code", DEFAULT_TEST_TYPE).order("category").order("code"),
+    supabase.from("topics").select("code, name, test_type_code").order("category").order("code"),
   ]);
   const error = questions.error ?? draftCount.error ?? topics.error;
   if (error) throw new Error(`Gagal membaca soal: ${error.message}`);

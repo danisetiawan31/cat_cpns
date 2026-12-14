@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { parseImport } from "./import";
 
 const context = {
-  topicCodes: new Set(["T01"]),
+  topics: new Map<string, "skb" | "skd">([["T01", "skb"], ["W01", "skd"]]),
   sourceCodes: new Set(["S4"]),
   existingBodies: new Set(["Sudah ada?"]),
 };
@@ -17,6 +17,7 @@ const run = (data: unknown) => parseImport(JSON.stringify(data), context);
 
 test("soal minimal diterima dengan nilai bawaan", () => {
   expect(run([soal()]).rows[0].question).toEqual({
+    test_type_code: "skb",
     topic_code: "T01",
     body: "Apa itu SLA?",
     answer_key: "A",
@@ -26,6 +27,10 @@ test("soal minimal diterima dengan nilai bawaan", () => {
     source_code: null,
     source_detail: null,
   });
+});
+
+test("jenis tes mengikuti topiknya", () => {
+  expect(run([soal({ topic_code: "w01" })]).rows[0].question).toMatchObject({ topic_code: "W01", test_type_code: "skd" });
 });
 
 test("hal kecil dibereskan otomatis", () => {

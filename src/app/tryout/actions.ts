@@ -12,7 +12,7 @@ type GradeResult = { ok: true; results: Record<string, AnswerResult> } | { ok: f
 
 export async function startTryout(): Promise<StartResult> {
   try {
-    const paper = await getTryoutPaper();
+    const paper = await getTryoutPaper("skb");
     return paper ? { ok: true, paper } : { ok: false, message: "Belum ada soal untuk tryout." };
   } catch (error) {
     console.error(error);
@@ -25,7 +25,7 @@ export async function gradeTryout(ids: string[]): Promise<GradeResult> {
   const failed = { ok: false, message: "Gagal menghitung nilai. Coba kirim ulang sebentar lagi." } as const;
   try {
     // Isi dari browser tidak dipercaya, termasuk tipenya.
-    if (!Array.isArray(ids) || ids.length === 0 || ids.length > (await getTryoutLimit())) return failed;
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > (await getTryoutLimit("skb"))) return failed;
     if (!ids.every((id) => typeof id === "string" && isUuid(id))) return failed;
 
     return { ok: true, results: await findAnswers(ids) };

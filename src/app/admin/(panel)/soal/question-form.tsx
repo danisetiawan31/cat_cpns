@@ -5,14 +5,15 @@ import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, ty
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { QuestionInput } from "@/lib/questions/import";
 import { listHref, type ListFilter } from "@/lib/questions/list";
+import { groupByTestType } from "@/lib/topics";
 import { saveQuestion } from "./actions";
 
 export type Choices = {
-  topics: { code: string; name: string }[];
+  topics: { code: string; name: string; test_type_code: string }[];
   sources: { code: string; name: string }[];
 };
 
@@ -101,10 +102,14 @@ export function QuestionForm({ id, question, verified, filter, topics, sources }
           <Label htmlFor="topic_code">Topik</Label>
           <NativeSelect id="topic_code" name="topic_code" defaultValue={question?.topic_code ?? ""} className="w-full" required>
             <NativeSelectOption value="">Pilih topik</NativeSelectOption>
-            {topics.map((topic) => (
-              <NativeSelectOption key={topic.code} value={topic.code}>
-                {topic.code} {topic.name}
-              </NativeSelectOption>
+            {groupByTestType(topics).map((group) => (
+              <NativeSelectOptGroup key={group.label} label={group.label}>
+                {group.topics.map((topic) => (
+                  <NativeSelectOption key={topic.code} value={topic.code}>
+                    {topic.code} {topic.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelectOptGroup>
             ))}
           </NativeSelect>
         </div>

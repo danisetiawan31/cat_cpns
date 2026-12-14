@@ -20,7 +20,7 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
 
   if (!found) return <Notice title="Topik tidak ditemukan" text="Alamatnya mungkin salah ketik." />;
 
-  const { topic, correctScore } = found;
+  const { topic, testType, correctScore } = found;
   const { title } = getTopicInfo(topic.code, topic.name);
   if (topic.available === 0) {
     return <Notice title="Belum ada soal" text={`Topik ${title} belum punya soal. Coba topik lain dulu.`} />;
@@ -28,7 +28,7 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
 
   const count = parseCount(typeof jumlah === "string" ? jumlah : undefined, topic.available);
   if (count === null) {
-    const { topics } = await getHomeData();
+    const { topics } = await getHomeData(testType);
     return (
       <BrandPage current="/latihan">
         <PageTitle code={topic.code} heading={title} note="Latihan per topik" />

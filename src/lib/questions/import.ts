@@ -1,6 +1,8 @@
 // Memeriksa soal dari file impor maupun form. Sengaja longgar: soal hanya
 // ditolak bila tidak bisa dikerjakan; hal kecil dibereskan otomatis.
 
+import type { TestTypeCode } from "@/lib/config";
+
 export type Difficulty = "easy" | "medium" | "hard";
 export type AnswerKey = "A" | "B" | "C" | "D" | "E";
 
@@ -15,20 +17,24 @@ export type QuestionInput = {
   source_detail: string | null;
 };
 
+/** Soal yang lolos pemeriksaan; jenis tesnya diambil dari topik. */
+export type CheckedQuestion = QuestionInput & { test_type_code: TestTypeCode };
+
 export type ImportContext = {
-  topicCodes: Set<string>;
+  /** Kode topik beserta jenis tesnya. */
+  topics: Map<string, TestTypeCode>;
   sourceCodes: Set<string>;
   existingBodies: Set<string>;
 };
 
 export type Checked =
-  | { question: QuestionInput; note: string | null }
+  | { question: CheckedQuestion; note: string | null }
   | { question: null; reason: string };
 
 export type ImportRow = {
   number: number;
   preview: string;
-  question: QuestionInput | null;
+  question: CheckedQuestion | null;
   reason: string | null;
   note: string | null;
 };
@@ -55,7 +61,7 @@ function text(value: unknown): string {
 }
 
 // Kode boleh ditulis huruf kecil ("t01").
-function findCode(value: string, codes: Set<string>): string | null {
+function findCode(value: string, codes: { has(code: string): boolean }): string | null {
   if (codes.has(value)) return value;
   const upper = value.toUpperCase();
   return codes.has(upper) ? upper : null;
@@ -86,8 +92,9 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
 
   const topicText = text(raw.topic_code);
   if (!topicText) return reject("Topik tidak diisi");
-  const topic = findCode(topicText, context.topicCodes);
-  if (!topic) return reject(`Topik ${topicText} tidak ada`);
+  const topic = findCode(topicText, context.topics);
+  const testType = topic ? context.topics.get(topic) : undefined;
+  if (!topic || !testType) return reject(`Topik ${topicText} tidak ada`);
 
   if (context.existingBodies.has(body)) return reject("Soal ini sudah ada");
 
@@ -96,6 +103,7 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
 
   return {
     question: {
+      test_type_code: testType,
       topic_code: topic,
       difficulty: DIFFICULTIES[text(raw.difficulty).toLowerCase()] ?? "medium",
       body,

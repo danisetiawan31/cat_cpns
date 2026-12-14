@@ -28,7 +28,7 @@ export default function Home() {
 }
 
 async function HomeContent() {
-  const { testType, topics } = await getHomeData();
+  const { testType, topics } = await getHomeData("skb");
 
   return (
     <>
