@@ -172,6 +172,7 @@ describe("parseAttempt", () => {
     ["null", "null"],
     ["objek kosong", "{}"],
     ["versi lain", JSON.stringify({ ...saved, version: 0 })],
+    ["versi 1, sebelum simpanan dipisah per jenis tes", JSON.stringify({ ...saved, version: 1 })],
     ["jumlah jawaban beda", JSON.stringify({ ...saved, answers: saved.answers.slice(1) })],
     ["soal tidak ada", JSON.stringify({ ...saved, paper: { ...paper, questions: [] }, answers: [] })],
     ["nomor di luar daftar", JSON.stringify({ ...saved, current: 4 })],

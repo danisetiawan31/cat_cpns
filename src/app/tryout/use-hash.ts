@@ -26,7 +26,7 @@ export function useHash() {
   );
 }
 
-/** Pindah layar di /tryout. "push" menambah riwayat, jadi Back kembali ke layar sebelumnya. */
+/** Pindah layar di halaman tryout. "push" menambah riwayat, jadi Back kembali ke layar sebelumnya. */
 export function showHash(hash: string, mode: "push" | "replace" = "push") {
   const url = hash || window.location.pathname;
   // Hanya penanda sendiri yang dikirim; Next.js menambahkan keadaan router-nya.

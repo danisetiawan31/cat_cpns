@@ -61,6 +61,7 @@ export async function getTryoutInfo(testType: TestTypeCode) {
     questionCount,
     durationSeconds: tryoutDuration(questionCount, rules),
     fullCount: rules.questionCount,
+    fullMinutes: rules.durationMinutes,
     correctScore: rules.correctScore,
     // Hanya topik yang punya soal; urut kode.
     topics: topicShares(bank.items, rules.questionCount).map(({ topicCode, min, max }) => ({

@@ -3,13 +3,14 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { MAIN_TEST_TYPE } from "@/lib/config";
 import { formatClock, type Attempt } from "@/lib/tryout/attempt";
 import { useAttempt } from "./attempt-store";
 import { useSecondsLeft } from "./use-seconds-left";
 
 /** Pengingat di beranda: ada tryout yang belum selesai di browser ini. */
 export function ResumeBanner() {
-  const attempt = useAttempt();
+  const attempt = useAttempt(MAIN_TEST_TYPE);
   if (!attempt || attempt.finishedAt !== null) return null;
   return <Banner attempt={attempt} />;
 }
@@ -26,7 +27,7 @@ function Banner({ attempt }: { attempt: Attempt }) {
             {left > 0 ? `Sisa waktu ${formatClock(left)}` : "Jawabanmu masih tersimpan."}
           </span>
         </p>
-        <Link href="/tryout" className={buttonVariants({ className: "shrink-0 rounded-full md:h-9" })}>
+        <Link href={`/tryout/${MAIN_TEST_TYPE}`} className={buttonVariants({ className: "shrink-0 rounded-full md:h-9" })}>
           {left > 0 ? "Lanjutkan" : "Lihat nilai"}
         </Link>
       </div>

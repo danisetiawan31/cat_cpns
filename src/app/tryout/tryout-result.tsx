@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import type { TestTypeCode } from "@/lib/config";
 import { SUBJECT } from "@/lib/site";
 import { byPointsLost, grade, weakestTopics, type Attempt, type ReviewFilter } from "@/lib/tryout/attempt";
 import { gradeTryout } from "./actions";
@@ -17,14 +18,14 @@ import { StudyCard } from "./side-cards";
 import { TopicTable } from "./topic-table";
 import { showHash } from "./use-hash";
 
-type Props = { attempt: Attempt; onReview: (filter: ReviewFilter, index?: number) => void };
+type Props = { testType: TestTypeCode; attempt: Attempt; onReview: (filter: ReviewFilter, index?: number) => void };
 
-export function TryoutResult({ attempt, onReview }: Props) {
+export function TryoutResult({ testType, attempt, onReview }: Props) {
   const [failure, setFailure] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
   const [discarding, setDiscarding] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const history = useHistory();
+  const history = useHistory(testType);
   const graded = attempt.results !== null;
 
   const readRequest = useEffectEvent(() => ({
@@ -36,18 +37,18 @@ export function TryoutResult({ attempt, onReview }: Props) {
   useEffect(() => {
     if (graded) return;
     const { endsAt, ids } = readRequest();
-    gradeTryout(ids).then(
+    gradeTryout(testType, ids).then(
       (response) => {
         if (!response.ok) return setFailure(response.message);
-        updateAttempt((latest) =>
+        updateAttempt(testType, (latest) =>
           latest.endsAt === endsAt && !latest.results ? { ...latest, results: response.results } : latest,
         );
       },
       () => setFailure("Koneksi terputus."),
     );
-  }, [graded, tries]);
+  }, [testType, graded, tries]);
 
-  const record = useEffectEvent(() => recordScore(attempt));
+  const record = useEffectEvent(() => recordScore(testType, attempt));
   useEffect(() => {
     if (graded) record();
   }, [graded]);
@@ -60,7 +61,7 @@ export function TryoutResult({ attempt, onReview }: Props) {
   // Jalan keluar bila penilaian gagal terus, supaya tryout baru tetap bisa dimulai.
   function discard() {
     setDiscarding(false);
-    saveAttempt(null);
+    saveAttempt(testType, null);
     showHash("", "replace");
   }
 

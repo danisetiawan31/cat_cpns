@@ -3,7 +3,7 @@ import type { Attempt } from "./attempt";
 export type Screen = "intro" | "session" | "result" | "review";
 
 // Hasil dan pembahasan punya alamat sendiri, supaya tombol Back browser bekerja
-// dan membuka /tryout lagi tidak langsung menampilkan hasil lama.
+// dan membuka halaman tryout lagi tidak langsung menampilkan hasil lama.
 export const RESULT_HASH = "#hasil";
 export const REVIEW_HASH = "#pembahasan";
 

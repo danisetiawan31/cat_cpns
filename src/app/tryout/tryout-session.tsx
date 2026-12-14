@@ -26,12 +26,13 @@ import {
   type Answer,
   type Attempt,
 } from "@/lib/tryout/attempt";
+import type { TestTypeCode } from "@/lib/config";
 import { SUBJECT } from "@/lib/site";
 import { updateAttempt } from "./attempt-store";
 import { ClockCard } from "./clock-card";
 import { useSecondsLeft } from "./use-seconds-left";
 
-export function TryoutSession({ attempt }: { attempt: Attempt }) {
+export function TryoutSession({ testType, attempt }: { testType: TestTypeCode; attempt: Attempt }) {
   const [confirming, setConfirming] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -50,15 +51,15 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
   const [, position] = SUBJECT.split(" · ");
 
   function go(index: number) {
-    updateAttempt((latest) => ({ ...latest, current: Math.min(total - 1, Math.max(0, index)) }));
+    updateAttempt(testType, (latest) => ({ ...latest, current: Math.min(total - 1, Math.max(0, index)) }));
   }
 
   function change(update: Partial<Answer>) {
-    updateAttempt((latest) => answer(latest, current, update, Date.now()));
+    updateAttempt(testType, (latest) => answer(latest, current, update, Date.now()));
   }
 
   function end() {
-    updateAttempt((latest) => finish(latest, Date.now()));
+    updateAttempt(testType, (latest) => finish(latest, Date.now()));
   }
 
   function next() {
@@ -78,8 +79,8 @@ export function TryoutSession({ attempt }: { attempt: Attempt }) {
 
   // Waktu habis: tryout ditutup otomatis.
   useEffect(() => {
-    if (left === 0) updateAttempt((latest) => finish(latest, Date.now()));
-  }, [left]);
+    if (left === 0) updateAttempt(testType, (latest) => finish(latest, Date.now()));
+  }, [testType, left]);
 
   // Soal baru dibaca dari atas.
   useEffect(() => {

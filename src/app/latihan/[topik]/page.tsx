@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { BrandPage } from "@/app/tryout/brand-page";
-import { buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/notice";
 import { getHomeData, getPracticeQuestions, getPracticeTopic } from "@/lib/practice/data";
 import { parseCount } from "@/lib/practice/select";
 import { getTopicInfo } from "@/lib/topics";
@@ -18,12 +17,14 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
   const { jumlah } = await searchParams;
   const found = await getPracticeTopic(topik);
 
-  if (!found) return <Notice title="Topik tidak ditemukan" text="Alamatnya mungkin salah ketik." />;
+  const back = { href: "/latihan", label: "Pilih topik lain" };
+
+  if (!found) return <Notice title="Topik tidak ditemukan" text="Alamatnya mungkin salah ketik." {...back} />;
 
   const { topic, testType, correctScore } = found;
   const { title } = getTopicInfo(topic.code, topic.name);
   if (topic.available === 0) {
-    return <Notice title="Belum ada soal" text={`Topik ${title} belum punya soal. Coba topik lain dulu.`} />;
+    return <Notice title="Belum ada soal" text={`Topik ${title} belum punya soal. Coba topik lain dulu.`} {...back} />;
   }
 
   const count = parseCount(typeof jumlah === "string" ? jumlah : undefined, topic.available);
@@ -49,17 +50,5 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
       questions={questions}
       correctScore={correctScore}
     />
-  );
-}
-
-function Notice({ title, text }: { title: string; text: string }) {
-  return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="text-muted-foreground">{text}</p>
-      <Link href="/latihan" className={buttonVariants({ className: "mt-3" })}>
-        Pilih topik lain
-      </Link>
-    </main>
   );
 }

@@ -1,40 +1,74 @@
+import { BookOpenIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { BrandPage } from "@/app/tryout/brand-page";
-import { TopicGrid } from "@/components/home/topic-section";
+import { PageHeading } from "@/components/page-heading";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MAIN_TEST_TYPE } from "@/lib/config";
 import { getHomeData } from "@/lib/practice/data";
+import { SUBJECT } from "@/lib/site";
 import { splitTopics } from "@/lib/topics";
+import { PracticeGrid } from "./practice-card";
+import { SkdPanel } from "./skd-panel";
 
 export const metadata: Metadata = { title: "Latihan · Latihan CAT" };
+
+const [exam, position] = SUBJECT.split(" · ");
 
 export default function PracticeTopicsPage() {
   return (
     <BrandPage current="/latihan">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight md:text-[28px]">Latihan per topik</h1>
-        <p className="mt-1 text-sm text-slate-600">Tanpa timer. Jumlah soal bisa dipilih sendiri.</p>
-      </div>
-      <Suspense fallback={<TopicsSkeleton />}>
-        <Topics />
-      </Suspense>
+      <PageHeading
+        icon={BookOpenIcon}
+        title="Latihan per topik"
+        note="Tanpa timer. Jumlah soal bisa dipilih sendiri."
+        aside={
+          <Suspense fallback={null}>
+            <Summary />
+          </Suspense>
+        }
+      />
+      <section aria-labelledby="latihan-skb" className="flex flex-col gap-3">
+        <h2 id="latihan-skb" className="text-lg font-bold">
+          {exam} {position}
+        </h2>
+        <Suspense fallback={<TopicsSkeleton />}>
+          <Topics />
+        </Suspense>
+      </section>
+      <SkdPanel />
     </BrandPage>
   );
 }
 
+async function Summary() {
+  const { topics } = await getHomeData(MAIN_TEST_TYPE);
+  const questions = topics.reduce((sum, topic) => sum + topic.available, 0);
+  const filled = topics.filter((topic) => topic.available > 0).length;
+  const chip = "rounded-full px-3 py-1 text-xs font-bold";
+
+  return (
+    <p className="flex flex-wrap gap-2">
+      <span className={`${chip} bg-green-100 text-green-800`}>{questions} soal siap dikerjakan</span>
+      <span className={`${chip} bg-indigo-50 text-indigo-800`}>
+        {filled} dari {topics.length} topik terisi
+      </span>
+    </p>
+  );
+}
+
 async function Topics() {
-  const { topics } = await getHomeData("skb");
+  const { topics } = await getHomeData(MAIN_TEST_TYPE);
   const { core, supplementary } = splitTopics(topics);
 
   return (
     <>
-      <h2 className="sr-only">Materi inti</h2>
-      <TopicGrid topics={core} />
+      <PracticeGrid topics={core} />
       {supplementary.length > 0 && (
         <>
-          <h2 className="mt-5 text-lg font-bold">Materi tambahan</h2>
-          <TopicGrid topics={supplementary} />
+          <h3 className="mt-2 text-lg font-bold">Materi tambahan</h3>
+          <PracticeGrid topics={supplementary} />
         </>
       )}
     </>
@@ -45,7 +79,7 @@ function TopicsSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-3" role="status" aria-label="Memuat daftar topik">
       {Array.from({ length: 6 }, (_, index) => (
-        <Skeleton key={index} className="h-44 rounded-3xl bg-secondary" />
+        <Skeleton key={index} className="h-48 rounded-3xl bg-secondary" />
       ))}
     </div>
   );

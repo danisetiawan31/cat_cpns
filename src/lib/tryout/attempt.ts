@@ -7,7 +7,7 @@ import type { TryoutPaper } from "./types";
 export type Answer = { choice: string | null; doubt: boolean };
 
 export type Attempt = {
-  version: 1;
+  version: 2;
   paper: TryoutPaper;
   answers: Answer[];
   current: number;
@@ -20,7 +20,7 @@ export type Attempt = {
 
 export function createAttempt(paper: TryoutPaper, now: number): Attempt {
   return {
-    version: 1,
+    version: 2,
     paper,
     answers: paper.questions.map(() => ({ choice: null, doubt: false })),
     current: 0,
@@ -58,7 +58,7 @@ export function parseAttempt(raw: string | null): Attempt | null {
   } catch {
     return null;
   }
-  if (!isRecord(value) || value.version !== 1) return null;
+  if (!isRecord(value) || value.version !== 2) return null;
 
   const { paper, answers, current, endsAt, finishedAt, results } = value;
   if (!isRecord(paper) || !Array.isArray(paper.questions) || paper.questions.length === 0) return null;

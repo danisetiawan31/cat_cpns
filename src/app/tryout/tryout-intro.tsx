@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
+import type { TestTypeCode } from "@/lib/config";
 import { SUBJECT } from "@/lib/site";
 import { createAttempt, grade, weakestTopics, type Attempt, type TopicScore } from "@/lib/tryout/attempt";
 import { addScore } from "@/lib/tryout/history";
@@ -22,6 +23,8 @@ export type TryoutInfo = {
   questionCount: number;
   durationSeconds: number;
   fullCount: number;
+  /** Durasi tryout lengkap, walau bank soal belum penuh. */
+  fullMinutes: number;
   correctScore: number;
   /** Topik yang punya soal, dengan jumlah soalnya dalam satu tryout. */
   topics: { code: string; name: string; min: number; max: number }[];
@@ -44,21 +47,21 @@ function weakestFirst(rows: Row[]): Row[] {
 }
 
 /** `last` adalah tryout sebelumnya yang sudah dinilai, bila ada. */
-export function TryoutIntro({ info, last }: { info: TryoutInfo; last: Attempt | null }) {
+export function TryoutIntro({ testType, info, last }: { testType: TestTypeCode; info: TryoutInfo; last: Attempt | null }) {
   const [starting, setStarting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const history = useHistory();
+  const history = useHistory(testType);
 
   async function start() {
     setStarting(true);
     setFailure(null);
     try {
-      const response = await startTryout();
+      const response = await startTryout(testType);
       // Waktu mulai berjalan sejak soal diterima.
       if (response.ok) {
         // Nilai lama dicatat dulu, karena tryout baru menggantikannya.
-        if (last) recordScore(last);
-        saveAttempt(createAttempt(response.paper, Date.now()));
+        if (last) recordScore(testType, last);
+        saveAttempt(testType, createAttempt(response.paper, Date.now()));
       } else setFailure(response.message);
     } catch {
       setFailure("Koneksi terputus. Coba mulai lagi.");

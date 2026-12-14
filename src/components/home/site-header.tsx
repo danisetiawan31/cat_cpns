@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { ArrowRightIcon, BookOpenIcon, ClockIcon, HouseIcon, MenuIcon, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/logo";
 
@@ -20,23 +20,14 @@ const cta =
 type Props = {
   /** Halaman yang sedang dibuka. */
   current?: "/" | "/latihan" | "/tryout";
-  /** Menggantikan perpindahan bawaan saat tautan halaman ini diklik. */
-  onCurrentClick?: () => void;
 };
 
 /** Navbar beranda dan tryout: kapsul melayang yang tetap menempel; di HP tautannya dibuka lewat tombol menu. */
-export function SiteHeader({ current = "/", onCurrentClick }: Props) {
+export function SiteHeader({ current = "/" }: Props) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   // Di halaman tryout tombolnya hanya menunjuk ke halaman itu sendiri.
   const withCta = current !== "/tryout";
-
-  function follow(event: MouseEvent, href: string) {
-    close();
-    if (href !== current || !onCurrentClick) return;
-    event.preventDefault();
-    onCurrentClick();
-  }
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +51,7 @@ export function SiteHeader({ current = "/", onCurrentClick }: Props) {
             <Link
               key={href}
               href={href}
-              onClick={(event) => follow(event, href)}
+              onClick={close}
               aria-current={href === current ? "page" : undefined}
               className={cn(
                 "flex h-8 items-center gap-1.5 rounded-full px-3.5",
@@ -99,7 +90,7 @@ export function SiteHeader({ current = "/", onCurrentClick }: Props) {
               <Link
                 key={href}
                 href={href}
-                onClick={(event) => follow(event, href)}
+                onClick={close}
                 aria-current={href === current ? "page" : undefined}
                 className={cn(
                   "flex h-11 items-center gap-3 rounded-full px-3.5",

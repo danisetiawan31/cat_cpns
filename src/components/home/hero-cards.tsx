@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { floatShadow } from "@/components/card";
 import { SampleQuiz } from "@/components/home/sample-quiz";
 import { WeakTopicCard } from "@/components/home/weak-topic-card";
+import { MAIN_TEST_TYPE } from "@/lib/config";
 import { getHomeData } from "@/lib/practice/data";
 
 // Kartu kecil naik ke tempatnya sekali saat halaman dibuka, lalu diam.
@@ -44,7 +45,7 @@ export function HeroCards() {
 }
 
 async function TimerBadge() {
-  const { testType } = await getHomeData("skb");
+  const { testType } = await getHomeData(MAIN_TEST_TYPE);
 
   return (
     <p className={cn("absolute top-1.5 right-0 flex rotate-3 items-center gap-2.5 rounded-2xl bg-[#111a3a] px-3.5 py-2.5 text-white", floatShadow, enter)}>
@@ -58,7 +59,7 @@ async function TimerBadge() {
 }
 
 async function PointsBadge() {
-  const { testType } = await getHomeData("skb");
+  const { testType } = await getHomeData(MAIN_TEST_TYPE);
 
   return (
     <p className={cn("flex rotate-2 items-center gap-2.5 rounded-[1.125rem] border border-slate-200 bg-white px-3.5 py-2.5 sm:mt-7.5 sm:mr-2", floatShadow, enter)}>

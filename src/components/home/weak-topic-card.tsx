@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAttempt } from "@/app/tryout/attempt-store";
 import { floatShadow } from "@/components/card";
 import { topicTone } from "@/components/home/topic-card";
+import { MAIN_TEST_TYPE } from "@/lib/config";
 import { getTopicInfo } from "@/lib/topics";
 import { grade, weakestTopics } from "@/lib/tryout/attempt";
 
@@ -16,7 +17,7 @@ const frame = "block w-full -rotate-2 rounded-[1.125rem] border border-slate-200
 
 /** Topik terlemah dari tryout terakhir di browser ini; bila belum ada, contoh yang diberi tanda. */
 export function WeakTopicCard() {
-  const attempt = useAttempt();
+  const attempt = useAttempt(MAIN_TEST_TYPE);
   const weakest = attempt?.results ? weakestTopics(grade(attempt).topics, 1)[0] : undefined;
   const topic = weakest ?? example;
   const { icon: Icon } = getTopicInfo(topic.code, topic.name);
