@@ -35,6 +35,7 @@ src/components/quiz/ komponen layar soal; `home/` komponen beranda
 src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`), logika layar soal (`quiz/`) dan tryout (`tryout/`)
 src/proxy.ts mengalihkan `/admin` ke halaman login bila belum masuk
 public/      aset statis
+belajar/     catatan pribadi persiapan CPNS; isinya tidak masuk git
 docs/        aturan soal dan sumber materi
 docs/superpowers/   rancangan (specs) dan rencana pengerjaan (plans)
 supabase/    konfigurasi lokal (config.jsonc), migrasi, soal contoh (seed.sql), uji database (tests)
