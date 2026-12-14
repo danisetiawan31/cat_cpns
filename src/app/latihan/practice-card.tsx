@@ -28,7 +28,10 @@ export function PracticeCard({ topic }: { topic: Topic }) {
             <span className="block text-xs text-slate-600">soal</span>
           </span>
         ) : (
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-slate-600">Soal menyusul</span>
+          <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-slate-600 sm:px-3">
+            <span className="sm:hidden">Menyusul</span>
+            <span className="max-sm:hidden">Soal menyusul</span>
+          </span>
         )}
       </span>
       <span>

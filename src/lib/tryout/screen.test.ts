@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createAttempt, finish } from "./attempt";
-import { tryoutScreen } from "./screen";
+import { tryoutScreen, unfinished } from "./screen";
 
 const paper = {
   questions: [{ id: "q1", body: "Soal", imageUrl: null, options: [], topicCode: "T01", topicName: "Topik" }],
@@ -35,5 +35,20 @@ describe("tryoutScreen", () => {
   it("hasil dan pembahasan punya alamat sendiri", () => {
     expect(tryoutScreen(graded, "#hasil")).toBe("result");
     expect(tryoutScreen(graded, "#pembahasan")).toBe("review");
+  });
+});
+
+describe("unfinished", () => {
+  it("tanpa tryout atau sudah selesai: tidak ada yang dilanjutkan", () => {
+    expect(unfinished(null, 0)).toBeNull();
+    expect(unfinished(finish(running, 2000), 100)).toBeNull();
+  });
+
+  it("masih ada waktu: berjalan", () => {
+    expect(unfinished(running, 100)).toBe("running");
+  });
+
+  it("waktu habis tetapi belum ditutup: tinggal dilihat nilainya", () => {
+    expect(unfinished(running, 0)).toBe("expired");
   });
 });

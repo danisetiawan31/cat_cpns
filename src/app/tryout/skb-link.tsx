@@ -4,17 +4,29 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { MAIN_TEST_TYPE } from "@/lib/config";
+import type { Attempt } from "@/lib/tryout/attempt";
+import { unfinished } from "@/lib/tryout/screen";
 import { useAttempt } from "./attempt-store";
 import { nightButtonClass } from "./card-parts";
+import { useSecondsLeft } from "./use-seconds-left";
 
-/** Tombol kartu SKB; menyebut "Lanjutkan" bila ada tryout yang belum selesai. */
+const labels = { running: "Lanjutkan tryout SKB", expired: "Lihat nilai tryout SKB" };
+
+/** Tombol kartu SKB; labelnya mengikuti tryout yang belum ditutup, bila ada. */
 export function SkbLink() {
   const attempt = useAttempt(MAIN_TEST_TYPE);
-  const running = Boolean(attempt && attempt.finishedAt === null);
+  return attempt ? <Resume attempt={attempt} /> : <Open label="Buka tryout SKB" />;
+}
 
+function Resume({ attempt }: { attempt: Attempt }) {
+  const state = unfinished(attempt, useSecondsLeft(attempt));
+  return <Open label={state ? labels[state] : "Buka tryout SKB"} />;
+}
+
+function Open({ label }: { label: string }) {
   return (
     <Link href={`/tryout/${MAIN_TEST_TYPE}`} className={buttonVariants({ className: nightButtonClass })}>
-      {running ? "Lanjutkan tryout SKB" : "Buka tryout SKB"}
+      {label}
     </Link>
   );
 }
