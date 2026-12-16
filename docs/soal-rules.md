@@ -34,7 +34,7 @@ Field setiap soal (wajib kecuali yang ditandai boleh kosong):
 | jenis tes | skd atau skb; keduanya bisa diisi, kecuali soal TKP yang belum diterima |
 | topik | satu kode topik dari bagian 5, milik jenis tes itu |
 | teks soal | teks biasa atau markdown |
-| opsi | SKD: tepat 5 opsi (A–E) **[resmi]**. SKB: 4 atau 5 opsi **[usulan]**, jumlah resminya belum ditemukan. Teks biasa atau markdown |
+| opsi | SKD: tepat 5 opsi (A–E) **[usulan]**, mengikuti kebiasaan CAT BKN; Kepmenpanrb 674/2026 tidak menyebut jumlah opsi. SKB: 4 atau 5 opsi **[usulan]**, jumlah resminya belum ditemukan. Teks biasa atau markdown |
 | kunci | tepat satu opsi, berlaku untuk SKB, TWK, dan TIU. TKP (nilai 1 sampai 5 per opsi) belum diterima impor |
 | pembahasan | alasan jawaban benar, ditulis ringkas; dianjurkan, boleh kosong |
 | sumber | rujukan materi di `docs/sumber.md`; dianjurkan, boleh kosong |
@@ -82,7 +82,9 @@ Sumber isi materi untuk tiap topik belum ada selain judulnya.
 
 ### SKD
 
-Kepmenpanrb 674/2026 (S12) hanya menetapkan jumlah soal, waktu, penilaian, dan ambang batas tiap subtes. Pembagian topik di bawah adalah pengelompokan proyek ini, disusun dari rencana belajar pemilik proyek **[usulan]**, bukan kisi-kisi resmi. Kisi-kisi atau indikator resmi SKD belum dibaca; samakan dengannya bila sudah ditemukan, lalu tinjau ulang soal yang topiknya berubah.
+Materi tiap subtes **[resmi]** ada di Kepmenpanrb 674/2026 (S12), butir F.1 (dibaca 2026-12-16): TWK lima materi (nasionalisme, integritas, bela negara, empat konsensus kebangsaan, Bahasa Indonesia); TIU sepuluh materi dalam tiga kelompok (verbal: silogisme, penalaran induktif, analitis; numerik: berhitung, deret angka, perbandingan kuantitatif, soal cerita; figural: serial, analogi, penalaran matriks); TKP enam aspek (pelayanan publik, jejaring kerja, sosial budaya, adaptasi terhadap perkembangan teknologi informasi dan komunikasi, profesionalisme, anti radikalisme).
+
+Tabel di bawah mengikuti daftar resmi itu. Satu-satunya pemecahan adalah pilihan proyek **[usulan]**: "empat konsensus kebangsaan" dibuat empat topik (W04 sampai W07) supaya soal bisa dilatih per konsensus. Akibatnya di tryout porsi empat konsensus lebih besar daripada porsi satu materi resmi.
 
 | Subtes | Kode | Topik |
 | --- | --- | --- |

@@ -51,7 +51,35 @@ SKB Pranata Komputer Ahli Pertama
 | P05 | IT Enterprise |
 | P06 | Sistem informasi dan multimedia |
 
-Topik SKD (TWK dan TIU) menyusul di tahap 2. Soal TKP belum bisa diimpor karena penilaiannya per opsi, bukan satu kunci.
+SKD, TWK (30 soal di ujian)
+
+| Kode | Topik |
+| --- | --- |
+| W01 | Nasionalisme |
+| W02 | Integritas |
+| W03 | Bela negara |
+| W04 | Pancasila |
+| W05 | UUD 1945 |
+| W06 | NKRI |
+| W07 | Bhinneka Tunggal Ika |
+| W08 | Bahasa Indonesia |
+
+SKD, TIU (35 soal di ujian)
+
+| Kode | Topik |
+| --- | --- |
+| I01 | Silogisme |
+| I02 | Penalaran induktif |
+| I03 | Analitis |
+| I04 | Berhitung |
+| I05 | Deret angka |
+| I06 | Perbandingan kuantitatif |
+| I07 | Soal cerita |
+| I08 | Serial gambar (belum bisa, soal bergambar) |
+| I09 | Analogi gambar (belum bisa, soal bergambar) |
+| I10 | Penalaran matriks (belum bisa, soal bergambar) |
+
+Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpanrb 674/2026 (aturan ujian, bukan materi). Soal TKP (K01 sampai K06) belum bisa diimpor karena penilaiannya per opsi, bukan satu kunci.
 
 ## Apa yang terjadi saat impor
 

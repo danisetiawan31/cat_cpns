@@ -19,12 +19,13 @@ Dipakai untuk angka SKD (jumlah soal, waktu, penilaian, ambang batas). Tercatat 
 
 | ID | Nama | Tautan | Dipakai untuk | Status |
 | --- | --- | --- | --- | --- |
-| S12 | Kepmenpanrb 674/2026, Nilai Ambang Batas SKD | https://casn.pertanian.go.id/berkas/01a217a8-9b51-7758-9154-2bc118959bc9/2026kepmenpanrb674.pdf | Jumlah soal, waktu, penilaian, dan ambang batas SKD | dibuka (2026-12-14) |
+| S12 | Kepmenpanrb 674/2026, Nilai Ambang Batas SKD | https://casn.pertanian.go.id/berkas/01a217a8-9b51-7758-9154-2bc118959bc9/2026kepmenpanrb674.pdf | Jumlah soal, waktu, penilaian, ambang batas, dan materi tiap subtes (butir F) SKD | dibuka dan dibaca (2026-12-16) |
+
+Dokumen ini tidak menyebut jumlah opsi jawaban per soal. Lima opsi untuk SKD mengikuti kebiasaan CAT BKN, bukan ketentuan tertulis.
 
 ## Belum ketemu
 
-- Kisi-kisi atau indikator resmi SKD. Daftar topik TWK, TIU, dan TKP di web adalah pengelompokan proyek (dari rencana belajar), belum dicocokkan dengan sumber resmi.
-- Sumber isi materi TWK dan TIU, selain daftar topiknya.
+- Sumber isi materi TWK dan TIU (bahan untuk menulis soal), selain daftar materinya di S12.
 - Materi pokok SKB 2026 untuk Pranata Komputer Ahli Pertama. Belum diumumkan atau belum ditemukan.
 - Sumber isi untuk topik P01 sampai P06. Yang ada baru judul topik dari S6.
 - Passing grade SKB: tidak diumumkan.
