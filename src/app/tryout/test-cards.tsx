@@ -4,7 +4,7 @@ import { CheckIcon } from "lucide-react";
 import { cardClass } from "@/components/card";
 import { SkdBar, skdColors } from "@/components/skd-sections";
 import { Button } from "@/components/ui/button";
-import { SKD_OUTLINE } from "@/lib/config";
+import type { TestOutline } from "@/lib/practice/types";
 import { SUBJECT } from "@/lib/site";
 import { NightPanel } from "./card-parts";
 import { SkbLink } from "./skb-link";
@@ -84,8 +84,8 @@ export function SkbCard({ info }: { info: TryoutInfo }) {
   );
 }
 
-export function SkdCard() {
-  const { questionCount, durationMinutes, maxScore, sections } = SKD_OUTLINE;
+export function SkdCard({ outline }: { outline: TestOutline }) {
+  const { questionCount, durationMinutes, maxScore, sections } = outline;
 
   return (
     <section aria-labelledby="kartu-skd" className={card}>
@@ -108,7 +108,7 @@ export function SkdCard() {
 
       <div className={body}>
         <div className="flex flex-1 flex-col gap-2.5">
-          <SkdBar />
+          <SkdBar sections={sections} questionCount={questionCount} />
           <table className="w-full text-sm">
             <thead className="text-xs text-slate-600">
               <tr>
@@ -130,7 +130,7 @@ export function SkdCard() {
                     <span className={cn("mr-2 inline-block size-2.5 rounded-[3px]", skdColors[section.code].onLight)} aria-hidden />
                     <strong>{section.code}</strong> {section.name}
                   </th>
-                  <td className="py-2 text-right">{section.questions}</td>
+                  <td className="py-2 text-right">{section.questionCount}</td>
                   <td className="py-2 text-right font-bold">{section.passingScore}</td>
                 </tr>
               ))}

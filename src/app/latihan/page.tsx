@@ -5,12 +5,12 @@ import { Suspense } from "react";
 import { BrandPage } from "@/app/tryout/brand-page";
 import { PageHeading } from "@/components/page-heading";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MAIN_TEST_TYPE } from "@/lib/config";
+import { MAIN_TEST_TYPE, TEST_TYPES } from "@/lib/config";
 import { getHomeData } from "@/lib/practice/data";
 import { SUBJECT } from "@/lib/site";
 import { splitTopics } from "@/lib/topics";
 import { PracticeGrid } from "./practice-card";
-import { SkdPanel } from "./skd-panel";
+import { SkdTopics } from "./skd-topics";
 
 export const metadata: Metadata = { title: "Latihan · Latihan CAT" };
 
@@ -29,6 +29,9 @@ export default function PracticeTopicsPage() {
           </Suspense>
         }
       />
+      <Suspense fallback={<TopicsSkeleton />}>
+        <SkdTopics />
+      </Suspense>
       <section aria-labelledby="latihan-skb" className="flex flex-col gap-3">
         <h2 id="latihan-skb" className="text-lg font-bold">
           {exam} {position}
@@ -37,13 +40,13 @@ export default function PracticeTopicsPage() {
           <Topics />
         </Suspense>
       </section>
-      <SkdPanel />
     </BrandPage>
   );
 }
 
 async function Summary() {
-  const { topics } = await getHomeData(MAIN_TEST_TYPE);
+  // Jumlah soal dan topik dihitung dari semua jenis tes yang punya topik.
+  const topics = (await Promise.all(TEST_TYPES.map(({ code }) => getHomeData(code)))).flatMap((home) => home.topics);
   const questions = topics.reduce((sum, topic) => sum + topic.available, 0);
   const filled = topics.filter((topic) => topic.available > 0).length;
   const chip = "rounded-full px-3 py-1 text-xs font-bold";

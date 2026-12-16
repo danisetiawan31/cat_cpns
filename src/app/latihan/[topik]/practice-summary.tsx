@@ -12,6 +12,7 @@ import { StudyCard } from "@/app/tryout/side-cards";
 import { cardClass } from "@/components/card";
 import { outcomeCellClass } from "@/components/quiz/cell-styles";
 import { Button, buttonVariants } from "@/components/ui/button";
+import type { TestTypeCode } from "@/lib/config";
 import type { PublicQuestion } from "@/lib/practice/types";
 import { doubtCounts, outcomeOf, practiceHeadline, reviewOrder, summarize, type Entry } from "@/lib/quiz/session";
 import { PageTitle } from "./page-title";
@@ -20,6 +21,7 @@ import { useLastTryout } from "./use-last-tryout";
 
 type Props = {
   code: string;
+  testType: TestTypeCode;
   title: string;
   questions: PublicQuestion[];
   entries: Entry[];
@@ -38,9 +40,9 @@ const legend = [
 ] as const;
 
 export function PracticeSummary(props: Props) {
-  const { code, title, questions, entries, correctScore, restarting, onOpen, onRestart } = props;
+  const { code, testType, title, questions, entries, correctScore, restarting, onOpen, onRestart } = props;
   const heading = useRef<HTMLHeadingElement>(null);
-  const { own, weakest } = useLastTryout(code);
+  const { own, weakest } = useLastTryout(testType, code);
   const { correct, total, score } = summarize(entries, correctScore);
   const outcomes = entries.map(outcomeOf);
   const wrong = outcomes.filter((outcome) => outcome === "wrong").length;

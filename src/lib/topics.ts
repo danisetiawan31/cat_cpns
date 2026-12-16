@@ -78,6 +78,17 @@ export function getTopicInfo(code: string, name: string): TopicInfo {
   return topics[code] ?? { title: name, description: "", icon: BookOpenIcon };
 }
 
+// Indeks warna di `components/home/topic-card.tsx`. Topik SKD sewarna per subtes: TWK biru, TIU ungu, TKP jingga.
+const sectionToneIndex: Record<string, number> = { W: 0, I: 1, K: 3 };
+
+/** Indeks warna topik menurut kodenya; kode yang tidak dikenal memakai warna pertama. */
+export function topicToneIndex(code: string): number {
+  const prefix = code.charAt(0);
+  if (prefix in sectionToneIndex) return sectionToneIndex[prefix];
+  const index = Number(code.slice(1)) - 1;
+  return index >= 0 ? index : 0;
+}
+
 /** Topik inti selalu tampil; topik tambahan hanya bila sudah punya soal. */
 export function splitTopics(all: Topic[]) {
   return {

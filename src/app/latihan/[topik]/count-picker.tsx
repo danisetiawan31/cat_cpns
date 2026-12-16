@@ -19,10 +19,11 @@ import { NightPanel, nightButtonClass, StatTiles, type Stat } from "@/app/tryout
 import { cardClass } from "@/components/card";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { TestTypeCode } from "@/lib/config";
 import { clampCount, countChoices } from "@/lib/practice/select";
 import { useLastTryout } from "./use-last-tryout";
 
-type Props = { code: string; available: number; correctScore: number };
+type Props = { code: string; testType: TestTypeCode; available: number; correctScore: number };
 
 const rules = [
   { icon: ClockIcon, text: "Tanpa timer, kerjakan santai" },
@@ -37,14 +38,14 @@ const stepClass =
   "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-input bg-background outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default disabled:opacity-40 max-sm:size-10";
 
 /** Jumlah soal dipilih dulu, lalu dimulai lewat satu tombol. */
-export function CountPicker({ code, available, correctScore }: Props) {
+export function CountPicker({ code, testType, available, correctScore }: Props) {
   const router = useRouter();
   const presets = countChoices(available);
   const [choice, setChoice] = useState(String(presets[0]));
   // Teks, supaya kotaknya boleh kosong selagi diketik.
   const [own, setOwn] = useState(() => String(clampCount(Math.min(15, available - 1), available)));
   const [starting, startNavigation] = useTransition();
-  const { own: tryout } = useLastTryout(code);
+  const { own: tryout } = useLastTryout(testType, code);
 
   const ownCount = clampCount(Number(own), available);
   const count = choice === "own" ? ownCount : Number(choice);

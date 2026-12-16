@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTopicInfo, groupBySection, groupByTestType, splitTopics } from "./topics";
+import { getTopicInfo, groupBySection, groupByTestType, splitTopics, topicToneIndex } from "./topics";
 
 const topic = (code: string, category: "core" | "supplementary", available: number) => ({
   code,
@@ -92,5 +92,21 @@ describe("splitTopics", () => {
     ]);
     expect(core.map((t) => t.code)).toEqual(["T01", "T02"]);
     expect(supplementary.map((t) => t.code)).toEqual(["P02"]);
+  });
+});
+
+describe("topicToneIndex", () => {
+  it("topik SKB berwarna menurut urutannya", () => {
+    expect([topicToneIndex("P01"), topicToneIndex("P03"), topicToneIndex("P06")]).toEqual([0, 2, 5]);
+  });
+
+  it("topik SKD sewarna dalam satu subtes: TWK biru, TIU ungu, TKP jingga", () => {
+    expect(new Set(["W01", "W05", "W08"].map(topicToneIndex))).toEqual(new Set([0]));
+    expect(new Set(["I01", "I07", "I10"].map(topicToneIndex))).toEqual(new Set([1]));
+    expect(new Set(["K01", "K06"].map(topicToneIndex))).toEqual(new Set([3]));
+  });
+
+  it("kode yang tidak dikenal memakai warna pertama", () => {
+    expect([topicToneIndex(""), topicToneIndex("X"), topicToneIndex("Pxx")]).toEqual([0, 0, 0]);
   });
 });

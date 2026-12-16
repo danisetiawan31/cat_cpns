@@ -13,15 +13,16 @@ import { Key, KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/qu
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
+import type { TestTypeCode } from "@/lib/config";
 import type { PublicQuestion } from "@/lib/practice/types";
 import { cellState, type Entry } from "@/lib/quiz/session";
 import { checkAnswer } from "./actions";
 import { PracticeSummary } from "./practice-summary";
 
-type Props = { code: string; title: string; questions: PublicQuestion[]; correctScore: number };
+type Props = { code: string; testType: TestTypeCode; title: string; questions: PublicQuestion[]; correctScore: number };
 
 // Jawaban hanya hidup di komponen ini; tidak ada yang disimpan di database.
-export function PracticeSession({ code, title, questions, correctScore }: Props) {
+export function PracticeSession({ code, testType, title, questions, correctScore }: Props) {
   const router = useRouter();
   const [entries, setEntries] = useState<Entry[]>(() =>
     questions.map(() => ({ choice: null, doubt: false, result: null })),
@@ -96,6 +97,7 @@ export function PracticeSession({ code, title, questions, correctScore }: Props)
     return (
       <PracticeSummary
         code={code}
+        testType={testType}
         title={title}
         questions={questions}
         entries={entries}

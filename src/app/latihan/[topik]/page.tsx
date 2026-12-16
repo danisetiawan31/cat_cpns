@@ -30,11 +30,13 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
   const count = parseCount(typeof jumlah === "string" ? jumlah : undefined, topic.available);
   if (count === null) {
     const { topics } = await getHomeData(testType);
+    // Pindah topik hanya dalam subtes yang sama (TWK dengan TWK); jenis tes tanpa subtes: semua topiknya.
+    const siblings = topics.filter((other) => other.sectionCode === topic.sectionCode);
     return (
       <BrandPage current="/latihan">
         <PageTitle code={topic.code} heading={title} note="Latihan per topik" />
-        <CountPicker code={topic.code} available={topic.available} correctScore={correctScore} />
-        <TopicSwitcher topics={topics} current={topic.code} />
+        <CountPicker code={topic.code} testType={testType} available={topic.available} correctScore={correctScore} />
+        <TopicSwitcher topics={siblings} current={topic.code} />
       </BrandPage>
     );
   }
@@ -46,6 +48,7 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
       // Next menyimpan state halaman saat berpindah; tiap kiriman soal dari server memulai sesi baru.
       key={crypto.randomUUID()}
       code={topic.code}
+      testType={testType}
       title={title}
       questions={questions}
       correctScore={correctScore}

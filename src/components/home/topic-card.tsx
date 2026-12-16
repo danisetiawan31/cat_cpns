@@ -2,6 +2,8 @@ import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
+import { topicToneIndex } from "@/lib/topics";
+
 // Warna per topik: dipakai penuh bila topik sudah punya soal, hanya di ikon bila belum.
 const tones = [
   { solid: "bg-blue-600 text-white", soft: "bg-blue-50 text-blue-600", card: "border-blue-200 bg-blue-50" },
@@ -18,10 +20,9 @@ const tones = [
   { solid: "bg-sky-700 text-white", soft: "bg-sky-50 text-sky-700", card: "border-sky-200 bg-sky-50" },
 ];
 
-/** Warna topik inti menurut kodenya, supaya sama dengan urutan kartu di beranda (P01 pertama). */
+/** Warna topik menurut kodenya: topik SKB sama dengan urutan kartu di beranda, topik SKD menurut subtesnya. */
 export function topicTone(code: string) {
-  const index = Number(code.slice(1)) - 1;
-  return tones[index >= 0 ? index % tones.length : 0];
+  return tones[topicToneIndex(code) % tones.length];
 }
 
 type Props = {
