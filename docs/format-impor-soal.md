@@ -11,7 +11,7 @@ Larik (array) JSON berisi soal. Bentuk `{ "questions": [ ... ] }` juga diterima.
   {
     "topic_code": "P01",
     "body": "Pertanyaannya?",
-    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D"],
+    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
     "answer_key": "A",
     "explanation": "Alasan jawaban benar, ringkas.",
     "source_code": "S6",
@@ -26,8 +26,8 @@ Larik (array) JSON berisi soal. Bentuk `{ "questions": [ ... ] }` juga diterima.
 | --- | --- | --- |
 | `topic_code` | ya | Kode topik (lihat bawah). Jenis tes (SKB atau SKD) ditentukan dari topik, jadi tidak ada field jenis tes. |
 | `body` | ya | Teks pertanyaan. Teks biasa atau markdown. |
-| `options` | ya | Teks opsi, **SKD wajib 5**, SKB 4 atau 5, urut A sampai E. Hanya teksnya, **tanpa awalan "A.", "B)"** dan seterusnya; huruf ditambahkan web. |
-| `answer_key` | ya | Satu huruf: `A` sampai `D` (atau `E` bila ada 5 opsi). Tepat satu jawaban benar. |
+| `options` | ya | Teks opsi, **tulis 5 (A sampai E)** seperti soal CAT BKN. Impor masih menerima 4 untuk SKB, tetapi SKD wajib 5. Hanya teksnya, **tanpa awalan "A.", "B)"** dan seterusnya; huruf ditambahkan web. |
+| `answer_key` | ya | Satu huruf: `A` sampai `E`. Tepat satu jawaban benar. |
 | `explanation` | tidak | Pembahasan. Dianjurkan: alasan jawaban benar, ditulis ringkas dengan kata sendiri. |
 | `source_code` | tidak | Kode sumber di `docs/sumber.md` (mis. `S6`). Kode yang tidak dikenal dikosongkan, soalnya tetap masuk. |
 | `source_detail` | tidak | Rincian sumber, mis. nomor pasal atau judul bagian. |

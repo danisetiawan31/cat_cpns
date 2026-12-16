@@ -2,20 +2,20 @@
   {
     "topic_code": "P01",
     "body": "[Contoh] Apa kepanjangan dari SLA?",
-    "options": ["Service Level Agreement", "System Level Access", "Service Log Analysis", "System License Agreement"],
+    "options": ["Service Level Agreement", "System Level Access", "Service Log Analysis", "System License Agreement", "Server Load Allocation"],
     "answer_key": "A",
     "explanation": "SLA adalah kesepakatan tingkat layanan antara penyedia dan pengguna layanan."
   },
   {
     "topic_code": "P04",
     "body": "[Contoh] Perangkat manakah yang meneruskan paket data antarjaringan?",
-    "options": ["Router", "Monitor", "Printer", "Keyboard"],
+    "options": ["Router", "Monitor", "Printer", "Keyboard", "Speaker"],
     "answer_key": "A"
   },
   {
     "topic_code": "P02",
     "body": "[Contoh] Soal ini sengaja salah: kuncinya menunjuk opsi yang tidak ada.",
-    "options": ["Satu", "Dua", "Tiga", "Empat"],
-    "answer_key": "E"
+    "options": ["Satu", "Dua", "Tiga", "Empat", "Lima"],
+    "answer_key": "F"
   }
 ]

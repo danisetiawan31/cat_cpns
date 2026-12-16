@@ -11,7 +11,7 @@ const EXAMPLE = `[
   {
     "topic_code": "P01",
     "body": "Pertanyaannya?",
-    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D"],
+    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
     "answer_key": "A",
     "explanation": "Alasan jawaban benar (boleh dikosongkan)",
     "source_code": "S1",
@@ -27,7 +27,7 @@ export default async function ImportPage() {
   const topicList = groupByTestType(topics)
     .map((group) => `${group.label}\n${group.topics.map((topic) => `${topic.code} ${topic.name}`).join("\n")}`)
     .join("\n\n");
-  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (4 atau 5), answer_key.\n\nKode topik:\n${topicList}`;
+  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (5 opsi, A sampai E), answer_key.\n\nKode topik:\n${topicList}`;
 
   return (
     <>
@@ -37,7 +37,7 @@ export default async function ImportPage() {
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Format file</summary>
           <div className="flex flex-col items-start gap-3 pt-2 pb-3">
             <p>
-              Yang wajib hanya <code>topic_code</code>, <code>body</code>, <code>options</code> (4 atau 5), dan{" "}
+              Yang wajib hanya <code>topic_code</code>, <code>body</code>, <code>options</code> (5 opsi, A sampai E), dan{" "}
               <code>answer_key</code>. Salin teks di bawah ke AI bila ingin dibuatkan soal.
             </p>
             <CopyButton text={format} />
