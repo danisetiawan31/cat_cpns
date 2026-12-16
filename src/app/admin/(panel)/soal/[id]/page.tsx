@@ -14,7 +14,7 @@ export default async function EditQuestionPage({ params, searchParams }: PagePro
   const filter = listFilter(await searchParams);
   const { data, error } = await supabase
     .from("questions")
-    .select("topic_code, difficulty, body, options, answer_key, explanation, source_code, source_detail, status")
+    .select("topic_code, body, options, answer_key, explanation, source_code, source_detail, status")
     .eq("id", id)
     .maybeSingle();
   // 22P02: alamatnya bukan id yang benar.

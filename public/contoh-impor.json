@@ -4,7 +4,6 @@
     "body": "[Contoh] Apa kepanjangan dari SLA?",
     "options": ["Service Level Agreement", "System Level Access", "Service Log Analysis", "System License Agreement"],
     "answer_key": "A",
-    "difficulty": "mudah",
     "explanation": "SLA adalah kesepakatan tingkat layanan antara penyedia dan pengguna layanan."
   },
   {

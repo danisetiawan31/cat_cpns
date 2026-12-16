@@ -3,12 +3,10 @@
 
 import type { TestTypeCode } from "@/lib/config";
 
-export type Difficulty = "easy" | "medium" | "hard";
 export type AnswerKey = "A" | "B" | "C" | "D" | "E";
 
 export type QuestionInput = {
   topic_code: string;
-  difficulty: Difficulty;
   body: string;
   options: { text: string }[];
   answer_key: AnswerKey;
@@ -41,16 +39,11 @@ export type ImportRow = {
 
 export type ImportResult = { error: string | null; rows: ImportRow[] };
 
-const LETTERS: readonly AnswerKey[] = ["A", "B", "C", "D", "E"];
+// Tes CPNS tidak mengenal tingkat kesulitan. Kolom di database masih wajib
+// diisi, jadi soal baru diberi nilai tetap ini dan tidak pernah dipakai.
+export const DEFAULT_DIFFICULTY = "medium";
 
-const DIFFICULTIES: Record<string, Difficulty> = {
-  easy: "easy",
-  medium: "medium",
-  hard: "hard",
-  mudah: "easy",
-  sedang: "medium",
-  sulit: "hard",
-};
+const LETTERS: readonly AnswerKey[] = ["A", "B", "C", "D", "E"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -95,6 +88,8 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   const topic = findCode(topicText, context.topics);
   const testType = topic ? context.topics.get(topic) : undefined;
   if (!topic || !testType) return reject(`Topik ${topicText} tidak ada`);
+  // Soal SKD di CAT BKN selalu A–E.
+  if (testType === "skd" && options.length !== 5) return reject("Soal SKD harus 5 opsi (A–E)");
 
   if (context.existingBodies.has(body)) return reject("Soal ini sudah ada");
 
@@ -105,7 +100,6 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
     question: {
       test_type_code: testType,
       topic_code: topic,
-      difficulty: DIFFICULTIES[text(raw.difficulty).toLowerCase()] ?? "medium",
       body,
       options,
       answer_key: answerKey,

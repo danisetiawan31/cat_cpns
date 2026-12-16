@@ -9,7 +9,6 @@ export function questionFromForm(formData: FormData) {
 
   return {
     topic_code: field("topic_code"),
-    difficulty: field("difficulty"),
     body: field("body"),
     options,
     answer_key: field("answer_key"),

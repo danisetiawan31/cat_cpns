@@ -79,6 +79,7 @@ Variabel lingkungan ada di `.env.local` (contohnya `.env.example`): `NEXT_PUBLIC
 - `docs/soal-rules.md`: aturan soal, mode, status soal, dan daftar topik.
 - `DESIGN.md`: aturan tampilan. Aturannya boleh diubah hanya bila ada manfaat yang jelas dan alasannya dicatat di file itu.
 - `docs/sumber.md`: sumber materi. Soal sebaiknya merujuk ke salah satu sumber di sini.
+- `docs/format-impor-soal.md`: format JSON impor soal, untuk siapa pun yang membuatkan soal.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

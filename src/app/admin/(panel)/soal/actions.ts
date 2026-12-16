@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { loadImportContext } from "@/lib/questions/context";
 import { questionFromForm } from "@/lib/questions/form";
-import { checkQuestion } from "@/lib/questions/import";
+import { checkQuestion, DEFAULT_DIFFICULTY } from "@/lib/questions/import";
 import { listFilter, listHref, type ListFilter } from "@/lib/questions/list";
 
 export async function saveQuestion(
@@ -28,7 +28,7 @@ export async function saveQuestion(
 
   const { data, error } = id
     ? await supabase.from("questions").update(checked.question).eq("id", id).select("id, status")
-    : await supabase.from("questions").insert(checked.question).select("id, status");
+    : await supabase.from("questions").insert({ ...checked.question, difficulty: DEFAULT_DIFFICULTY }).select("id, status");
   if (error) return { error: `Gagal menyimpan: ${error.message}` };
   const row = data[0];
   if (!row) return { error: "Soal ini sudah tidak ada." };

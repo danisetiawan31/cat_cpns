@@ -12,7 +12,6 @@ const EXAMPLE = `[
     "body": "Pertanyaannya?",
     "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D"],
     "answer_key": "A",
-    "difficulty": "sedang",
     "explanation": "Alasan jawaban benar (boleh dikosongkan)",
     "source_code": "S1",
     "source_detail": "Pasal atau bagian (boleh dikosongkan)"
@@ -31,7 +30,7 @@ export default async function ImportPage() {
   const topicList = groupByTestType(topics)
     .map((group) => `${group.label}\n${group.topics.map((topic) => `${topic.code} ${topic.name}`).join("\n")}`)
     .join("\n\n");
-  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (4 atau 5), answer_key.\ndifficulty: mudah, sedang, atau sulit.\n\nKode topik:\n${topicList}`;
+  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (4 atau 5), answer_key.\n\nKode topik:\n${topicList}`;
 
   return (
     <>

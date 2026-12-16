@@ -115,15 +115,6 @@ export function QuestionForm({ id, question, verified, filter, topics, sources }
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="difficulty">Tingkat</Label>
-          <NativeSelect id="difficulty" name="difficulty" defaultValue={question?.difficulty ?? "medium"} className="w-full">
-            <NativeSelectOption value="easy">Mudah</NativeSelectOption>
-            <NativeSelectOption value="medium">Sedang</NativeSelectOption>
-            <NativeSelectOption value="hard">Sulit</NativeSelectOption>
-          </NativeSelect>
-        </div>
-
-        <div className="flex flex-col gap-2">
           <Label htmlFor="answer_key">Kunci jawaban</Label>
           <NativeSelect id="answer_key" name="answer_key" defaultValue={question?.answer_key ?? ""} className="w-full" required>
             <NativeSelectOption value="">Pilih kunci</NativeSelectOption>

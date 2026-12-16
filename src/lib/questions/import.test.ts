@@ -21,7 +21,6 @@ test("soal minimal diterima dengan nilai bawaan", () => {
     topic_code: "T01",
     body: "Apa itu SLA?",
     answer_key: "A",
-    difficulty: "medium",
     options: [{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }],
     explanation: null,
     source_code: null,
@@ -29,8 +28,22 @@ test("soal minimal diterima dengan nilai bawaan", () => {
   });
 });
 
+test("kolom difficulty di file lama diabaikan", () => {
+  expect(run([soal({ difficulty: "sulit" })]).rows[0].question).not.toHaveProperty("difficulty");
+});
+
+test("soal SKD harus 5 opsi, soal SKB boleh 4", () => {
+  const four = ["a", "b", "c", "d"];
+  expect(run([soal({ topic_code: "W01", options: four })]).rows[0]).toMatchObject({
+    question: null,
+    reason: "Soal SKD harus 5 opsi (A–E)",
+  });
+  expect(run([soal({ topic_code: "W01", options: [...four, "e"] })]).rows[0].question).not.toBeNull();
+  expect(run([soal({ options: four })]).rows[0].question).not.toBeNull();
+});
+
 test("jenis tes mengikuti topiknya", () => {
-  expect(run([soal({ topic_code: "w01" })]).rows[0].question).toMatchObject({ topic_code: "W01", test_type_code: "skd" });
+  expect(run([soal({ topic_code: "w01", options: ["a", "b", "c", "d", "e"] })]).rows[0].question).toMatchObject({ topic_code: "W01", test_type_code: "skd" });
 });
 
 test("hal kecil dibereskan otomatis", () => {
@@ -38,12 +51,11 @@ test("hal kecil dibereskan otomatis", () => {
     soal({
       body: "  Apa?  ",
       answer_key: " b) ",
-      difficulty: "sulit",
       options: [{ text: " a " }, "b", "c", "d", "e"],
       explanation: "  ",
     }),
   ]).rows[0].question;
-  expect(question).toMatchObject({ body: "Apa?", answer_key: "B", difficulty: "hard", explanation: null });
+  expect(question).toMatchObject({ body: "Apa?", answer_key: "B", explanation: null });
   expect(question?.options[0]).toEqual({ text: "a" });
 });
 
