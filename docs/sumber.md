@@ -1,6 +1,6 @@
 # Sumber Belajar
 
-Daftar sumber untuk soal. Saat ini untuk SKB Pranata Komputer Ahli Pertama; sumber materi SKD ditambahkan saat SKD dikerjakan. Soal di web sebaiknya merujuk ke salah satu sumber SKB di sini lewat field `sumber`. Terakhir diperiksa: 2026-12-14.
+Daftar sumber untuk soal. Untuk SKB Pranata Komputer Ahli Pertama dan SKD. Aturan SKD sudah tercatat; sumber isi materi TWK dan TIU belum ada. Soal di web sebaiknya merujuk ke salah satu sumber SKB di sini lewat field `sumber`. Terakhir diperiksa: 2026-12-16.
 
 Status: **dibuka** = dokumen sudah dibuka dan dibaca; **sebagian** = hanya sebagian isinya terbaca; **ada, isi belum dibaca** = keberadaan dan nomornya sudah terverifikasi di database peraturan, tetapi isinya belum dibaca.
 
@@ -15,14 +15,16 @@ Status: **dibuka** = dokumen sudah dibuka dan dibaca; **sebagian** = hanya sebag
 
 ## Aturan SKD
 
-Dipakai untuk angka di kartu "Segera". Bukan sumber materi soal, jadi tidak ada di daftar `sumber` database.
+Dipakai untuk angka SKD (jumlah soal, waktu, penilaian, ambang batas). Tercatat di database sebagai `S12`, jadi soal SKD boleh merujuknya. Ini aturan ujian, bukan sumber isi materi.
 
-| Nama | Tautan | Dipakai untuk | Status |
-| --- | --- | --- | --- |
-| Kepmenpanrb 674/2026, Nilai Ambang Batas SKD | https://casn.pertanian.go.id/berkas/01a217a8-9b51-7758-9154-2bc118959bc9/2026kepmenpanrb674.pdf | Jumlah soal, waktu, penilaian, dan ambang batas SKD | dibuka (2026-12-14) |
+| ID | Nama | Tautan | Dipakai untuk | Status |
+| --- | --- | --- | --- | --- |
+| S12 | Kepmenpanrb 674/2026, Nilai Ambang Batas SKD | https://casn.pertanian.go.id/berkas/01a217a8-9b51-7758-9154-2bc118959bc9/2026kepmenpanrb674.pdf | Jumlah soal, waktu, penilaian, dan ambang batas SKD | dibuka (2026-12-14) |
 
 ## Belum ketemu
 
+- Kisi-kisi atau indikator resmi SKD. Daftar topik TWK, TIU, dan TKP di web adalah pengelompokan proyek (dari rencana belajar), belum dicocokkan dengan sumber resmi.
+- Sumber isi materi TWK dan TIU, selain daftar topiknya.
 - Materi pokok SKB 2026 untuk Pranata Komputer Ahli Pertama. Belum diumumkan atau belum ditemukan.
 - Sumber isi untuk topik P01 sampai P06. Yang ada baru judul topik dari S6.
 - Passing grade SKB: tidak diumumkan.

@@ -6,7 +6,7 @@ Panduan untuk siapa pun (manusia atau AI) yang mengerjakan repo ini. Status: **d
 
 ## 1. Proyek
 
-Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini baru SKB untuk Pranata Komputer Ahli Pertama; SKD tampil bertanda "Segera" (diubah 2026-12-14, sebelumnya Penata Kelola Informatika SPBE). Terbuka untuk siapa saja yang membutuhkan (diubah 2026-12-11; sebelumnya hanya untuk penulis dan teman-temannya). Ada sisi peserta (tanpa akun) dan sisi admin. Hanya admin yang bisa menambah, mengubah, menghapus, dan memverifikasi data.
+Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini SKB untuk Pranata Komputer Ahli Pertama dan SKD (latihan TWK dan TIU) bisa dikerjakan; TKP dan tryout SKD tampil bertanda "Segera" (diubah 2026-12-16; sebelumnya SKD seluruhnya "Segera", dan sebelum 2026-12-14 jabatannya Penata Kelola Informatika SPBE). Terbuka untuk siapa saja yang membutuhkan (diubah 2026-12-11; sebelumnya hanya untuk penulis dan teman-temannya). Ada sisi peserta (tanpa akun) dan sisi admin. Hanya admin yang bisa menambah, mengubah, menghapus, dan memverifikasi data.
 
 ## 2. Stack
 

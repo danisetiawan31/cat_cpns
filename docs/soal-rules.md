@@ -1,6 +1,6 @@
 # Aturan Soal dan Tryout
 
-Acuan untuk semua soal, mode latihan, dan tryout di web ini. Web ini dirancang untuk lebih dari satu jenis tes CAT. Saat ini hanya SKB yang diisi; SKD tampil bertanda "Segera". Aturan bertanda **[resmi]** diambil dari pengumuman seleksi dan peraturan BKN. Aturan bertanda **[usulan]** adalah keputusan proyek ini dan boleh diubah.
+Acuan untuk semua soal, mode latihan, dan tryout di web ini. Web ini dirancang untuk lebih dari satu jenis tes CAT. Saat ini SKB dan SKD (TWK dan TIU) bisa diisi dan dilatih; TKP dan tryout SKD tampil bertanda "Segera". Aturan bertanda **[resmi]** diambil dari pengumuman seleksi dan peraturan BKN. Aturan bertanda **[usulan]** adalah keputusan proyek ini dan boleh diubah.
 
 ## 1. Jenis tes dan aturannya
 
@@ -16,7 +16,7 @@ Rujukan: pengumuman seleksi Kementerian Hukum nomor SEK.2-KP.02.01-326; Peratura
 
 ### SKD
 
-Belum bisa dikerjakan di web. Angkanya sudah ditampilkan di kartu "Segera" dan disimpan sementara di `src/lib/config.ts` (`SKD_OUTLINE`).
+Latihan TWK dan TIU sudah bisa dikerjakan. TKP dan tryout SKD belum, dan tampil bertanda "Segera" (TKP menunggu nilai per opsi). Angka di bawah disimpan di database (`test_types` dan `sections`), bukan di `src/lib/config.ts`.
 
 - **[resmi]** Jumlah soal 110 (TWK 30, TIU 35, TKP 45), waktu 100 menit.
 - **[resmi]** TWK dan TIU: jawaban benar bernilai 5, salah atau kosong 0. TKP: tiap opsi bernilai 1 sampai 5, kosong 0.
@@ -31,11 +31,11 @@ Field setiap soal (wajib kecuali yang ditandai boleh kosong):
 
 | Field | Aturan |
 | --- | --- |
-| jenis tes | skd atau skb; saat ini baru skb yang diisi |
+| jenis tes | skd atau skb; keduanya bisa diisi, kecuali soal TKP yang belum diterima |
 | topik | satu kode topik dari bagian 5, milik jenis tes itu |
 | teks soal | teks biasa atau markdown |
 | opsi | SKD: tepat 5 opsi (A–E) **[resmi]**. SKB: 4 atau 5 opsi **[usulan]**, jumlah resminya belum ditemukan. Teks biasa atau markdown |
-| kunci | tepat satu opsi (aturan SKB; jenis tes lain ditentukan saat jenis itu ditambahkan) |
+| kunci | tepat satu opsi, berlaku untuk SKB, TWK, dan TIU. TKP (nilai 1 sampai 5 per opsi) belum diterima impor |
 | pembahasan | alasan jawaban benar, ditulis ringkas; dianjurkan, boleh kosong |
 | sumber | rujukan materi di `docs/sumber.md`; dianjurkan, boleh kosong |
 | status | draf atau terverifikasi (bagian 3) |
@@ -53,7 +53,7 @@ Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap 
 | | Latihan | Tryout |
 | --- | --- | --- |
 | Timer | tidak ada | 90 menit, otomatis selesai saat habis |
-| Jumlah soal | bebas, pilih per topik | 100 soal; baru bisa dimulai bila soal terverifikasi dari topik inti sudah 100 **[usulan]** |
+| Jumlah soal | bebas, pilih per topik, atau "Latih semua" satu subtes SKD (soal dicampur dari semua topiknya) | 100 soal; baru bisa dimulai bila soal terverifikasi dari topik inti sudah 100 **[usulan]** |
 | Pembahasan | langsung setelah menjawab **[usulan]** | setelah tryout selesai **[usulan]** |
 | Skor | benar × 5 | benar × 5, maksimal 500 |
 
@@ -63,7 +63,9 @@ Perilaku di layar tryout meniru CAT BKN **[usulan]**: satu soal per layar, kotak
 
 Kunci jawaban tidak dikirim ke peserta sebelum peserta menjawab (mode Latihan) atau sebelum tryout selesai (mode Tryout) **[usulan]**.
 
-## 5. Daftar topik SKB
+## 5. Daftar topik
+
+### SKB
 
 Jabatan: Pranata Komputer Ahli Pertama. Topiknya diambil dari Materi Pokok SKB CAT CPNS 2024 (BKN), jabatan nomor 404 (S6). Materi pokok versi 2026 belum ditemukan, jadi ini bukan kisi-kisi resmi; ganti bila sudah terbit, lalu tinjau ulang soal yang topiknya berubah.
 
@@ -77,6 +79,18 @@ Jabatan: Pranata Komputer Ahli Pertama. Topiknya diambil dari Materi Pokok SKB C
 | P06 | Sistem informasi dan multimedia |
 
 Sumber isi materi untuk tiap topik belum ada selain judulnya.
+
+### SKD
+
+Kepmenpanrb 674/2026 (S12) hanya menetapkan jumlah soal, waktu, penilaian, dan ambang batas tiap subtes. Pembagian topik di bawah adalah pengelompokan proyek ini, disusun dari rencana belajar pemilik proyek **[usulan]**, bukan kisi-kisi resmi. Kisi-kisi atau indikator resmi SKD belum dibaca; samakan dengannya bila sudah ditemukan, lalu tinjau ulang soal yang topiknya berubah.
+
+| Subtes | Kode | Topik |
+| --- | --- | --- |
+| TWK | W01 sampai W08 | Nasionalisme, Integritas, Bela negara, Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika, Bahasa Indonesia |
+| TIU | I01 sampai I10 | Silogisme, Penalaran induktif, Analitis, Berhitung, Deret angka, Perbandingan kuantitatif, Soal cerita, Serial gambar, Analogi gambar, Penalaran matriks |
+| TKP | K01 sampai K06 | Pelayanan publik, Jejaring kerja, Sosial budaya, Teknologi informasi dan komunikasi, Profesionalisme, Anti radikalisme |
+
+Topik figural (I08 sampai I10) belum bisa diisi karena impor belum menerima gambar. Topik TKP belum bisa diisi karena nilai per opsi belum didukung.
 
 ## 6. Aturan konten
 
