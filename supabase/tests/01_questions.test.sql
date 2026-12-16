@@ -1,7 +1,7 @@
 -- Aturan data soal: constraint dan trigger pada public.questions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(18);
 
 insert into public.test_types values ('tst', 'Tes', 10, 10, 5, 0), ('oth', 'Lain', 10, 10, 5, 0);
 insert into public.topics values ('tst', 'X01', 'Topik', 'core'), ('oth', 'Y01', 'Topik lain', 'core');
@@ -41,6 +41,11 @@ update public.questions set body = 'Diubah', status = 'verified' where id = (sel
 select is((select status from public.questions where id = (select id from q)), 'draft', 'edit isi mengembalikan ke draft');
 
 select throws_ok($$ insert into public.topics values ('oth', 'X01', 'Kode kembar', 'core') $$, '23505', null, 'kode topik unik di semua jenis tes');
+
+select throws_ok($$ insert into public.topics values ('tst', 'X09', 'Topik', 'core', 'TWK') $$,
+  '23503', null, 'subtes milik jenis tes lain ditolak');
+select throws_ok($$ insert into public.sections values ('tst', 'S1', 'Subtes', 1, 10, 1, 'lain') $$,
+  '23514', null, 'cara penilaian tak dikenal ditolak');
 
 select * from finish();
 rollback;

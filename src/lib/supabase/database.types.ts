@@ -63,6 +63,26 @@ isOneToOne: false
       referencedColumns: ["test_type_code","code"]
     }
                   ]
+                },"sections": {
+                  Row: {
+                    "code": string,"name": string,"passing_score": number,"position": number,"question_count": number,"scoring": string,"test_type_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"name": string,"passing_score": number,"position": number,"question_count": number,"scoring"?: string,"test_type_code": string
+                  }
+                  Update: {
+                    "code"?: string,"name"?: string,"passing_score"?: number,"position"?: number,"question_count"?: number,"scoring"?: string,"test_type_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sections_test_type_code_fkey"
+      columns: ["test_type_code"]
+isOneToOne: false
+      referencedRelation: "test_types"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"sources": {
                   Row: {
                     "code": string,"name": string,"url": string
@@ -93,17 +113,23 @@ isOneToOne: false
                   ]
                 },"topics": {
                   Row: {
-                    "category": string,"code": string,"name": string,"test_type_code": string
+                    "category": string,"code": string,"name": string,"section_code": string | null,"test_type_code": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"code": string,"name": string,"test_type_code": string
+                    "category": string,"code": string,"name": string,"section_code"?: string | null,"test_type_code": string
                   }
                   Update: {
-                    "category"?: string,"code"?: string,"name"?: string,"test_type_code"?: string
+                    "category"?: string,"code"?: string,"name"?: string,"section_code"?: string | null,"test_type_code"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "topics_section_fkey"
+      columns: ["test_type_code","section_code"]
+isOneToOne: false
+      referencedRelation: "sections"
+      referencedColumns: ["test_type_code","code"]
+    },{
       foreignKeyName: "topics_test_type_code_fkey"
       columns: ["test_type_code"]
 isOneToOne: false

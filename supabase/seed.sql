@@ -20,6 +20,17 @@ values
    '[{"text":"Opsi A"},{"text":"Opsi B"},{"text":"Opsi C"},{"text":"Opsi D"}]', 'D',
    'Ini soal contoh. Jawabannya D.', 'S6');
 
+-- Soal SKD selalu 5 opsi (aturan CAT BKN).
+insert into public.questions
+  (test_type_code, topic_code, difficulty, body, options, answer_key, explanation, source_code)
+values
+  ('skd', 'W04', 'easy', '[Contoh] Soal 6: contoh TWK, pilih opsi A.',
+   '[{"text":"Opsi A"},{"text":"Opsi B"},{"text":"Opsi C"},{"text":"Opsi D"},{"text":"Opsi E"}]', 'A',
+   'Ini soal contoh. Jawabannya A.', 'S12'),
+  ('skd', 'I05', 'medium', '[Contoh] Soal 7: contoh TIU, pilih opsi B.',
+   '[{"text":"Opsi A"},{"text":"Opsi B"},{"text":"Opsi C"},{"text":"Opsi D"},{"text":"Opsi E"}]', 'B',
+   'Ini soal contoh. Jawabannya B.', 'S12');
+
 -- Insert selalu menghasilkan draft, jadi verifikasi dilakukan setelahnya.
 update public.questions
 set status = 'verified'

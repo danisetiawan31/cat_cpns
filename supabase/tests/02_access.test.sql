@@ -1,7 +1,7 @@
 -- Hak akses: peserta (anon), akun biasa, dan admin.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(24);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@example.com'),
@@ -22,8 +22,11 @@ select throws_ok('select * from public.admins', '42501', null, 'peserta tidak bi
 select throws_ok('select * from public.test_types', '42501', null, 'peserta tidak bisa membaca aturan tes');
 select throws_ok('select * from public.sources', '42501', null, 'peserta tidak bisa membaca sumber');
 
+select throws_ok('select * from public.sections', '42501', null, 'peserta tidak bisa membaca subtes');
+
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select is((select count(*) from public.sections), 0::bigint, 'bukan admin tidak melihat subtes');
 select is((select count(*) from public.questions), 0::bigint, 'bukan admin tidak melihat soal');
 select throws_ok('execute add_q', '42501', null, 'bukan admin tidak bisa menambah soal');
 select throws_ok($$ insert into public.admins (user_id) values ('00000000-0000-0000-0000-00000000000b') $$, '42501', null, 'tidak bisa mengangkat diri jadi admin');
@@ -47,6 +50,9 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000000a","
 select is((select count(*) from public.questions where test_type_code = 'tst'), 1::bigint, 'admin melihat soal');
 select lives_ok('execute add_q', 'admin bisa menambah soal');
 select lives_ok($$ insert into public.topics values ('tst', 'X03', 'Baru', 'core') $$, 'admin bisa menambah topik');
+select is((select count(*) from public.sections where test_type_code = 'skd'), 3::bigint, 'admin melihat subtes');
+select throws_ok($$ insert into public.sections values ('tst', 'S1', 'Subtes', 1, 10, 1, 'key') $$,
+  '42501', null, 'subtes tidak bisa ditambah lewat API');
 
 select * from finish();
 rollback;
