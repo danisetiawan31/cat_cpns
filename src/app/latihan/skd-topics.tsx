@@ -1,4 +1,6 @@
 import { cn } from "cn";
+import { ShuffleIcon } from "lucide-react";
+import Link from "next/link";
 
 import { skdColors } from "@/components/skd-sections";
 import { getHomeData, getTestOutline } from "@/lib/practice/data";
@@ -25,6 +27,7 @@ export async function SkdTopics() {
       {groups.map(({ section, topics: items }) => {
         const color = skdColors[section.code];
         const notYet = section.scoring === "points";
+        const available = items.reduce((sum, topic) => sum + topic.available, 0);
 
         return (
           <div key={section.code} role="group" aria-labelledby={`latihan-${section.code}`} className="flex flex-col gap-2.5">
@@ -37,11 +40,39 @@ export async function SkdTopics() {
               <span className="flex-1" />
               {notYet && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">Segera</span>}
               <span className="text-[13px] text-slate-600">{section.questionCount} soal di ujian</span>
+              {!notYet && <PracticeAll code={section.code} available={available} onLight={color.onLight} />}
             </div>
             <PracticeGrid topics={items} size="compact" soon={notYet} />
           </div>
         );
       })}
     </section>
+  );
+}
+
+/** Latihan seluruh subtes: soal dicampur dari semua topiknya. Mati selama subtes belum punya soal. */
+function PracticeAll({ code, available, onLight }: { code: string; available: number; onLight: string }) {
+  const look = "inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-bold";
+  const icon = <ShuffleIcon className="size-4" aria-hidden />;
+
+  if (available === 0) {
+    return (
+      <span className={cn(look, "bg-secondary text-slate-600")}>
+        {icon}
+        Latih semua {code}
+        <span className="font-semibold">Belum ada soal</span>
+      </span>
+    );
+  }
+
+  return (
+    <Link
+      href={`/latihan/${code}`}
+      className={cn(look, "text-white outline-none transition hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transform-none", onLight)}
+    >
+      {icon}
+      Latih semua {code}
+      <span className="font-semibold opacity-85">{available} soal</span>
+    </Link>
   );
 }

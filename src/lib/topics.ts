@@ -23,6 +23,7 @@ import {
   ScrollTextIcon,
   ServerIcon,
   ShapesIcon,
+  ShuffleIcon,
   ShieldAlertIcon,
   ShieldCheckIcon,
   ShieldIcon,
@@ -72,6 +73,10 @@ const topics: Record<string, TopicInfo> = {
   K04: { title: "Teknologi informasi", description: "Teknologi untuk bekerja", icon: LaptopIcon },
   K05: { title: "Profesionalisme", description: "Bekerja sesuai tanggung jawab", icon: BriefcaseBusinessIcon },
   K06: { title: "Anti radikalisme", description: "Menangkal paham kekerasan", icon: ShieldAlertIcon },
+  // Latihan satu subtes: soal dicampur dari semua topiknya.
+  TWK: { title: "Semua TWK", description: "Campuran semua topik TWK", icon: ShuffleIcon },
+  TIU: { title: "Semua TIU", description: "Campuran semua topik TIU", icon: ShuffleIcon },
+  TKP: { title: "Semua TKP", description: "Campuran semua topik TKP", icon: ShuffleIcon },
 };
 
 export function getTopicInfo(code: string, name: string): TopicInfo {
@@ -79,12 +84,14 @@ export function getTopicInfo(code: string, name: string): TopicInfo {
 }
 
 // Indeks warna di `components/home/topic-card.tsx`. Topik SKD sewarna per subtes: TWK biru, TIU ungu, TKP jingga.
-const sectionToneIndex: Record<string, number> = { W: 0, I: 1, K: 3 };
+const sectionToneIndex: Record<string, number> = { W: 0, I: 1, K: 3, TWK: 0, TIU: 1, TKP: 3 };
 
 /** Indeks warna topik menurut kodenya; kode yang tidak dikenal memakai warna pertama. */
 export function topicToneIndex(code: string): number {
-  const prefix = code.charAt(0);
-  if (prefix in sectionToneIndex) return sectionToneIndex[prefix];
+  // Kode subtes (TIU) dicocokkan utuh, kode topik (I01) lewat huruf depannya.
+  for (const key of [code, code.charAt(0)]) {
+    if (Object.hasOwn(sectionToneIndex, key)) return sectionToneIndex[key];
+  }
   const index = Number(code.slice(1)) - 1;
   return index >= 0 ? index : 0;
 }

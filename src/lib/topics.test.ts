@@ -82,6 +82,14 @@ describe("topik SKD", () => {
   });
 });
 
+describe("latihan satu subtes", () => {
+  it("punya judul dan keterangan sendiri untuk tiap subtes", () => {
+    expect(getTopicInfo("TIU", "Intelegensia Umum").title).toBe("Semua TIU");
+    expect(getTopicInfo("TWK", "x").title).toBe("Semua TWK");
+    expect(getTopicInfo("TKP", "x").description).not.toBe("");
+  });
+});
+
 describe("splitTopics", () => {
   it("selalu menampilkan topik inti, topik tambahan hanya bila ada soalnya", () => {
     const { core, supplementary } = splitTopics([
@@ -104,6 +112,10 @@ describe("topicToneIndex", () => {
     expect(new Set(["W01", "W05", "W08"].map(topicToneIndex))).toEqual(new Set([0]));
     expect(new Set(["I01", "I07", "I10"].map(topicToneIndex))).toEqual(new Set([1]));
     expect(new Set(["K01", "K06"].map(topicToneIndex))).toEqual(new Set([3]));
+  });
+
+  it("latihan satu subtes memakai warna subtesnya", () => {
+    expect([topicToneIndex("TWK"), topicToneIndex("TIU"), topicToneIndex("TKP")]).toEqual([0, 1, 3]);
   });
 
   it("kode yang tidak dikenal memakai warna pertama", () => {
