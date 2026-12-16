@@ -33,9 +33,8 @@ Field setiap soal (wajib kecuali yang ditandai boleh kosong):
 | --- | --- |
 | jenis tes | skd atau skb; saat ini baru skb yang diisi |
 | topik | satu kode topik dari bagian 5, milik jenis tes itu |
-| tingkat | mudah, sedang, atau sulit |
 | teks soal | teks biasa atau markdown |
-| opsi | 4 atau 5 opsi (A–D atau A–E), teks biasa atau markdown |
+| opsi | SKD: tepat 5 opsi (A–E) **[resmi]**. SKB: 4 atau 5 opsi **[usulan]**, jumlah resminya belum ditemukan. Teks biasa atau markdown |
 | kunci | tepat satu opsi (aturan SKB; jenis tes lain ditentukan saat jenis itu ditambahkan) |
 | pembahasan | alasan jawaban benar, ditulis ringkas; dianjurkan, boleh kosong |
 | sumber | rujukan materi di `docs/sumber.md`; dianjurkan, boleh kosong |
@@ -54,7 +53,7 @@ Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap 
 | | Latihan | Tryout |
 | --- | --- | --- |
 | Timer | tidak ada | 90 menit, otomatis selesai saat habis |
-| Jumlah soal | bebas, pilih per topik | 100 soal |
+| Jumlah soal | bebas, pilih per topik | 100 soal; baru bisa dimulai bila soal terverifikasi dari topik inti sudah 100 **[usulan]** |
 | Pembahasan | langsung setelah menjawab **[usulan]** | setelah tryout selesai **[usulan]** |
 | Skor | benar × 5 | benar × 5, maksimal 500 |
 
