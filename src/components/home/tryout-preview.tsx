@@ -5,18 +5,18 @@ import Link from "next/link";
 import { ExamClock, NightPanel, nightButtonClass, ScorePills, StatTiles } from "@/app/tryout/card-parts";
 import { cardClass } from "@/components/card";
 import { buttonVariants } from "@/components/ui/button";
-import { tryoutDuration, tryoutOffer } from "@/lib/tryout/select";
+import { tryoutOffer } from "@/lib/tryout/select";
 import type { HomeData } from "@/lib/practice/types";
 
-/** Tryout yang bisa dikerjakan sekarang, dengan gambaran daftar nomor saat bank soalnya penuh. */
+/** Gambaran tryout lengkap. Tombolnya baru menuju tryout bila soalnya sudah cukup. */
 export function TryoutPreview({ testType, topics }: HomeData) {
   const offer = tryoutOffer(testType, topics);
-  const full = offer.questionCount >= testType.questionCount;
-  // Bank masih kosong: tampilkan aturan tes lengkapnya.
-  const shown = offer.questionCount > 0 ? offer : {
+  // Bank masih kosong: tampilkan jumlah topik inti yang akan dipakai.
+  const topicCount = offer.topicCount > 0 ? offer.topicCount : topics.filter((topic) => topic.category === "core").length;
+  const shown = {
     questionCount: testType.questionCount,
-    durationSeconds: tryoutDuration(testType.questionCount, testType),
-    topicCount: topics.filter((topic) => topic.category === "core").length,
+    durationSeconds: testType.durationMinutes * 60,
+    topicCount,
     maxScore: testType.questionCount * testType.correctScore,
   };
   const stats = [
@@ -35,10 +35,9 @@ export function TryoutPreview({ testType, topics }: HomeData) {
           <StatTiles stats={stats} />
           <div>
             <ScorePills correctScore={testType.correctScore} />
-            {!full && (
+            {!offer.ready && (
               <p className="mt-2 text-[13px] text-slate-600">
-                Bank soal belum penuh. Tryout lengkap berisi {testType.questionCount} soal dalam {testType.durationMinutes}{" "}
-                menit, nilai maksimal {testType.questionCount * testType.correctScore}.
+                Tryout dibuka setelah ada {testType.questionCount} soal terverifikasi. Baru ada {offer.questionCount}.
               </p>
             )}
           </div>
@@ -47,8 +46,8 @@ export function TryoutPreview({ testType, topics }: HomeData) {
         <NightPanel>
           <p className="relative text-[13px] font-semibold text-indigo-200">Waktu pengerjaan</p>
           <ExamClock durationSeconds={shown.durationSeconds} questionCount={shown.questionCount} />
-          <Link href="/tryout" className={buttonVariants({ className: nightButtonClass })}>
-            Mulai tryout <ArrowRightIcon aria-hidden />
+          <Link href={offer.ready ? "/tryout" : "/latihan"} className={buttonVariants({ className: nightButtonClass })}>
+            {offer.ready ? "Mulai tryout" : "Latihan dulu"} <ArrowRightIcon aria-hidden />
           </Link>
           <p className="relative text-xs text-indigo-200">Waktu tetap jalan walau halaman ditutup</p>
         </NightPanel>

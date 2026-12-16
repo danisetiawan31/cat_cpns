@@ -115,7 +115,7 @@ export function ExamClock({ durationSeconds, questionCount }: { durationSeconds:
         ))}
       </svg>
       <p className="absolute inset-0 flex flex-col items-center justify-center">
-        {/* Durasi tryout selalu menit bulat (lihat tryoutDuration). */}
+        {/* Durasi tryout selalu menit bulat (durasi tes dalam menit). */}
         <span className="text-[40px] leading-tight font-extrabold tabular-nums">{durationSeconds / 60}:00</span>
         <span className="text-xs text-indigo-200">{Math.round(durationSeconds / questionCount)} detik per soal</span>
       </p>

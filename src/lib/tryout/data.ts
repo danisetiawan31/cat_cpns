@@ -5,7 +5,7 @@ import { toPublicQuestion } from "@/lib/practice/select";
 import type { AnswerResult } from "@/lib/practice/types";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getTopicInfo } from "@/lib/topics";
-import { pickBalanced, topicShares, tryoutDuration } from "./select";
+import { pickBalanced, topicShares } from "./select";
 import type { TryoutPaper } from "./types";
 
 // Semua pembacaan di file ini dibatasi ke soal berstatus 'verified'.
@@ -55,11 +55,12 @@ async function readBank(supabase: Client, testType: TestTypeCode) {
 export async function getTryoutInfo(testType: TestTypeCode) {
   const supabase = await createServiceClient();
   const [rules, bank] = await Promise.all([readTestType(supabase, testType), readBank(supabase, testType)]);
-  const questionCount = Math.min(bank.items.length, rules.questionCount);
 
   return {
-    questionCount,
-    durationSeconds: tryoutDuration(questionCount, rules),
+    questionCount: Math.min(bank.items.length, rules.questionCount),
+    // Tryout baru dibuka bila soalnya cukup, seperti ujian sungguhan.
+    ready: bank.items.length >= rules.questionCount,
+    durationSeconds: rules.durationMinutes * 60,
     fullCount: rules.questionCount,
     fullMinutes: rules.durationMinutes,
     correctScore: rules.correctScore,
@@ -77,8 +78,8 @@ export async function getTryoutInfo(testType: TestTypeCode) {
 export async function getTryoutPaper(testType: TestTypeCode): Promise<TryoutPaper | null> {
   const supabase = await createServiceClient();
   const [rules, bank] = await Promise.all([readTestType(supabase, testType), readBank(supabase, testType)]);
+  if (bank.items.length < rules.questionCount) return null;
   const picked = pickBalanced(bank.items, rules.questionCount, Math.random);
-  if (picked.length === 0) return null;
 
   // answer_key dan explanation sengaja tidak diambil.
   const { data, error } = await supabase
@@ -100,7 +101,7 @@ export async function getTryoutPaper(testType: TestTypeCode): Promise<TryoutPape
 
   return {
     questions,
-    durationSeconds: tryoutDuration(questions.length, rules),
+    durationSeconds: rules.durationMinutes * 60,
     correctScore: rules.correctScore,
   };
 }

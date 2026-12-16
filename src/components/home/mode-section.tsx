@@ -5,7 +5,7 @@ import type { HomeData } from "@/lib/practice/types";
 import { tryoutOffer } from "@/lib/tryout/select";
 
 export function ModeSection({ testType, topics }: HomeData) {
-  const full = tryoutOffer(testType, topics).questionCount >= testType.questionCount;
+  const full = tryoutOffer(testType, topics).ready;
 
   return (
     <section id="mode" className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 pt-11 md:px-6 md:pt-14">

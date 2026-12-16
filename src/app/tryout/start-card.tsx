@@ -47,11 +47,6 @@ export function StartCard({ info, starting, failure, onStart }: Props) {
           <ScorePills correctScore={info.correctScore}>
             <span className="text-[13px] text-slate-600">Jangan tinggalkan yang kosong.</span>
           </ScorePills>
-          {info.questionCount < info.fullCount && (
-            <p className="mt-2 text-[13px] text-muted-foreground">
-              Bank soal belum penuh. Tryout lengkap berisi {info.fullCount} soal.
-            </p>
-          )}
         </div>
 
         <IconList items={rules} />

@@ -28,7 +28,7 @@ function Stats({ items, onDark = false }: { items: { value: number; label: strin
 }
 
 export function SkbCard({ info }: { info: TryoutInfo }) {
-  const { questionCount, fullCount, fullMinutes, correctScore } = info;
+  const { questionCount, fullCount, fullMinutes, correctScore, ready } = info;
   const [exam, position] = SUBJECT.split(" · ");
   const filled = fullCount > 0 ? Math.round((questionCount / fullCount) * 100) : 0;
   const rules = [`Benar ${correctScore} poin, salah atau kosong 0`, "Tanpa ambang batas", "Pembahasan muncul setelah selesai"];
@@ -36,7 +36,7 @@ export function SkbCard({ info }: { info: TryoutInfo }) {
   return (
     <section aria-labelledby="kartu-skb" className={card}>
       <NightPanel className="items-stretch justify-start gap-4 text-left">
-        <p className={cn(badge, "relative bg-warm text-[#422006]")}>{questionCount > 0 ? "Siap dikerjakan" : "Menunggu soal"}</p>
+        <p className={cn(badge, "relative bg-warm text-[#422006]")}>{ready ? "Siap dikerjakan" : "Menunggu soal"}</p>
         <div className="relative">
           <h2 id="kartu-skb" className="text-2xl font-extrabold tracking-tight">
             {exam} {position}
@@ -66,8 +66,8 @@ export function SkbCard({ info }: { info: TryoutInfo }) {
           <div className="h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden>
             <div className="h-full rounded-full bg-primary" style={{ width: `${filled}%` }} />
           </div>
-          {questionCount > 0 && questionCount < fullCount && (
-            <p className="text-[13px] text-slate-600">Tryout saat ini berisi {questionCount} soal dengan waktu yang disesuaikan.</p>
+          {!ready && (
+            <p className="text-[13px] text-slate-600">Tryout dibuka setelah ada {fullCount} soal terverifikasi.</p>
           )}
           <ul className="mt-1 flex flex-col gap-2 border-t pt-3 text-sm">
             {rules.map((rule) => (
@@ -78,13 +78,7 @@ export function SkbCard({ info }: { info: TryoutInfo }) {
             ))}
           </ul>
         </div>
-        {questionCount > 0 ? (
-          <SkbLink />
-        ) : (
-          <Button disabled className="w-full rounded-full">
-            Belum ada soal
-          </Button>
-        )}
+        <SkbLink ready={ready} />
       </div>
     </section>
   );

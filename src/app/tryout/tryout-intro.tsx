@@ -20,7 +20,10 @@ import { TopicTable } from "./topic-table";
 import { showHash } from "./use-hash";
 
 export type TryoutInfo = {
+  /** Soal terverifikasi yang tersedia, paling banyak sejumlah aturan tes. */
   questionCount: number;
+  /** Soalnya sudah cukup; selama belum, tryout tidak bisa dimulai. */
+  ready: boolean;
   durationSeconds: number;
   fullCount: number;
   /** Durasi tryout lengkap, walau bank soal belum penuh. */
@@ -70,13 +73,15 @@ export function TryoutIntro({ testType, info, last }: { testType: TestTypeCode; 
     }
   }
 
-  if (info.questionCount === 0) {
+  if (!info.ready) {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-        <h1 className="text-2xl font-bold">Belum ada soal</h1>
-        <p className="text-muted-foreground">Tryout bisa dimulai setelah soal ditambahkan.</p>
-        <Link href="/" className={buttonVariants({ className: "mt-3" })}>
-          Ke beranda
+        <h1 className="text-2xl font-bold">Tryout belum dibuka</h1>
+        <p className="text-muted-foreground">
+          Tryout memakai {info.fullCount} soal seperti ujian sungguhan. Baru ada {info.questionCount} soal terverifikasi.
+        </p>
+        <Link href="/latihan" className={buttonVariants({ className: "mt-3" })}>
+          Latihan dulu
         </Link>
       </main>
     );

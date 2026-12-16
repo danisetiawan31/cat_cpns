@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { MAIN_TEST_TYPE } from "@/lib/config";
 import type { Attempt } from "@/lib/tryout/attempt";
 import { unfinished } from "@/lib/tryout/screen";
@@ -12,10 +12,17 @@ import { useSecondsLeft } from "./use-seconds-left";
 
 const labels = { running: "Lanjutkan tryout SKB", expired: "Lihat nilai tryout SKB" };
 
-/** Tombol kartu SKB; labelnya mengikuti tryout yang belum ditutup, bila ada. */
-export function SkbLink() {
+/** Tombol kartu SKB; labelnya mengikuti tryout yang belum ditutup, bila ada. Tryout baru butuh soal yang cukup. */
+export function SkbLink({ ready }: { ready: boolean }) {
   const attempt = useAttempt(MAIN_TEST_TYPE);
-  return attempt ? <Resume attempt={attempt} /> : <Open label="Buka tryout SKB" />;
+  if (attempt) return <Resume attempt={attempt} />;
+  if (!ready)
+    return (
+      <Button disabled className="w-full rounded-full">
+        Menunggu soal
+      </Button>
+    );
+  return <Open label="Buka tryout SKB" />;
 }
 
 function Resume({ attempt }: { attempt: Attempt }) {

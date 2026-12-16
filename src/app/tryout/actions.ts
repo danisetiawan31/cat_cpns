@@ -17,7 +17,7 @@ export async function startTryout(testType: TestTypeCode): Promise<StartResult> 
     const ready = readyTestType(testType);
     if (!ready) return { ok: false, message: "Tryout ini belum tersedia." };
     const paper = await getTryoutPaper(ready);
-    return paper ? { ok: true, paper } : { ok: false, message: "Belum ada soal untuk tryout." };
+    return paper ? { ok: true, paper } : { ok: false, message: "Soal terverifikasi belum cukup untuk tryout." };
   } catch (error) {
     console.error(error);
     return { ok: false, message: "Gagal menyiapkan soal. Coba lagi sebentar." };
