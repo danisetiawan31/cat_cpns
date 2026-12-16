@@ -21,6 +21,8 @@ export type CheckedQuestion = QuestionInput & { test_type_code: TestTypeCode };
 export type ImportContext = {
   /** Kode topik beserta jenis tesnya. */
   topics: Map<string, TestTypeCode>;
+  /** Topik yang subtesnya dinilai per opsi (TKP); soalnya belum bisa diisi. */
+  closedTopics: Set<string>;
   sourceCodes: Set<string>;
   existingBodies: Set<string>;
 };
@@ -75,6 +77,16 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   }));
   if (options.some((option) => !option.text)) return reject("Ada opsi yang kosong");
 
+  const topicText = text(raw.topic_code);
+  if (!topicText) return reject("Topik tidak diisi");
+  const topic = findCode(topicText, context.topics);
+  const testType = topic ? context.topics.get(topic) : undefined;
+  if (!topic || !testType) return reject(`Topik ${topicText} tidak ada`);
+  // Soal TKP tidak punya satu kunci, jadi ditolak sebelum kuncinya diperiksa.
+  if (context.closedTopics.has(topic)) return reject(`Topik ${topic} belum bisa diisi: nilai per opsi menyusul`);
+  // Soal SKD di CAT BKN selalu A–E.
+  if (testType === "skd" && options.length !== 5) return reject("Soal SKD harus 5 opsi (A–E)");
+
   // "b", "B." dan "B)" dibaca sebagai B.
   const key = text(raw.answer_key).replace(/[.)]$/, "").toUpperCase();
   if (!key) return reject("Kunci jawaban tidak diisi");
@@ -82,14 +94,6 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   if (!answerKey) {
     return reject(`Kuncinya ${key}, padahal opsinya hanya A–${LETTERS[options.length - 1]}`);
   }
-
-  const topicText = text(raw.topic_code);
-  if (!topicText) return reject("Topik tidak diisi");
-  const topic = findCode(topicText, context.topics);
-  const testType = topic ? context.topics.get(topic) : undefined;
-  if (!topic || !testType) return reject(`Topik ${topicText} tidak ada`);
-  // Soal SKD di CAT BKN selalu A–E.
-  if (testType === "skd" && options.length !== 5) return reject("Soal SKD harus 5 opsi (A–E)");
 
   if (context.existingBodies.has(body)) return reject("Soal ini sudah ada");
 

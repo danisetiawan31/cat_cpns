@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
+import { loadTopicChoices } from "@/lib/questions/context";
 import { groupByTestType } from "@/lib/topics";
 import { CopyButton } from "./copy-button";
 import { ImportForm } from "./import-form";
@@ -20,12 +21,8 @@ const EXAMPLE = `[
 
 export default async function ImportPage() {
   const supabase = await requireAdmin();
-  const { data: topics, error } = await supabase
-    .from("topics")
-    .select("code, name, test_type_code")
-    .order("category")
-    .order("code");
-  if (error) throw new Error(`Gagal membaca topik: ${error.message}`);
+  // Topik yang belum bisa diisi (TKP) tidak ikut, supaya AI tidak membuatkan soalnya.
+  const topics = (await loadTopicChoices(supabase)).filter((topic) => !topic.closed);
 
   const topicList = groupByTestType(topics)
     .map((group) => `${group.label}\n${group.topics.map((topic) => `${topic.code} ${topic.name}`).join("\n")}`)

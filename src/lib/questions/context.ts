@@ -4,13 +4,30 @@ import type { ImportContext } from "./import";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
+export type TopicChoice = { code: string; name: string; test_type_code: string; closed: boolean };
+
+/**
+ * Semua topik untuk pilihan di admin, urut menurut subtes lalu kode. `closed` berarti soalnya belum
+ * bisa diisi: subtesnya dinilai per opsi (TKP), bukan satu kunci.
+ */
+export async function loadTopicChoices(supabase: Supabase): Promise<TopicChoice[]> {
+  const { data, error } = await supabase
+    .from("topics")
+    .select("code, name, test_type_code, sections(scoring)")
+    .order("sections(position)")
+    .order("category")
+    .order("code");
+  if (error) throw new Error(`Gagal membaca topik: ${error.message}`);
+
+  return data.map(({ sections, ...topic }) => ({ ...topic, closed: sections?.scoring === "points" }));
+}
+
 // Data pembanding untuk memeriksa soal: kode yang dikenal dan soal yang sudah ada.
 export async function loadImportContext(supabase: Supabase): Promise<ImportContext> {
   const [topics, sources] = await Promise.all([
-    supabase.from("topics").select("code, test_type_code"),
+    loadTopicChoices(supabase),
     supabase.from("sources").select("code"),
   ]);
-  if (topics.error) throw new Error(`Gagal membaca topik: ${topics.error.message}`);
   if (sources.error) throw new Error(`Gagal membaca sumber: ${sources.error.message}`);
 
   // Database membatasi jumlah baris per permintaan, jadi diambil bertahap.
@@ -28,7 +45,8 @@ export async function loadImportContext(supabase: Supabase): Promise<ImportConte
   }
 
   return {
-    topics: new Map(topics.data.map((row) => [row.code, row.test_type_code as TestTypeCode])),
+    topics: new Map(topics.map((row) => [row.code, row.test_type_code as TestTypeCode])),
+    closedTopics: new Set(topics.filter((row) => row.closed).map((row) => row.code)),
     sourceCodes: new Set(sources.data.map((row) => row.code)),
     existingBodies,
   };

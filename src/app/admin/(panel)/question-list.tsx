@@ -9,6 +9,7 @@ import { useFormStatus } from "react-dom";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
+import type { TopicChoice } from "@/lib/questions/context";
 import { listHref, type ListFilter } from "@/lib/questions/list";
 import { groupByTestType } from "@/lib/topics";
 import { deleteQuestion, verifyListed, verifyQuestion } from "./question-actions";
@@ -24,9 +25,7 @@ export type ListedQuestion = {
   verified: boolean;
 };
 
-type Topic = { code: string; name: string; test_type_code: string };
-
-export function Filters({ topics, topic, status }: { topics: Topic[]; topic: string; status: string }) {
+export function Filters({ topics, topic, status }: { topics: TopicChoice[]; topic: string; status: string }) {
   return (
     // key: isian pilihan ikut diperbarui saat alamat halaman berubah.
     <Form key={`${topic}:${status}`} action="/admin" className="flex flex-wrap gap-3">

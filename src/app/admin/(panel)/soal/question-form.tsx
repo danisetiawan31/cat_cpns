@@ -7,13 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import type { TopicChoice } from "@/lib/questions/context";
 import type { QuestionInput } from "@/lib/questions/import";
 import { listHref, type ListFilter } from "@/lib/questions/list";
 import { groupByTestType } from "@/lib/topics";
 import { saveQuestion } from "./actions";
 
 export type Choices = {
-  topics: { code: string; name: string; test_type_code: string }[];
+  topics: TopicChoice[];
   sources: { code: string; name: string }[];
 };
 
@@ -105,7 +106,7 @@ export function QuestionForm({ id, question, verified, filter, topics, sources }
             {groupByTestType(topics).map((group) => (
               <NativeSelectOptGroup key={group.label} label={group.label}>
                 {group.topics.map((topic) => (
-                  <NativeSelectOption key={topic.code} value={topic.code}>
+                  <NativeSelectOption key={topic.code} value={topic.code} disabled={topic.closed}>
                     {topic.code} {topic.name}
                   </NativeSelectOption>
                 ))}

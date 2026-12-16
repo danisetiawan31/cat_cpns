@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { parseImport } from "./import";
 
 const context = {
-  topics: new Map<string, "skb" | "skd">([["T01", "skb"], ["W01", "skd"]]),
+  topics: new Map<string, "skb" | "skd">([["T01", "skb"], ["W01", "skd"], ["K01", "skd"]]),
+  closedTopics: new Set(["K01"]),
   sourceCodes: new Set(["S4"]),
   existingBodies: new Set(["Sudah ada?"]),
 };
@@ -98,4 +99,19 @@ test.each([
   ['{"a":1}', "Tidak ada soal di file ini"],
 ])("%s memberi pesan", (text, error) => {
   expect(parseImport(text, context)).toEqual({ error, rows: [] });
+});
+
+const tkp = soal({ topic_code: "k01", answer_key: undefined, option_scores: [5, 4, 3, 2, 1], options: ["a", "b", "c", "d", "e"] });
+
+test("topik bernilai per opsi ditolak, walau tanpa kunci", () => {
+  expect(run([tkp]).rows[0]).toMatchObject({
+    question: null,
+    reason: "Topik K01 belum bisa diisi: nilai per opsi menyusul",
+  });
+});
+
+test("soal yang ditolak itu tidak menghalangi soal lain", () => {
+  // Soal SKD wajib 5 opsi.
+  const twk = soal({ topic_code: "W01", options: ["a", "b", "c", "d", "e"] });
+  expect(run([tkp, twk]).rows.map((r) => r.question !== null)).toEqual([false, true]);
 });

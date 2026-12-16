@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
+import { loadTopicChoices } from "@/lib/questions/context";
 import { listFilter, listHref } from "@/lib/questions/list";
 import { Filters, QuestionList, VerifyListedButton } from "./question-list";
 
@@ -46,9 +47,9 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
   const [questions, draftCount, topics] = await Promise.all([
     list,
     drafts,
-    supabase.from("topics").select("code, name, test_type_code").order("category").order("code"),
+    loadTopicChoices(supabase),
   ]);
-  const error = questions.error ?? draftCount.error ?? topics.error;
+  const error = questions.error ?? draftCount.error;
   if (error) throw new Error(`Gagal membaca soal: ${error.message}`);
 
   const rows = questions.data ?? [];
@@ -79,7 +80,7 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
         </p>
       )}
 
-      <Filters topics={topics.data ?? []} topic={topic} status={status} />
+      <Filters topics={topics} topic={topic} status={status} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground">
