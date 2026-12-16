@@ -13,7 +13,7 @@ export type TopicChoice = { code: string; name: string; test_type_code: string; 
 export async function loadTopicChoices(supabase: Supabase): Promise<TopicChoice[]> {
   const { data, error } = await supabase
     .from("topics")
-    .select("code, name, test_type_code, sections(scoring)")
+    .select("code, name, test_type_code, sections(scoring, position)")
     .order("sections(position)")
     .order("category")
     .order("code");
