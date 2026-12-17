@@ -18,9 +18,22 @@ function form(patch: Record<string, string> = {}) {
   return data;
 }
 
+const texts = (data: FormData) => questionFromForm(data).options.map((option) => option.text);
+
 test("opsi E yang kosong dibuang, yang terisi dipakai", () => {
-  expect(questionFromForm(form()).options).toEqual(["a", "b", "c", "d"]);
-  expect(questionFromForm(form({ option_E: "e" })).options).toEqual(["a", "b", "c", "d", "e"]);
+  expect(texts(form())).toEqual(["a", "b", "c", "d"]);
+  expect(texts(form({ option_E: "e" }))).toEqual(["a", "b", "c", "d", "e"]);
+});
+
+test("opsi E yang hanya bergambar tetap dipakai", () => {
+  expect(questionFromForm(form({ image_E: "https://x.test/e.svg" })).options).toHaveLength(5);
+});
+
+test("gambar soal dan gambar opsi ikut terbaca", () => {
+  const question = questionFromForm(form({ image_url: "https://x.test/q.png", image_B: "https://x.test/b.png" }));
+  expect(question.image_url).toBe("https://x.test/q.png");
+  expect(question.options[1]).toEqual({ text: "b", image_url: "https://x.test/b.png" });
+  expect(question.options[0]).toEqual({ text: "a", image_url: "" });
 });
 
 test("ganti baris dari browser disamakan, supaya soal yang tidak diubah tetap terverifikasi", () => {

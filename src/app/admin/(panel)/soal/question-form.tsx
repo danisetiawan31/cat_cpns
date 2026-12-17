@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +12,7 @@ import type { QuestionInput } from "@/lib/questions/import";
 import { listHref, type ListFilter } from "@/lib/questions/list";
 import { groupByTestType } from "@/lib/topics";
 import { saveQuestion } from "./actions";
+import { ImageField } from "./image-field";
 
 export type Choices = {
   topics: TopicChoice[];
@@ -30,6 +31,10 @@ const LETTERS = ["A", "B", "C", "D", "E"];
 
 export function QuestionForm({ id, question, verified, filter, topics, sources }: Props) {
   const [state, action, pending] = useActionState(saveQuestion.bind(null, id, filter), { error: null });
+  // Jumlah gambar yang masih diunggah; selama ada, "Simpan" ditahan supaya gambar tidak tertinggal.
+  const [uploading, setUploading] = useState(0);
+  const trackUpload = (busy: boolean) => setUploading((count) => count + (busy ? 1 : -1));
+  const saving = pending || uploading > 0;
 
   // Next.js mempertahankan isian saat pindah halaman. Setelah berhasil disimpan,
   // form dikosongkan supaya soal berikutnya mulai dari awal.
@@ -73,21 +78,28 @@ export function QuestionForm({ id, question, verified, filter, topics, sources }
         <div className="flex flex-col gap-2">
           <Label htmlFor="body">Pertanyaan</Label>
           <Textarea id="body" name="body" defaultValue={question?.body ?? ""} className="min-h-28 text-lg" required />
+          <ImageField name="image_url" label="gambar soal" initialUrl={question?.image_url ?? null} onBusyChange={trackUpload} />
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">Opsi (E boleh kosong)</legend>
+        <fieldset className="flex flex-col gap-4">
+          <legend className="mb-2 text-sm font-medium">Opsi (E boleh kosong; teks boleh kosong bila opsi bergambar)</legend>
           {LETTERS.map((letter, index) => (
-            <div key={letter} className="flex items-center gap-3">
-              <Label htmlFor={`option_${letter}`} className="w-3 font-bold text-muted-foreground">
-                {letter}
-              </Label>
-              <Input
-                id={`option_${letter}`}
-                name={`option_${letter}`}
-                defaultValue={question?.options[index]?.text ?? ""}
-                required={letter !== "E"}
-              />
+            <div key={letter} className="flex flex-col gap-2">
+              <div className="flex items-center gap-3">
+                <Label htmlFor={`option_${letter}`} className="w-3 font-bold text-muted-foreground">
+                  {letter}
+                </Label>
+                <Input id={`option_${letter}`} name={`option_${letter}`} defaultValue={question?.options[index]?.text ?? ""} />
+              </div>
+              <div className="pl-6">
+                <ImageField
+                  name={`image_${letter}`}
+                  label={`gambar opsi ${letter}`}
+                  initialUrl={question?.options[index]?.image_url ?? null}
+                  onBusyChange={trackUpload}
+                  compact
+                />
+              </div>
             </div>
           ))}
         </fieldset>
@@ -152,10 +164,10 @@ export function QuestionForm({ id, question, verified, filter, topics, sources }
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={pending}>
-            {pending ? "Menyimpan…" : "Simpan"}
+          <Button type="submit" disabled={saving}>
+            {pending ? "Menyimpan…" : uploading > 0 ? "Mengunggah gambar…" : "Simpan"}
           </Button>
-          <Button type="submit" name="intent" value="verify" variant="outline" disabled={pending}>
+          <Button type="submit" name="intent" value="verify" variant="outline" disabled={saving}>
             Simpan dan verifikasi
           </Button>
           <Link href={listHref(filter)} className={buttonVariants({ variant: "outline" })}>
