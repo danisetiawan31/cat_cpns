@@ -57,7 +57,7 @@ export function QuestionView({ number, total, question, topic, marked = false, c
             </p>
           )}
         </div>
-        <p className="text-[17px] leading-normal font-semibold break-words whitespace-pre-line sm:text-lg">
+        <p className="text-base leading-normal font-normal break-words whitespace-pre-line sm:text-[17px]">
           {question.body}
         </p>
         {question.imageUrl && <ZoomableImage src={question.imageUrl} alt={`Gambar soal ${number}`} />}

@@ -28,7 +28,7 @@ Web ini dipakai siapa saja yang ingin berlatih soal tes CAT (saat ini SKB) denga
 | Salah (lembut) | #B93A34 |
 
 - Font: Inter (dimuat lewat `next/font`, disajikan dari server sendiri); cadangannya font sistem.
-- Ukuran teks dasar 16 px; teks soal 18 px; jarak antarbaris 1,5.
+- Ukuran teks dasar 16 px; teks soal 16 px (17 px di layar lebar) berat normal; jarak antarbaris 1,5.
 
 ## 4. Komponen utama
 
@@ -111,3 +111,4 @@ Isi baris baru setiap kali aturan di atas diubah.
 | 2026-12-14 | Bagian 4 dan 5: pemilih SKD dan SKB | Web menjadi latihan CPNS umum. Pemilik proyek menyetujui mockup v2: peserta memilih jenis tes lebih dulu, dan SKD yang belum siap tetap tampil dengan isinya. Kartu topik Latihan dibedakan dari beranda supaya jumlah soal dan tombolnya langsung terlihat. |
 | 2026-12-16 | Bagian 4 dan 5: tryout menunggu soal cukup | Pemilik proyek ingin tryout meniru CAT BKN. Sebelumnya tryout jalan dengan soal lebih sedikit dan waktu yang dikecilkan; kini kartu, beranda, dan pembuka menyatakan tryout dibuka setelah 100 soal terverifikasi, dan tombolnya mengarah ke Latihan selama belum cukup. |
 | 2026-12-16 | Bagian 5: daftar topik SKD | Pemilik proyek menyetujui mockup v3 (SKD di atas SKB, tiga subtes) dan v4 (tombol "Latih semua" per subtes), karena SKD kini bisa dilatih dan peserta perlu mengerjakan satu subtes utuh seperti di ujian sungguhan. Panel navy SKD "Segera" dihapus. |
+| 2026-12-16 | Bagian 3: teks soal | Pemilik proyek menilai teks soal terlalu tebal dan besar, terutama soal beberapa kalimat. Berat dari semi-tebal menjadi normal, ukuran dari 17–18 px menjadi 16–17 px. Pilihan jawaban tetap 15 px. |
