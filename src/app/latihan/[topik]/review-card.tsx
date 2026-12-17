@@ -3,6 +3,7 @@ import { BookOpenCheckIcon, CheckIcon, ChevronRightIcon, XIcon, type LucideIcon 
 
 import { cardClass } from "@/components/card";
 import { outcomeCellClass } from "@/components/quiz/cell-styles";
+import { ExplanationText } from "@/components/quiz/explanation-box";
 import { ZoomableImage } from "@/components/quiz/zoomable-image";
 import type { Option, PublicQuestion } from "@/lib/practice/types";
 import { outcomeOf, type Entry } from "@/lib/quiz/session";
@@ -78,9 +79,10 @@ export function ReviewCard({ questions, entries, order, onOpen }: Props) {
                       />
                     </div>
                     {entry.result.explanation && (
-                      <p className="text-[13px] leading-relaxed whitespace-pre-line text-slate-700">
-                        <b className="text-foreground">Pembahasan.</b> {entry.result.explanation}
-                      </p>
+                      <div className="flex flex-col gap-1.5">
+                        <p className="text-[13px] font-bold">Pembahasan</p>
+                        <ExplanationText text={entry.result.explanation} compact />
+                      </div>
                     )}
                     {entry.result.source && <p className="text-xs text-muted-foreground">Sumber: {entry.result.source}</p>}
                   </>
