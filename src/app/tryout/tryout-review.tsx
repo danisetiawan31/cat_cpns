@@ -1,12 +1,13 @@
 "use client";
 
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ExplanationBox } from "@/components/quiz/explanation-box";
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
+import { Key, KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
@@ -130,19 +131,27 @@ export function TryoutReview({ attempt, results, initialFilter, initialIndex, on
           number={current + 1}
           total={questions.length}
           question={question}
-          topic={question.topicName}
+          topic={{ code: question.topicCode, name: question.topicName }}
+          marked={doubt}
           actions={
-            <>
-              <QuizActions>
-                <Button variant="outline" disabled={position <= 0} onClick={() => move(-1)} className="max-sm:flex-1">
-                  Sebelumnya
-                </Button>
-                <Button className="ml-auto min-w-30 max-sm:flex-1" onClick={next}>
-                  {last ? "Ke hasil" : "Berikutnya"}
-                </Button>
-              </QuizActions>
-              <KeyboardHint>panah kiri dan kanan untuk pindah soal.</KeyboardHint>
-            </>
+            <QuizActions>
+              <Button
+                variant="outline"
+                disabled={position <= 0}
+                onClick={() => move(-1)}
+                className="rounded-full px-4.5 font-semibold max-sm:flex-1"
+              >
+                <ArrowLeftIcon aria-hidden />
+                Sebelumnya
+              </Button>
+              <KeyboardHint>
+                <Key>←</Key> <Key>→</Key> pindah soal
+              </KeyboardHint>
+              <Button variant="cta" className="ml-auto min-w-37 rounded-full font-bold max-sm:flex-1 @3xl:ml-0" onClick={next}>
+                {last ? "Ke hasil" : "Berikutnya"}
+                <ArrowRightIcon aria-hidden />
+              </Button>
+            </QuizActions>
           }
         >
           <OptionList
@@ -156,7 +165,6 @@ export function TryoutReview({ attempt, results, initialFilter, initialIndex, on
           />
           {!result && <p className="text-sm text-muted-foreground">Soal ini sudah ditarik, jadi tidak dihitung.</p>}
           {result && !choice && <p className="text-sm text-muted-foreground">Kamu tidak menjawab soal ini.</p>}
-          {doubt && <p className="text-sm text-muted-foreground">Tadi kamu menandai soal ini ragu-ragu.</p>}
           {result && <ExplanationBox explanation={result.explanation} source={result.source} />}
         </QuestionView>
       </div>

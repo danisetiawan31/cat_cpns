@@ -1,26 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import type { TopicChoice } from "@/lib/questions/context";
 import type { QuestionInput } from "@/lib/questions/import";
+import { listHref, type ListFilter } from "@/lib/questions/list";
+import { groupByTestType } from "@/lib/topics";
 import { saveQuestion } from "./actions";
+import { ImageField } from "./image-field";
 
 export type Choices = {
-  topics: { code: string; name: string }[];
+  topics: TopicChoice[];
   sources: { code: string; name: string }[];
 };
 
-type Props = Choices & { id: string | null; question: QuestionInput | null; verified: boolean };
+type Props = Choices & {
+  id: string | null;
+  question: QuestionInput | null;
+  verified: boolean;
+  /** Filter daftar asal, dipakai untuk kembali ke sana. */
+  filter: ListFilter;
+};
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 
-export function QuestionForm({ id, question, verified, topics, sources }: Props) {
-  const [state, action, pending] = useActionState(saveQuestion.bind(null, id), { error: null });
+export function QuestionForm({ id, question, verified, filter, topics, sources }: Props) {
+  const [state, action, pending] = useActionState(saveQuestion.bind(null, id, filter), { error: null });
+  // Jumlah gambar yang masih diunggah; selama ada, "Simpan" ditahan supaya gambar tidak tertinggal.
+  const [uploading, setUploading] = useState(0);
+  const trackUpload = (busy: boolean) => setUploading((count) => count + (busy ? 1 : -1));
+  const saving = pending || uploading > 0;
 
   // Next.js mempertahankan isian saat pindah halaman. Setelah berhasil disimpan,
   // form dikosongkan supaya soal berikutnya mulai dari awal.
@@ -42,7 +56,8 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
   // padahal isian harus tetap ada bila ditolak.
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    // Tombol yang ditekan ikut dikirim: "Simpan" atau "Simpan dan verifikasi".
+    const formData = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
     submitted.current = true;
     startTransition(() => action(formData));
   }
@@ -55,7 +70,7 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
     >
       {verified && (
         <p className="rounded-xl border border-warm bg-warm-soft px-4 py-3 text-sm font-semibold text-warm-foreground lg:col-span-2">
-          Mengubah isi akan mengembalikan soal ke draf.
+          Mengubah isi mengembalikan soal ke draf, kecuali disimpan dengan “Simpan dan verifikasi”.
         </p>
       )}
 
@@ -63,21 +78,28 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
         <div className="flex flex-col gap-2">
           <Label htmlFor="body">Pertanyaan</Label>
           <Textarea id="body" name="body" defaultValue={question?.body ?? ""} className="min-h-28 text-lg" required />
+          <ImageField name="image_url" label="gambar soal" initialUrl={question?.image_url ?? null} onBusyChange={trackUpload} />
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">Opsi (E boleh kosong)</legend>
+        <fieldset className="flex flex-col gap-4">
+          <legend className="mb-2 text-sm font-medium">Opsi (E boleh kosong; teks boleh kosong bila opsi bergambar)</legend>
           {LETTERS.map((letter, index) => (
-            <div key={letter} className="flex items-center gap-3">
-              <Label htmlFor={`option_${letter}`} className="w-3 font-bold text-muted-foreground">
-                {letter}
-              </Label>
-              <Input
-                id={`option_${letter}`}
-                name={`option_${letter}`}
-                defaultValue={question?.options[index]?.text ?? ""}
-                required={letter !== "E"}
-              />
+            <div key={letter} className="flex flex-col gap-2">
+              <div className="flex items-center gap-3">
+                <Label htmlFor={`option_${letter}`} className="w-3 font-bold text-muted-foreground">
+                  {letter}
+                </Label>
+                <Input id={`option_${letter}`} name={`option_${letter}`} defaultValue={question?.options[index]?.text ?? ""} />
+              </div>
+              <div className="pl-6">
+                <ImageField
+                  name={`image_${letter}`}
+                  label={`gambar opsi ${letter}`}
+                  initialUrl={question?.options[index]?.image_url ?? null}
+                  onBusyChange={trackUpload}
+                  compact
+                />
+              </div>
             </div>
           ))}
         </fieldset>
@@ -93,20 +115,15 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
           <Label htmlFor="topic_code">Topik</Label>
           <NativeSelect id="topic_code" name="topic_code" defaultValue={question?.topic_code ?? ""} className="w-full" required>
             <NativeSelectOption value="">Pilih topik</NativeSelectOption>
-            {topics.map((topic) => (
-              <NativeSelectOption key={topic.code} value={topic.code}>
-                {topic.code} {topic.name}
-              </NativeSelectOption>
+            {groupByTestType(topics).map((group) => (
+              <NativeSelectOptGroup key={group.label} label={group.label}>
+                {group.topics.map((topic) => (
+                  <NativeSelectOption key={topic.code} value={topic.code} disabled={topic.closed}>
+                    {topic.code} {topic.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelectOptGroup>
             ))}
-          </NativeSelect>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="difficulty">Tingkat</Label>
-          <NativeSelect id="difficulty" name="difficulty" defaultValue={question?.difficulty ?? "medium"} className="w-full">
-            <NativeSelectOption value="easy">Mudah</NativeSelectOption>
-            <NativeSelectOption value="medium">Sedang</NativeSelectOption>
-            <NativeSelectOption value="hard">Sulit</NativeSelectOption>
           </NativeSelect>
         </div>
 
@@ -146,11 +163,14 @@ export function QuestionForm({ id, question, verified, topics, sources }: Props)
             {state.error}
           </p>
         )}
-        <div className="flex gap-2">
-          <Button type="submit" disabled={pending}>
-            {pending ? "Menyimpan…" : "Simpan"}
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={saving}>
+            {pending ? "Menyimpan…" : uploading > 0 ? "Mengunggah gambar…" : "Simpan"}
           </Button>
-          <Link href="/admin" className={buttonVariants({ variant: "outline" })}>
+          <Button type="submit" name="intent" value="verify" variant="outline" disabled={saving}>
+            Simpan dan verifikasi
+          </Button>
+          <Link href={listHref(filter)} className={buttonVariants({ variant: "outline" })}>
             Batal
           </Link>
         </div>

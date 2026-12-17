@@ -8,6 +8,7 @@ import {
   finish,
   formatClock,
   grade,
+  paceDuration,
   paceLabel,
   parseAttempt,
   reviewIndices,
@@ -171,6 +172,7 @@ describe("parseAttempt", () => {
     ["null", "null"],
     ["objek kosong", "{}"],
     ["versi lain", JSON.stringify({ ...saved, version: 0 })],
+    ["versi 1, sebelum simpanan dipisah per jenis tes", JSON.stringify({ ...saved, version: 1 })],
     ["jumlah jawaban beda", JSON.stringify({ ...saved, answers: saved.answers.slice(1) })],
     ["soal tidak ada", JSON.stringify({ ...saved, paper: { ...paper, questions: [] }, answers: [] })],
     ["nomor di luar daftar", JSON.stringify({ ...saved, current: 4 })],
@@ -265,6 +267,23 @@ describe("byPointsLost", () => {
     const topics = [topic("T03", 7, 8), topic("T01", 2, 8), topic("T04", 3, 9), topic("T02", 2, 8)];
 
     expect(byPointsLost(topics).map((item) => item.code)).toEqual(["T01", "T02", "T04", "T03"]);
+  });
+
+  it("bila poin hilangnya sama, mendahulukan yang persentase benarnya lebih rendah", () => {
+    const topics = [topic("T01", 3, 9), topic("T02", 2, 8)];
+
+    expect(byPointsLost(topics).map((item) => item.code)).toEqual(["T02", "T01"]);
+  });
+});
+
+describe("paceDuration", () => {
+  it.each([
+    [3730, 93, "40 detik"],
+    [600, 4, "2 menit"],
+    [600, 0, null],
+    [0, 5, null],
+  ])("sisa %i detik untuk %i soal", (left, unanswered, duration) => {
+    expect(paceDuration(left, unanswered)).toBe(duration);
   });
 });
 

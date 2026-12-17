@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
+import { loadTopicChoices } from "@/lib/questions/context";
+import { groupByTestType } from "@/lib/topics";
 import { CopyButton } from "./copy-button";
 import { ImportForm } from "./import-form";
 
@@ -8,11 +9,10 @@ export const metadata: Metadata = { title: "Impor Soal · Latihan CAT" };
 
 const EXAMPLE = `[
   {
-    "topic_code": "T01",
+    "topic_code": "P01",
     "body": "Pertanyaannya?",
-    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D"],
+    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
     "answer_key": "A",
-    "difficulty": "sedang",
     "explanation": "Alasan jawaban benar (boleh dikosongkan)",
     "source_code": "S1",
     "source_detail": "Pasal atau bagian (boleh dikosongkan)"
@@ -21,15 +21,13 @@ const EXAMPLE = `[
 
 export default async function ImportPage() {
   const supabase = await requireAdmin();
-  const { data: topics, error } = await supabase
-    .from("topics")
-    .select("code, name")
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
-    .order("category").order("code");
-  if (error) throw new Error(`Gagal membaca topik: ${error.message}`);
+  // Topik yang belum bisa diisi (TKP) tidak ikut, supaya AI tidak membuatkan soalnya.
+  const topics = (await loadTopicChoices(supabase)).filter((topic) => !topic.closed);
 
-  const topicList = topics.map((topic) => `${topic.code} ${topic.name}`).join("\n");
-  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (4 atau 5), answer_key.\ndifficulty: mudah, sedang, atau sulit.\n\nKode topik:\n${topicList}`;
+  const topicList = groupByTestType(topics)
+    .map((group) => `${group.label}\n${group.topics.map((topic) => `${topic.code} ${topic.name}`).join("\n")}`)
+    .join("\n\n");
+  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (5 opsi, A sampai E), answer_key.\n\nSoal bergambar (topik I08 sampai I10) jangan dibuat bila gambarnya tidak disediakan.\n\nKode topik:\n${topicList}`;
 
   return (
     <>
@@ -39,7 +37,7 @@ export default async function ImportPage() {
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Format file</summary>
           <div className="flex flex-col items-start gap-3 pt-2 pb-3">
             <p>
-              Yang wajib hanya <code>topic_code</code>, <code>body</code>, <code>options</code> (4 atau 5), dan{" "}
+              Yang wajib hanya <code>topic_code</code>, <code>body</code>, <code>options</code> (5 opsi, A sampai E), dan{" "}
               <code>answer_key</code>. Salin teks di bawah ke AI bila ingin dibuatkan soal.
             </p>
             <CopyButton text={format} />

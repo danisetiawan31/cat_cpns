@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countChoices, isChoice, isUuid, parseCount, shuffle, toPublicQuestion } from "./select";
+import { clampCount, countChoices, isChoice, isUuid, parseCount, shuffle, toPublicQuestion } from "./select";
 
 describe("isUuid dan isChoice", () => {
   it("menerima id dan huruf yang benar", () => {
@@ -20,7 +20,7 @@ describe("toPublicQuestion", () => {
   // Baris lengkap seperti dari database, termasuk yang tidak boleh sampai ke peserta.
   const row = {
     id: "q1",
-    body: "Apa kepanjangan dari SPBE?",
+    body: "Apa kepanjangan dari SLA?",
     image_url: null,
     options: [{ text: "Satu" }, { text: "Dua", image_url: "https://contoh.test/dua.png" }, { text: "Tiga" }, { text: "Empat" }, { text: "Lima" }],
     answer_key: "B",
@@ -75,5 +75,18 @@ describe("shuffle", () => {
     expect(original).toEqual([1, 2, 3, 4, 5]);
     expect(result).not.toEqual(original);
     expect([...result].sort()).toEqual(original);
+  });
+});
+
+describe("clampCount", () => {
+  it.each([
+    [15, 15],
+    [0, 1],
+    [-3, 1],
+    [999, 24],
+    [7.6, 7],
+    [Number.NaN, 1],
+  ])("%d menjadi %i soal", (value, expected) => {
+    expect(clampCount(value, 24)).toBe(expected);
   });
 });

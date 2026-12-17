@@ -43,8 +43,19 @@ export function topicShares(items: { topicCode: string }[], count: number) {
     });
 }
 
-/** Lama tryout dalam detik. Bila soalnya kurang dari seharusnya, waktunya mengikuti perbandingan. */
-export function tryoutDuration(picked: number, full: { questionCount: number; durationMinutes: number }): number {
-  const minutes = Math.ceil((picked * full.durationMinutes) / full.questionCount);
-  return Math.min(minutes, full.durationMinutes) * 60;
+/**
+ * Kesiapan tryout dari soal yang ada sekarang: hanya topik inti, dan tryout baru dibuka bila soalnya
+ * sudah cukup seperti aturan tes. Dipakai beranda, supaya sama dengan halaman Tryout.
+ */
+export function tryoutOffer(
+  full: { questionCount: number },
+  topics: { category: "core" | "supplementary"; available: number }[],
+) {
+  const core = topics.filter((topic) => topic.category === "core" && topic.available > 0);
+  const available = core.reduce((sum, topic) => sum + topic.available, 0);
+  return {
+    questionCount: Math.min(available, full.questionCount),
+    topicCount: core.length,
+    ready: available >= full.questionCount,
+  };
 }

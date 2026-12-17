@@ -53,7 +53,7 @@ export function OptionList({
       onValueChange={(letter: string) => onChange(letter)}
       readOnly={checked}
       disabled={disabled}
-      className={cn("gap-2.5", twoColumns && "sm:grid-cols-2")}
+      className={cn("gap-2", twoColumns && "sm:grid-cols-2")}
     >
       {options.map((option) => {
         const state: State = checked
@@ -70,7 +70,7 @@ export function OptionList({
           <label
             key={option.letter}
             className={cn(
-              "flex min-h-12 items-center gap-3.5 rounded-lg border bg-background py-2.5 pr-4 pl-3.5 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+              "flex min-h-12 items-center gap-3.5 rounded-[14px] border-[1.5px] bg-background py-1.5 pr-4 pl-3.5 text-[15px] transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-11.5",
               rowClass[state],
               !checked && !disabled && "cursor-pointer hover:border-primary/50",
             )}
@@ -81,7 +81,7 @@ export function OptionList({
             </span>
             <span
               className={cn(
-                "flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-[13px] font-bold",
+                "flex size-7.5 shrink-0 items-center justify-center rounded-full border-[1.5px] text-[13px] font-extrabold",
                 bubbleClass[state],
               )}
             >
@@ -95,7 +95,9 @@ export function OptionList({
               )}
             </span>
             {state === "selected" && savedMark && (
-              <span className="shrink-0 text-xs font-semibold text-primary">Tersimpan</span>
+              <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-blue-700">
+                <CheckIcon className="size-3.5" aria-hidden /> Tersimpan
+              </span>
             )}
             {state === "correct" && (
               <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-success">

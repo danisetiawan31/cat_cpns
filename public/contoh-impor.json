@@ -1,27 +1,21 @@
 [
   {
-    "topic_code": "T01",
-    "body": "[Contoh] Apa kepanjangan dari SPBE?",
-    "options": [
-      "Sistem Pemerintahan Berbasis Elektronik",
-      "Sistem Pelayanan Birokrasi Elektronik",
-      "Standar Pemerintahan Berbasis Elektronik",
-      "Sistem Pengelolaan Basis Elektronik"
-    ],
+    "topic_code": "P01",
+    "body": "[Contoh] Apa kepanjangan dari SLA?",
+    "options": ["Service Level Agreement", "System Level Access", "Service Log Analysis", "System License Agreement", "Server Load Allocation"],
     "answer_key": "A",
-    "difficulty": "mudah",
-    "explanation": "SPBE adalah singkatan dari Sistem Pemerintahan Berbasis Elektronik."
+    "explanation": "SLA adalah kesepakatan tingkat layanan antara penyedia dan pengguna layanan."
   },
   {
-    "topic_code": "T04",
+    "topic_code": "P04",
     "body": "[Contoh] Perangkat manakah yang meneruskan paket data antarjaringan?",
-    "options": ["Router", "Monitor", "Printer", "Keyboard"],
+    "options": ["Router", "Monitor", "Printer", "Keyboard", "Speaker"],
     "answer_key": "A"
   },
   {
-    "topic_code": "T02",
+    "topic_code": "P02",
     "body": "[Contoh] Soal ini sengaja salah: kuncinya menunjuk opsi yang tidak ada.",
-    "options": ["Satu", "Dua", "Tiga", "Empat"],
-    "answer_key": "E"
+    "options": ["Satu", "Dua", "Tiga", "Empat", "Lima"],
+    "answer_key": "F"
   }
 ]

@@ -7,7 +7,7 @@ import type { TryoutPaper } from "./types";
 export type Answer = { choice: string | null; doubt: boolean };
 
 export type Attempt = {
-  version: 1;
+  version: 2;
   paper: TryoutPaper;
   answers: Answer[];
   current: number;
@@ -20,7 +20,7 @@ export type Attempt = {
 
 export function createAttempt(paper: TryoutPaper, now: number): Attempt {
   return {
-    version: 1,
+    version: 2,
     paper,
     answers: paper.questions.map(() => ({ choice: null, doubt: false })),
     current: 0,
@@ -58,7 +58,7 @@ export function parseAttempt(raw: string | null): Attempt | null {
   } catch {
     return null;
   }
-  if (!isRecord(value) || value.version !== 1) return null;
+  if (!isRecord(value) || value.version !== 2) return null;
 
   const { paper, answers, current, endsAt, finishedAt, results } = value;
   if (!isRecord(paper) || !Array.isArray(paper.questions) || paper.questions.length === 0) return null;
@@ -151,17 +151,24 @@ export function weakestTopics(topics: TopicScore[], limit = 3): TopicScore[] {
     .slice(0, limit);
 }
 
-/** Topik yang paling banyak kehilangan poin di depan. */
+/** Topik yang paling banyak kehilangan poin di depan; bila sama, yang persentase benarnya lebih rendah. */
 export function byPointsLost<T extends TopicScore>(topics: T[]): T[] {
   const missed = (topic: T) => topic.total - topic.correct;
-  return [...topics].sort((a, b) => missed(b) - missed(a) || a.code.localeCompare(b.code));
+  return [...topics].sort(
+    (a, b) => missed(b) - missed(a) || a.correct / a.total - b.correct / b.total || a.code.localeCompare(b.code),
+  );
 }
 
-/** Waktu yang tersedia untuk tiap soal yang belum dijawab; null bila tidak ada artinya lagi. */
-export function paceLabel(left: number, unanswered: number): string | null {
+/** Rata-rata waktu untuk tiap soal yang belum dijawab; null bila tidak ada artinya. */
+export function paceDuration(left: number, unanswered: number): string | null {
   if (left <= 0 || unanswered <= 0) return null;
   const seconds = Math.floor(left / unanswered);
-  return `${seconds < 120 ? `${seconds} detik` : `${Math.floor(seconds / 60)} menit`} per soal tersisa`;
+  return seconds < 120 ? `${seconds} detik` : `${Math.floor(seconds / 60)} menit`;
+}
+
+export function paceLabel(left: number, unanswered: number): string | null {
+  const duration = paceDuration(left, unanswered);
+  return duration && `${duration} per soal tersisa`;
 }
 
 /** Berapa soal bertanda ragu-ragu, dan berapa di antaranya ternyata benar. */

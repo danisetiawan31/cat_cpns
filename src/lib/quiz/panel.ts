@@ -1,7 +1,7 @@
-// Lebar panel daftar soal (px): 228 memuat 6 nomor per baris, 340 memuat 10, 408 memuat 12.
-export const PANEL_MIN = 228;
-export const PANEL_MAX = 408;
-export const PANEL_DEFAULT = 340;
+// Lebar panel daftar soal (px): 280 memuat 7 nomor per baris, 376 memuat 10, 438 memuat 12.
+export const PANEL_MIN = 280;
+export const PANEL_MAX = 438;
+export const PANEL_DEFAULT = 376;
 
 export type PanelPrefs = { width: number; open: boolean };
 

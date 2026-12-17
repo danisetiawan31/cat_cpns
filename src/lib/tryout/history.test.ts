@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addScore, parseHistory, scoreChange } from "./history";
+import { addScore, parseHistory, scoreChange, scoreStanding, scoreSummary } from "./history";
 
 const record = (endsAt: number, score = 5) => ({ endsAt, finishedAt: endsAt - 1, score, maxScore: 20 });
 
@@ -41,6 +41,40 @@ describe("scoreChange", () => {
 
   it("tidak membandingkan tryout yang nilai maksimalnya beda", () => {
     expect(scoreChange([{ ...record(1), maxScore: 500 }], record(2))).toBeNull();
+  });
+});
+
+describe("scoreSummary", () => {
+  it("memberi nilai terbaik dan rata-rata yang dibulatkan", () => {
+    expect(scoreSummary([record(3, 15), record(2, 5), record(1, 6)])).toEqual({ best: 15, average: 9 });
+  });
+
+  it("belum bisa dirata-rata bila baru satu tryout", () => {
+    expect(scoreSummary([record(1)])).toBeNull();
+  });
+
+  it("tidak merata-rata nilai yang maksimalnya beda", () => {
+    expect(scoreSummary([{ ...record(2), maxScore: 500 }, record(1)])).toBeNull();
+  });
+});
+
+describe("scoreStanding", () => {
+  it("menandai nilai yang mengalahkan semua tryout lain", () => {
+    const current = record(3, 15);
+
+    expect(scoreStanding([current, record(2, 5), record(1, 6)], current)).toEqual({ count: 3, average: 9, isBest: true });
+  });
+
+  it("tidak menyebut terbaik bila hanya menyamai", () => {
+    const current = record(2, 6);
+
+    expect(scoreStanding([current, record(1, 6)], current)?.isBest).toBe(false);
+  });
+
+  it("kosong bila belum ada pembanding", () => {
+    const current = record(1);
+
+    expect(scoreStanding([current], current)).toBeNull();
   });
 });
 

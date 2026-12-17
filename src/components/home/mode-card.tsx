@@ -1,58 +1,52 @@
 import { cn } from "cn";
-import { ArrowRightIcon, CheckIcon, type LucideIcon } from "lucide-react";
+import { ArrowRightIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
+import { cardClass } from "@/components/card";
+
 type Props = {
-  tone: "primary" | "dark";
   icon: LucideIcon;
+  /** Warna kotak ikon. */
+  tile: string;
   title: string;
   subtitle: string;
-  points: string[];
+  rows: { label: string; value: string }[];
   actionLabel: string;
-  /** null berarti belum tersedia; tombolnya nonaktif. */
-  href: string | null;
+  href: string;
+  variant: "outline" | "solid";
 };
 
-const action = "mt-auto inline-flex h-11 items-center gap-2 self-start rounded-xl px-5 text-sm font-semibold";
-
-export function ModeCard({ tone, icon: Icon, title, subtitle, points, actionLabel, href }: Props) {
+export function ModeCard({ icon: Icon, tile, title, subtitle, rows, actionLabel, href, variant }: Props) {
   return (
-    <div
-      className={cn(
-        "relative flex h-full flex-col gap-4 overflow-hidden rounded-3xl bg-linear-to-br p-8 text-white shadow-[0_24px_48px_-24px_rgb(30_27_75/0.5)]",
-        tone === "primary" ? "from-[#2563eb] to-[#4f46e5]" : "from-[#1e1b4b] to-[#312e81]",
-      )}
-    >
-      <span className="absolute -top-16 -right-16 size-48 rounded-full bg-white/10" aria-hidden />
-      <span className="flex size-12 items-center justify-center rounded-xl bg-white/15">
-        <Icon className="size-6" aria-hidden />
-      </span>
-      <div>
-        <h3 className="text-2xl font-bold">{title}</h3>
-        <p className="text-sm text-white/80">{subtitle}</p>
+    <div className={cn(cardClass, "flex flex-col px-5 py-5 sm:px-6")}>
+      <div className="mb-3.5 flex items-center gap-3">
+        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl text-white", tile)} aria-hidden>
+          <Icon className="size-5" />
+        </span>
+        <div>
+          <h3 className="text-base leading-tight font-extrabold">{title}</h3>
+          <p className="text-xs text-slate-600">{subtitle}</p>
+        </div>
       </div>
-      <ul className="mb-4 flex flex-col gap-2.5 text-sm">
-        {points.map((point) => (
-          <li key={point} className="flex items-center gap-2.5">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/20">
-              <CheckIcon className="size-3.5" aria-hidden />
-            </span>
-            {point}
-          </li>
+      <dl className="flex-1">
+        {rows.map((row) => (
+          <div key={row.label} className="flex justify-between gap-4 border-t py-2.75 text-sm">
+            <dt className="text-slate-600">{row.label}</dt>
+            <dd className="text-right font-semibold">{row.value}</dd>
+          </div>
         ))}
-      </ul>
-      {href ? (
+      </dl>
+      <div className="border-t pt-4">
         <Link
           href={href}
-          className={cn(action, "bg-white text-blue-700 outline-none hover:bg-blue-50 focus-visible:ring-3 focus-visible:ring-white/60")}
+          className={cn(
+            "inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-primary px-5 text-[13px] font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:h-10 md:w-auto",
+            variant === "outline" ? "text-blue-700 hover:bg-primary-soft" : "bg-primary text-primary-foreground hover:bg-primary/85",
+          )}
         >
-          {actionLabel} <ArrowRightIcon className="size-4" aria-hidden />
+          {actionLabel} <ArrowRightIcon className="size-3.5" aria-hidden />
         </Link>
-      ) : (
-        <span className={cn(action, "bg-white/15 text-white/80")} aria-disabled="true">
-          {actionLabel}
-        </span>
-      )}
+      </div>
     </div>
   );
 }

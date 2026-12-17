@@ -3,13 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
 import { loadImportContext } from "@/lib/questions/context";
-import { parseImport, type ImportResult } from "@/lib/questions/import";
+import { DEFAULT_DIFFICULTY, parseImport, type ImportResult } from "@/lib/questions/import";
 
-export async function previewImport(text: string): Promise<ImportResult> {
+// imageNames: nama berkas gambar yang dipilih admin; isinya baru diunggah saat disimpan.
+export async function previewImport(text: string, imageNames: string[]): Promise<ImportResult> {
   const supabase = await requireAdmin();
-  return parseImport(text, await loadImportContext(supabase));
+  return parseImport(text, { ...(await loadImportContext(supabase)), imageFiles: new Set(imageNames) });
 }
 
 export async function saveImport(text: string): Promise<{ error: string }> {
@@ -18,12 +18,11 @@ export async function saveImport(text: string): Promise<{ error: string }> {
   const { error, rows } = parseImport(text, await loadImportContext(supabase));
   if (error) return { error };
 
-  const questions = rows.flatMap((row) =>
-    row.question ? [{ ...row.question, test_type_code: DEFAULT_TEST_TYPE }] : [],
-  );
+  const questions = rows.flatMap((row) => (row.question ? [row.question] : []));
   if (questions.length === 0) return { error: "Tidak ada soal baru untuk disimpan." };
 
-  const inserted = await supabase.from("questions").insert(questions);
+  const records = questions.map((question) => ({ ...question, difficulty: DEFAULT_DIFFICULTY }));
+  const inserted = await supabase.from("questions").insert(records);
   if (inserted.error) return { error: `Gagal menyimpan: ${inserted.error.message}` };
 
   revalidatePath("/admin");

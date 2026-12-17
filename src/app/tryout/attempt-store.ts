@@ -2,19 +2,21 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
+import type { TestTypeCode } from "@/lib/config";
 import { parseAttempt, type Attempt } from "@/lib/tryout/attempt";
 
-const STORAGE_KEY = "latihan-cat:tryout";
+// Tiap jenis tes punya tryout sendiri, jadi mengerjakan yang satu tidak menimpa yang lain.
+const storageKey = (testType: TestTypeCode) => `latihan-cat:tryout:${testType}`;
 
 // Dipakai bila browser menolak menyimpan (mis. penyimpanan penuh atau diblokir):
 // tryout tetap jalan selama halaman terbuka.
-let fallback: { raw: string | null } | null = null;
+const fallback = new Map<TestTypeCode, string | null>();
 const listeners = new Set<() => void>();
 
-function load(): string | null {
-  if (fallback) return fallback.raw;
+function load(testType: TestTypeCode): string | null {
+  if (fallback.has(testType)) return fallback.get(testType) ?? null;
   try {
-    return localStorage.getItem(STORAGE_KEY);
+    return localStorage.getItem(storageKey(testType));
   } catch {
     return null;
   }
@@ -30,28 +32,28 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function saveAttempt(attempt: Attempt | null) {
+export function saveAttempt(testType: TestTypeCode, attempt: Attempt | null) {
   const raw = attempt && JSON.stringify(attempt);
   try {
-    if (raw) localStorage.setItem(STORAGE_KEY, raw);
-    else localStorage.removeItem(STORAGE_KEY);
-    fallback = null;
+    if (raw) localStorage.setItem(storageKey(testType), raw);
+    else localStorage.removeItem(storageKey(testType));
+    fallback.delete(testType);
   } catch {
-    fallback = { raw };
+    fallback.set(testType, raw);
   }
   listeners.forEach((listener) => listener());
 }
 
 // Selalu mengubah isi yang paling baru, supaya dua tab tidak saling menimpa.
-export function updateAttempt(change: (attempt: Attempt) => Attempt) {
-  const latest = parseAttempt(load());
+export function updateAttempt(testType: TestTypeCode, change: (attempt: Attempt) => Attempt) {
+  const latest = parseAttempt(load(testType));
   if (!latest) return;
   const next = change(latest);
-  if (next !== latest) saveAttempt(next);
+  if (next !== latest) saveAttempt(testType, next);
 }
 
 /** undefined berarti belum dibaca (halaman masih dirender di server). */
-export function useAttempt(): Attempt | null | undefined {
-  const raw = useSyncExternalStore<string | null | undefined>(subscribe, load, () => undefined);
+export function useAttempt(testType: TestTypeCode): Attempt | null | undefined {
+  const raw = useSyncExternalStore<string | null | undefined>(subscribe, () => load(testType), () => undefined);
   return useMemo(() => (raw === undefined ? undefined : parseAttempt(raw)), [raw]);
 }

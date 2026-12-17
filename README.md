@@ -1,8 +1,8 @@
 # Latihan CAT
 
-Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini disiapkan untuk SKB Penata Kelola Informatika SPBE Ahli Pertama; SKD menyusul.
+Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini berisi SKB Pranata Komputer Ahli Pertama dan latihan SKD (TWK dan TIU); TKP dan tryout SKD menyusul.
 
-Status: database dan halaman admin sudah jadi; mode latihan dan tryout menyusul.
+Status: latihan per topik dan per subtes SKD, tryout SKB, dan halaman admin sudah jadi. Bank soal masih perlu diisi.
 
 ## Menjalankan di laptop
 
@@ -38,7 +38,7 @@ Untuk memakai database cloud, buat akunnya di dashboard Supabase project tersebu
 
 ## Mengisi soal
 
-Menu Impor menerima file JSON (contohnya `public/contoh-impor.json`). Soal masuk sebagai draf; tombol Verifikasi semua menandainya siap dipakai.
+Menu Impor menerima file JSON (contohnya `public/contoh-impor.json`). Soal masuk sebagai draf; tombol Verifikasi yang tampil menandai draf di daftar siap dipakai.
 
 ## Dokumen
 

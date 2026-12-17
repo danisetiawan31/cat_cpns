@@ -36,3 +36,18 @@ export function addScore(history: ScoreRecord[], record: ScoreRecord): ScoreReco
   if (history.some((item) => item.endsAt === record.endsAt)) return history;
   return [record, ...history].sort((a, b) => b.endsAt - a.endsAt).slice(0, LIMIT);
 }
+
+/** Nilai terbaik dan rata-rata; null bila baru satu tryout atau nilai maksimalnya beda (tidak sebanding). */
+export function scoreSummary(records: ScoreRecord[]): { best: number; average: number } | null {
+  if (records.length < 2 || records.some((item) => item.maxScore !== records[0].maxScore)) return null;
+  const scores = records.map((item) => item.score);
+  return { best: Math.max(...scores), average: Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) };
+}
+
+/** Posisi satu nilai di antara tryout yang tercatat; null bila belum ada pembanding. */
+export function scoreStanding(records: ScoreRecord[], current: Pick<ScoreRecord, "endsAt" | "score">) {
+  const summary = scoreSummary(records);
+  if (!summary) return null;
+  const others = records.filter((item) => item.endsAt !== current.endsAt);
+  return { count: records.length, average: summary.average, isBest: others.every((item) => current.score > item.score) };
+}

@@ -6,7 +6,7 @@ Panduan untuk siapa pun (manusia atau AI) yang mengerjakan repo ini. Status: **d
 
 ## 1. Proyek
 
-Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini baru SKB untuk Penata Kelola Informatika SPBE Ahli Pertama; SKD menyusul. Terbuka untuk siapa saja yang membutuhkan (diubah 2026-12-11; sebelumnya hanya untuk penulis dan teman-temannya). Ada sisi peserta (tanpa akun) dan sisi admin. Hanya admin yang bisa menambah, mengubah, menghapus, dan memverifikasi data.
+Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini SKB untuk Pranata Komputer Ahli Pertama dan SKD (latihan TWK dan TIU) bisa dikerjakan; TKP dan tryout SKD tampil bertanda "Segera" (diubah 2026-12-16; sebelumnya SKD seluruhnya "Segera", dan sebelum 2026-12-14 jabatannya Penata Kelola Informatika SPBE). Terbuka untuk siapa saja yang membutuhkan (diubah 2026-12-11; sebelumnya hanya untuk penulis dan teman-temannya). Ada sisi peserta (tanpa akun) dan sisi admin. Hanya admin yang bisa menambah, mengubah, menghapus, dan memverifikasi data.
 
 ## 2. Stack
 
@@ -27,14 +27,15 @@ Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 
 ```
 src/app/     halaman dan layout (App Router); alias impor `@/*` menunjuk ke `src/*`
-src/app/latihan/    halaman latihan peserta (pilih jumlah, kerjakan, skor)
-src/app/tryout/     halaman tryout (pembuka, kerjakan berwaktu, hasil, pembahasan)
+src/app/latihan/    halaman latihan peserta (pilih topik, pilih jumlah, kerjakan, skor)
+src/app/tryout/     pilih jenis tes; `[tes]/` berisi tryout (pembuka, kerjakan berwaktu, hasil, pembahasan)
 src/app/admin/      halaman admin; `(panel)/` berisi halaman yang butuh login admin
 src/components/ui/  komponen shadcn/ui
-src/components/quiz/ komponen layar soal; `home/` komponen beranda
+src/components/quiz/ komponen layar soal; `home/` komponen beranda; langsung di `components/` potongan lintas halaman
 src/lib/     kode bersama: sesi dan hak admin, klien Supabase, pemeriksa soal (`questions/`), logika layar soal (`quiz/`) dan tryout (`tryout/`)
 src/proxy.ts mengalihkan `/admin` ke halaman login bila belum masuk
 public/      aset statis
+belajar/     catatan pribadi persiapan CPNS; isinya tidak masuk git
 docs/        aturan soal dan sumber materi
 docs/superpowers/   rancangan (specs) dan rencana pengerjaan (plans)
 supabase/    konfigurasi lokal (config.jsonc), migrasi, soal contoh (seed.sql), uji database (tests)
@@ -78,6 +79,7 @@ Variabel lingkungan ada di `.env.local` (contohnya `.env.example`): `NEXT_PUBLIC
 - `docs/soal-rules.md`: aturan soal, mode, status soal, dan daftar topik.
 - `DESIGN.md`: aturan tampilan. Aturannya boleh diubah hanya bila ada manfaat yang jelas dan alasannya dicatat di file itu.
 - `docs/sumber.md`: sumber materi. Soal sebaiknya merujuk ke salah satu sumber di sini.
+- `docs/format-impor-soal.md`: format JSON impor soal, untuk siapa pun yang membuatkan soal.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

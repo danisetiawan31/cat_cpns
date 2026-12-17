@@ -4,6 +4,7 @@ import { ListIcon } from "lucide-react";
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { PANEL_MAX, PANEL_MIN, clampPanelWidth, readPanelPrefs, type PanelPrefs } from "@/lib/quiz/panel";
@@ -54,22 +55,31 @@ type Props = {
   openLabel: string;
 };
 
-const OpenListContext = createContext<{ label: string; open: () => void } | null>(null);
+const ListContext = createContext<{ label: string; open: () => void; docked: boolean } | null>(null);
 
-/** Petunjuk tombol keyboard di bawah baris tombol; hanya di layar lebar. */
+/** true bila daftar soal tampil di samping soal. */
+export function useListDocked() {
+  return useContext(ListContext)?.docked ?? false;
+}
+
+/** Petunjuk tombol keyboard di dalam baris tombol; hanya bila barisnya cukup lebar. */
 export function KeyboardHint({ children }: { children: ReactNode }) {
-  return <p className="text-xs text-muted-foreground max-md:hidden">Keyboard: {children}</p>;
+  return <p className="mr-1.5 ml-auto hidden items-center gap-1.5 text-xs text-slate-600 @3xl:flex">{children}</p>;
+}
+
+export function Key({ children }: { children: ReactNode }) {
+  return <Kbd className="border border-b-2 border-slate-300 bg-background font-bold text-foreground">{children}</Kbd>;
 }
 
 /** Baris tombol di bawah soal. Di HP menempel di dasar layar, lengkap dengan tombol daftar soal. */
 export function QuizActions({ children }: { children: ReactNode }) {
-  const list = useContext(OpenListContext);
+  const list = useContext(ListContext);
 
   return (
     <div className="flex flex-wrap gap-2.5 md:*:h-10 max-sm:sticky max-sm:mt-auto max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:-mb-6 max-sm:gap-2 max-sm:border-t max-sm:bg-background max-sm:px-4 max-sm:py-3">
       {children}
       {list && (
-        <Button variant="outline" className="size-11 px-0 sm:hidden" aria-label={list.label} onClick={list.open}>
+        <Button variant="outline" className="size-11 rounded-full px-0 sm:hidden" aria-label={list.label} onClick={list.open}>
           <ListIcon />
         </Button>
       )}
@@ -93,18 +103,18 @@ export function QuizLayout({ topBar, children, panel, openLabel }: Props) {
   const openList = () => (desktop ? savePrefs({ ...prefs, open: true }) : setSheetOpen(true));
 
   return (
-    <OpenListContext value={{ label: openLabel, open: openList }}>
+    <ListContext value={{ label: openLabel, open: openList, docked }}>
       <div className="flex h-dvh flex-col">
         {topBar}
         <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 border-t-0">
           <ResizablePanel id="soal">
             <main className="h-full overflow-y-auto bg-muted">
-              <div className="mx-auto flex w-full max-w-206 flex-col gap-4 px-4 py-6 max-sm:min-h-full md:px-6 md:py-7">
+              <div className="@container mx-auto flex w-full max-w-206 flex-col gap-3 px-4 py-4 max-sm:min-h-full md:px-6">
                 {(desktop === false || (desktop && !prefs.open)) && (
                   <Button
                     variant="outline"
                     // Di HP tombolnya ada di baris bawah, dekat jempol.
-                    className="self-end max-sm:hidden"
+                    className="self-end rounded-full max-sm:hidden"
                     onClick={openList}
                   >
                     <ListIcon /> {openLabel}
@@ -138,7 +148,7 @@ export function QuizLayout({ topBar, children, panel, openLabel }: Props) {
           </Sheet>
         )}
       </div>
-    </OpenListContext>
+    </ListContext>
   );
 }
 
@@ -158,7 +168,7 @@ function DockedPanel({ prefs, children }: { prefs: PanelPrefs; children: ReactNo
         if (previous) savePrefs({ open: true, width: clampPanelWidth(size.inPixels) });
       }}
     >
-      <aside aria-label="Daftar soal" className="h-full bg-background">
+      <aside aria-label="Daftar soal" className="h-full bg-muted">
         {children}
       </aside>
     </ResizablePanel>

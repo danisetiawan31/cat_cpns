@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
@@ -8,19 +9,20 @@ import { ExplanationBox } from "@/components/quiz/explanation-box";
 import { NumberPanel } from "@/components/quiz/number-panel";
 import { OptionList } from "@/components/quiz/option-list";
 import { QuestionView } from "@/components/quiz/question-view";
-import { KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
+import { Key, KeyboardHint, QuizActions, QuizLayout } from "@/components/quiz/quiz-layout";
 import { QuizTopBar } from "@/components/quiz/top-bar";
 import { useQuizKeys } from "@/components/quiz/use-quiz-keys";
 import { Button } from "@/components/ui/button";
+import type { TestTypeCode } from "@/lib/config";
 import type { PublicQuestion } from "@/lib/practice/types";
-import { cellState, summarize, type Entry } from "@/lib/quiz/session";
+import { cellState, type Entry } from "@/lib/quiz/session";
 import { checkAnswer } from "./actions";
 import { PracticeSummary } from "./practice-summary";
 
-type Props = { title: string; questions: PublicQuestion[]; correctScore: number };
+type Props = { code: string; testType: TestTypeCode; title: string; questions: PublicQuestion[]; correctScore: number };
 
 // Jawaban hanya hidup di komponen ini; tidak ada yang disimpan di database.
-export function PracticeSession({ title, questions, correctScore }: Props) {
+export function PracticeSession({ code, testType, title, questions, correctScore }: Props) {
   const router = useRouter();
   const [entries, setEntries] = useState<Entry[]>(() =>
     questions.map(() => ({ choice: null, doubt: false, result: null })),
@@ -94,14 +96,15 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
   if (finished) {
     return (
       <PracticeSummary
+        code={code}
+        testType={testType}
         title={title}
-        {...summarize(entries, correctScore)}
-        checked={checked}
+        questions={questions}
+        entries={entries}
         correctScore={correctScore}
         restarting={restarting}
-        onBack={() => {
-          const unchecked = entries.findIndex((item) => !item.result);
-          go(unchecked === -1 ? 0 : unchecked);
+        onOpen={(index) => {
+          go(index);
           setFinished(false);
         }}
         // Server mengirim soal acak yang baru dengan kunci sesi baru.
@@ -115,7 +118,7 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
       openLabel={`Daftar soal (${checked}/${questions.length})`}
       topBar={
         <QuizTopBar
-          exitHref="/"
+          exitHref="/latihan"
           // Di HP hanya nama topik, supaya tidak terpotong.
           title={
             <>
@@ -148,32 +151,52 @@ export function PracticeSession({ title, questions, correctScore }: Props) {
           number={current + 1}
           total={questions.length}
           question={question}
+          topic={{ code, name: title }}
+          marked={entry.doubt}
           actions={
-            <>
-              <QuizActions>
-                {/* Di HP: tombol utama selebar layar di baris bawah. */}
-                <Button variant="outline" disabled={current === 0} onClick={() => go(current - 1)} className="max-sm:flex-1">
-                  Sebelumnya
+            <QuizActions>
+              {/* Di HP: tombol utama selebar layar di baris bawah. */}
+              <Button
+                variant="outline"
+                disabled={current === 0}
+                onClick={() => go(current - 1)}
+                className="rounded-full px-4.5 font-semibold max-sm:flex-1"
+              >
+                <ArrowLeftIcon aria-hidden />
+                Sebelumnya
+              </Button>
+              <DoubtButton checked={entry.doubt} onToggle={() => update(current, { doubt: !entry.doubt })} />
+              <KeyboardHint>
+                <Key>A</Key>–<Key>{question.options.at(-1)?.letter}</Key> memilih, <Key>Enter</Key>{" "}
+                {entry.result ? "lanjut" : "periksa"}
+              </KeyboardHint>
+              {entry.result ? (
+                <Button
+                  variant="cta"
+                  className="ml-auto min-w-37 rounded-full font-bold max-sm:order-last max-sm:w-full @3xl:ml-0"
+                  onClick={next}
+                >
+                  {last ? "Lihat hasil" : "Lanjut"}
+                  <ArrowRightIcon aria-hidden />
                 </Button>
-                <DoubtButton checked={entry.doubt} onToggle={() => update(current, { doubt: !entry.doubt })} />
-                {entry.result ? (
-                  <Button className="ml-auto min-w-30 max-sm:order-last max-sm:w-full" onClick={next}>
-                    {last ? "Lihat hasil" : "Lanjut"}
+              ) : (
+                // Di HP keduanya satu baris sendiri.
+                <div className="ml-auto flex gap-2 max-sm:order-last max-sm:w-full @3xl:ml-0">
+                  {/* Boleh pindah tanpa menjawab; soalnya tetap tercatat belum diperiksa. */}
+                  <Button variant="ghost" className="rounded-full md:h-10" disabled={checking !== null} onClick={next}>
+                    Lewati
                   </Button>
-                ) : (
                   <Button
-                    className="ml-auto min-w-30 max-sm:order-last max-sm:w-full"
+                    variant="cta"
+                    className="min-w-37 rounded-full font-bold max-sm:flex-1 md:h-10"
                     disabled={!entry.choice || checking !== null}
                     onClick={() => void check()}
                   >
                     {checking === current ? "Memeriksa..." : "Periksa jawaban"}
                   </Button>
-                )}
-              </QuizActions>
-              <KeyboardHint>
-                tekan A sampai {question.options.at(-1)?.letter} untuk memilih, Enter untuk periksa atau lanjut.
-              </KeyboardHint>
-            </>
+                </div>
+              )}
+            </QuizActions>
           }
         >
           <OptionList

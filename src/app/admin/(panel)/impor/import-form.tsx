@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { ImportResult } from "@/lib/questions/import";
+import { checkImageFile } from "@/lib/questions/image-file";
+import { attachImageUrls, type ImportResult } from "@/lib/questions/import";
 import { isTooLarge, TOO_LARGE_MESSAGE } from "@/lib/questions/size";
+import { uploadImage } from "../soal/upload-image";
 import { previewImport, saveImport } from "./actions";
 
 // children: bantuan format file, tampil di bawah kolom isian.
@@ -14,6 +16,9 @@ export function ImportForm({ children }: { children?: ReactNode }) {
   const [text, setText] = useState("");
   const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Gambar yang dipilih menurut namanya; diunggah hanya bila dipakai soal yang lolos, saat disimpan.
+  const [images, setImages] = useState<Map<string, File>>(new Map());
+  const [progress, setProgress] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   // Next.js mempertahankan isian saat pindah halaman. Setelah tersimpan,
@@ -26,12 +31,16 @@ export function ImportForm({ children }: { children?: ReactNode }) {
       setText("");
       setResult(null);
       setError(null);
+      setImages(new Map());
     },
     [],
   );
 
   const ready = result?.rows.filter((row) => row.question).length ?? 0;
   const skipped = (result?.rows.length ?? 0) - ready;
+  // Nama gambar yang dipakai soal yang lolos, tanpa kembar.
+  const usedImages = [...new Set(result?.rows.flatMap((row) => (row.question ? row.images : [])))];
+  const unusedImages = images.size - usedImages.filter((name) => images.has(name)).length;
 
   function change(value: string) {
     setText(value);
@@ -39,13 +48,13 @@ export function ImportForm({ children }: { children?: ReactNode }) {
     setError(null);
   }
 
-  function check(value: string) {
+  function check(value: string, files: Map<string, File> = images) {
     if (isTooLarge(value)) {
       setError(TOO_LARGE_MESSAGE);
       return;
     }
     startTransition(async () => {
-      const preview = await previewImport(value);
+      const preview = await previewImport(value, [...files.keys()]);
       setResult(preview);
       setError(preview.error);
     });
@@ -53,14 +62,46 @@ export function ImportForm({ children }: { children?: ReactNode }) {
 
   function save() {
     startTransition(async () => {
+      // Gambar diunggah lebih dulu; satu yang gagal membatalkan penyimpanan seluruh soal.
+      const urls = new Map<string, string>();
+      for (const [index, name] of usedImages.entries()) {
+        setProgress(`Mengunggah gambar ${index + 1} dari ${usedImages.length}…`);
+        try {
+          urls.set(name, await uploadImage(images.get(name)!));
+        } catch (caught) {
+          setProgress(null);
+          setError(`${name}: ${caught instanceof Error ? caught.message : "gagal diunggah"}. Tidak ada soal yang disimpan.`);
+          return;
+        }
+      }
+      setProgress(null);
+
       saved.current = true;
       // Bila berhasil, server langsung mengalihkan ke daftar draf.
-      const outcome = await saveImport(text);
+      const outcome = await saveImport(attachImageUrls(text, urls));
       if (outcome?.error) {
         saved.current = false;
         setError(outcome.error);
       }
     });
+  }
+
+  function pickImages(event: ChangeEvent<HTMLInputElement>) {
+    const chosen = [...(event.target.files ?? [])];
+    event.target.value = "";
+    if (chosen.length === 0) return;
+
+    const files = new Map<string, File>();
+    const rejected: string[] = [];
+    for (const file of chosen) {
+      const problem = checkImageFile(file);
+      if (problem) rejected.push(`${file.name}: ${problem}`);
+      else files.set(file.name, file);
+    }
+    setImages(files);
+    setResult(null);
+    setError(rejected.length ? rejected.join(" ") : null);
+    if (text.trim() && !rejected.length) check(text, files);
   }
 
   async function pickFile(event: ChangeEvent<HTMLInputElement>) {
@@ -79,6 +120,18 @@ export function ImportForm({ children }: { children?: ReactNode }) {
         <div className="flex flex-col gap-2">
           <Label htmlFor="file">Pilih file .json</Label>
           <Input id="file" type="file" accept=".json,application/json" onChange={pickFile} disabled={pending} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="images">Gambar soal (boleh kosong; pilih semua sekaligus)</Label>
+          <Input
+            id="images"
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            onChange={pickImages}
+            disabled={pending}
+          />
+          {images.size > 0 && <p className="text-sm text-muted-foreground">{images.size} gambar dipilih.</p>}
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="json">Atau tempel isinya di sini</Label>
@@ -108,8 +161,12 @@ export function ImportForm({ children }: { children?: ReactNode }) {
           <p className="text-lg font-bold">
             {ready} soal siap, {skipped} dilewati
           </p>
+          {usedImages.length > 0 && <p className="text-sm text-muted-foreground">{usedImages.length} gambar akan diunggah.</p>}
+          {unusedImages > 0 && (
+            <p className="text-sm text-muted-foreground">{unusedImages} gambar yang dipilih tidak dipakai soal mana pun.</p>
+          )}
           <Button size="lg" onClick={save} disabled={pending || ready === 0}>
-            Simpan {ready} soal sebagai draf
+            {progress ?? `Simpan ${ready} soal sebagai draf`}
           </Button>
           <ul className="flex flex-col gap-2">
             {result.rows.map((row) => (
@@ -122,6 +179,9 @@ export function ImportForm({ children }: { children?: ReactNode }) {
                 </p>
                 {row.reason && <p className="text-sm text-destructive">Dilewati: {row.reason}</p>}
                 {row.note && <p className="text-sm text-muted-foreground">{row.note}</p>}
+                {row.question && row.images.length > 0 && (
+                  <p className="text-sm text-muted-foreground">{row.images.length} gambar</p>
+                )}
               </li>
             ))}
           </ul>

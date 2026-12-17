@@ -1,27 +1,24 @@
 import "server-only";
-import { DEFAULT_TEST_TYPE } from "@/lib/config";
+import { cache } from "react";
+import type { TestTypeCode } from "@/lib/config";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isUuid, shuffle, toPublicQuestion } from "./select";
-import type { AnswerResult, HomeData, PublicQuestion, Topic } from "./types";
+import type { AnswerResult, HomeData, PublicQuestion, Scoring, TestOutline, Topic } from "./types";
 
 // Semua pembacaan di file ini dibatasi ke soal berstatus 'verified'.
 
-export async function getHomeData(): Promise<HomeData> {
+export const getHomeData = cache(async (testType: TestTypeCode): Promise<HomeData> => {
   const supabase = await createServiceClient();
-  const [testType, topics] = await Promise.all([
-    supabase
-      .from("test_types")
-      .select("question_count, duration_minutes, correct_score")
-      .eq("code", DEFAULT_TEST_TYPE)
-      .single(),
+  const [rules, topics] = await Promise.all([
+    supabase.from("test_types").select("question_count, duration_minutes, correct_score").eq("code", testType).single(),
     supabase
       .from("topics")
-      .select("code, name, category")
-      .eq("test_type_code", DEFAULT_TEST_TYPE)
+      .select("code, name, category, section_code")
+      .eq("test_type_code", testType)
       .order("category")
       .order("code"),
   ]);
-  if (testType.error) throw new Error(`Gagal membaca jenis tes: ${testType.error.message}`);
+  if (rules.error) throw new Error(`Gagal membaca jenis tes: ${rules.error.message}`);
   if (topics.error) throw new Error(`Gagal membaca topik: ${topics.error.message}`);
 
   const counted = await Promise.all(
@@ -29,66 +26,130 @@ export async function getHomeData(): Promise<HomeData> {
       code: topic.code,
       name: topic.name,
       category: topic.category as Topic["category"],
-      available: await countQuestions(supabase, topic.code),
+      available: await countQuestions(supabase, [topic.code]),
+      sectionCode: topic.section_code,
     })),
   );
 
   return {
     testType: {
-      questionCount: testType.data.question_count,
-      durationMinutes: testType.data.duration_minutes,
-      correctScore: testType.data.correct_score,
+      questionCount: rules.data.question_count,
+      durationMinutes: rules.data.duration_minutes,
+      correctScore: rules.data.correct_score,
     },
     topics: counted,
   };
-}
+});
 
-/** Satu topik untuk halaman latihan; null bila kodenya tidak dikenal. */
-export async function getPracticeTopic(code: string): Promise<{ topic: Topic; correctScore: number } | null> {
+/** Aturan tes beserta subtesnya, urut menurut `position`; subtesnya kosong untuk jenis tes tanpa subtes. */
+export const getTestOutline = cache(async (testType: TestTypeCode): Promise<TestOutline> => {
   const supabase = await createServiceClient();
-  const [topic, testType] = await Promise.all([
+  const [rules, sections] = await Promise.all([
+    supabase.from("test_types").select("question_count, duration_minutes, correct_score").eq("code", testType).single(),
     supabase
-      .from("topics")
-      .select("code, name, category")
-      .eq("test_type_code", DEFAULT_TEST_TYPE)
-      .eq("code", code)
-      .maybeSingle(),
-    supabase.from("test_types").select("correct_score").eq("code", DEFAULT_TEST_TYPE).single(),
+      .from("sections")
+      .select("code, name, question_count, passing_score, scoring")
+      .eq("test_type_code", testType)
+      .order("position"),
   ]);
-  if (topic.error) throw new Error(`Gagal membaca topik: ${topic.error.message}`);
-  if (testType.error) throw new Error(`Gagal membaca jenis tes: ${testType.error.message}`);
-  if (!topic.data) return null;
+  if (rules.error) throw new Error(`Gagal membaca jenis tes: ${rules.error.message}`);
+  if (sections.error) throw new Error(`Gagal membaca subtes: ${sections.error.message}`);
 
   return {
+    questionCount: rules.data.question_count,
+    durationMinutes: rules.data.duration_minutes,
+    maxScore: rules.data.question_count * rules.data.correct_score,
+    sections: sections.data.map((section) => ({
+      code: section.code,
+      name: section.name,
+      questionCount: section.question_count,
+      passingScore: section.passing_score,
+      scoring: section.scoring as Scoring,
+    })),
+  };
+});
+
+type Supabase = Awaited<ReturnType<typeof createServiceClient>>;
+
+/** Yang bisa dilatih: satu topik, atau satu subtes (`section`) yang soalnya dicampur dari semua topiknya. */
+export type PracticeTarget = { topic: Topic; testType: TestTypeCode; correctScore: number; scope: "topic" | "section" };
+
+/**
+ * Target halaman latihan menurut kodenya; null bila kodenya tidak dikenal.
+ * Kode topik (I01) dan kode subtes (TIU) tidak pernah sama, dan kode topik unik di semua jenis tes.
+ */
+export async function getPracticeTopic(code: string): Promise<PracticeTarget | null> {
+  const supabase = await createServiceClient();
+  const [topic, section] = await Promise.all([
+    supabase.from("topics").select("code, name, category, test_type_code, section_code").eq("code", code).maybeSingle(),
+    supabase.from("sections").select("code, name, test_type_code").eq("code", code).maybeSingle(),
+  ]);
+  if (topic.error) throw new Error(`Gagal membaca topik: ${topic.error.message}`);
+  if (section.error) throw new Error(`Gagal membaca subtes: ${section.error.message}`);
+
+  if (topic.data) {
+    const testType = topic.data.test_type_code as TestTypeCode;
+    return {
+      topic: {
+        code: topic.data.code,
+        name: topic.data.name,
+        category: topic.data.category as Topic["category"],
+        available: await countQuestions(supabase, [topic.data.code]),
+        sectionCode: topic.data.section_code,
+      },
+      testType,
+      correctScore: await getCorrectScore(supabase, testType),
+      scope: "topic",
+    };
+  }
+
+  if (!section.data) return null;
+  const testType = section.data.test_type_code as TestTypeCode;
+  return {
     topic: {
-      code: topic.data.code,
-      name: topic.data.name,
-      category: topic.data.category as Topic["category"],
-      available: await countQuestions(supabase, topic.data.code),
+      code: section.data.code,
+      name: section.data.name,
+      category: "core",
+      available: await countQuestions(supabase, await topicCodesOf(supabase, section.data.code)),
+      sectionCode: section.data.code,
     },
-    correctScore: testType.data.correct_score,
+    testType,
+    correctScore: await getCorrectScore(supabase, testType),
+    scope: "section",
   };
 }
 
-async function countQuestions(supabase: Awaited<ReturnType<typeof createServiceClient>>, topicCode: string) {
+async function getCorrectScore(supabase: Supabase, testType: TestTypeCode) {
+  const rules = await supabase.from("test_types").select("correct_score").eq("code", testType).single();
+  if (rules.error) throw new Error(`Gagal membaca jenis tes: ${rules.error.message}`);
+  return rules.data.correct_score;
+}
+
+/** Kode topik yang soalnya ikut dilatih: semua topik subtes bila `code` kode subtes, selain itu `code` sendiri. */
+async function topicCodesOf(supabase: Supabase, code: string): Promise<string[]> {
+  const { data, error } = await supabase.from("topics").select("code").eq("section_code", code);
+  if (error) throw new Error(`Gagal membaca topik subtes: ${error.message}`);
+  return data.length > 0 ? data.map((topic) => topic.code) : [code];
+}
+
+async function countQuestions(supabase: Supabase, topicCodes: string[]) {
   const { count, error } = await supabase
     .from("questions")
     .select("id", { count: "exact", head: true })
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
-    .eq("topic_code", topicCode)
+    .in("topic_code", topicCodes)
     .eq("status", "verified");
   if (error) throw new Error(`Gagal menghitung soal: ${error.message}`);
   return count ?? 0;
 }
 
-export async function getPracticeQuestions(topicCode: string, count: number): Promise<PublicQuestion[]> {
+/** Soal acak untuk latihan; `code` boleh kode topik atau kode subtes. */
+export async function getPracticeQuestions(code: string, count: number): Promise<PublicQuestion[]> {
   const supabase = await createServiceClient();
   // answer_key dan explanation sengaja tidak diambil.
   const { data, error } = await supabase
     .from("questions")
     .select("id, body, image_url, options")
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
-    .eq("topic_code", topicCode)
+    .in("topic_code", await topicCodesOf(supabase, code))
     .eq("status", "verified");
   if (error) throw new Error(`Gagal membaca soal: ${error.message}`);
 
@@ -103,7 +164,6 @@ export async function findAnswer(questionId: string): Promise<AnswerResult | nul
     .from("questions")
     .select("answer_key, explanation, source_detail, sources(name)")
     .eq("id", questionId)
-    .eq("test_type_code", DEFAULT_TEST_TYPE)
     .eq("status", "verified")
     .maybeSingle();
   if (error) throw new Error(`Gagal membaca jawaban: ${error.message}`);

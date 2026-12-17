@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import type { TestTypeCode } from "@/lib/config";
 import type { ReviewFilter } from "@/lib/tryout/attempt";
 import { RESULT_HASH, REVIEW_HASH, tryoutScreen } from "@/lib/tryout/screen";
 import { useAttempt } from "./attempt-store";
@@ -13,8 +14,8 @@ import { TryoutSession } from "./tryout-session";
 import { backToResult, showHash, useHash } from "./use-hash";
 
 // Menentukan layar dari tryout yang tersimpan dan alamat yang sedang dibuka.
-export function TryoutApp({ info }: { info: TryoutInfo }) {
-  const attempt = useAttempt();
+export function TryoutApp({ testType, info }: { testType: TestTypeCode; info: TryoutInfo }) {
+  const attempt = useAttempt(testType);
   const hash = useHash();
   const [review, setReview] = useState<{ filter: ReviewFilter; index?: number }>({ filter: "all" });
   const screen = attempt === undefined ? null : tryoutScreen(attempt, hash);
@@ -27,8 +28,8 @@ export function TryoutApp({ info }: { info: TryoutInfo }) {
   }, [ungraded]);
 
   if (attempt === undefined) return <Loading />;
-  if (!attempt || screen === "intro") return <TryoutIntro info={info} last={attempt} />;
-  if (screen === "session") return <TryoutSession attempt={attempt} />;
+  if (!attempt || screen === "intro") return <TryoutIntro testType={testType} info={info} last={attempt} />;
+  if (screen === "session") return <TryoutSession testType={testType} attempt={attempt} />;
   if (screen === "review" && attempt.results) {
     return (
       <TryoutReview
@@ -42,6 +43,7 @@ export function TryoutApp({ info }: { info: TryoutInfo }) {
   }
   return (
     <TryoutResult
+      testType={testType}
       attempt={attempt}
       onReview={(filter, index) => {
         setReview({ filter, index });

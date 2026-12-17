@@ -1,6 +1,6 @@
 # Aturan Soal dan Tryout
 
-Acuan untuk semua soal, mode latihan, dan tryout di web ini. Web ini dirancang untuk lebih dari satu jenis tes CAT. Saat ini hanya SKB yang diisi; SKD menyusul. Aturan bertanda **[resmi]** diambil dari pengumuman seleksi dan peraturan BKN. Aturan bertanda **[usulan]** adalah keputusan proyek ini dan boleh diubah.
+Acuan untuk semua soal, mode latihan, dan tryout di web ini. Web ini dirancang untuk lebih dari satu jenis tes CAT. Saat ini SKB dan SKD (TWK dan TIU) bisa diisi dan dilatih; TKP dan tryout SKD tampil bertanda "Segera". Aturan bertanda **[resmi]** diambil dari pengumuman seleksi dan peraturan BKN. Aturan bertanda **[usulan]** adalah keputusan proyek ini dan boleh diubah.
 
 ## 1. Jenis tes dan aturannya
 
@@ -16,7 +16,14 @@ Rujukan: pengumuman seleksi Kementerian Hukum nomor SEK.2-KP.02.01-326; Peratura
 
 ### SKD
 
-Belum diisi. SKD (Seleksi Kompetensi Dasar: TWK, TIU, TKP) dikerjakan setelah SKB. Aturannya berbeda dari SKB, antara lain cara menilai soal TKP, jadi semua angka dan aturannya harus diambil dari sumber resmi dulu sebelum ditulis di sini.
+Latihan TWK dan TIU sudah bisa dikerjakan. TKP dan tryout SKD belum, dan tampil bertanda "Segera" (TKP menunggu nilai per opsi). Angka di bawah disimpan di database (`test_types` dan `sections`), bukan di `src/lib/config.ts`.
+
+- **[resmi]** Jumlah soal 110 (TWK 30, TIU 35, TKP 45), waktu 100 menit.
+- **[resmi]** TWK dan TIU: jawaban benar bernilai 5, salah atau kosong 0. TKP: tiap opsi bernilai 1 sampai 5, kosong 0.
+- **[resmi]** Nilai maksimal 550.
+- **[resmi]** Nilai ambang batas formasi umum: TWK 65, TIU 80, TKP 166.
+
+Rujukan: Kepmenpanrb 674/2026 (`docs/sumber.md`).
 
 ## 2. Format soal
 
@@ -24,17 +31,16 @@ Field setiap soal (wajib kecuali yang ditandai boleh kosong):
 
 | Field | Aturan |
 | --- | --- |
-| jenis tes | skb (saat ini satu-satunya) |
+| jenis tes | skd atau skb; keduanya bisa diisi, kecuali soal TKP yang belum diterima |
 | topik | satu kode topik dari bagian 5, milik jenis tes itu |
-| tingkat | mudah, sedang, atau sulit |
 | teks soal | teks biasa atau markdown |
-| opsi | 4 atau 5 opsi (A–D atau A–E), teks biasa atau markdown |
-| kunci | tepat satu opsi (aturan SKB; jenis tes lain ditentukan saat jenis itu ditambahkan) |
+| opsi | SKD: tepat 5 opsi (A–E) **[usulan]**, mengikuti kebiasaan CAT BKN; Kepmenpanrb 674/2026 tidak menyebut jumlah opsi. SKB: 4 atau 5 opsi **[usulan]**, jumlah resminya belum ditemukan. Teks biasa atau markdown |
+| kunci | tepat satu opsi, berlaku untuk SKB, TWK, dan TIU. TKP (nilai 1 sampai 5 per opsi) belum diterima impor |
 | pembahasan | alasan jawaban benar, ditulis ringkas; dianjurkan, boleh kosong |
 | sumber | rujukan materi di `docs/sumber.md`; dianjurkan, boleh kosong |
 | status | draf atau terverifikasi (bagian 3) |
 
-Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap opsi, disimpan di Supabase Storage dan dirujuk lewat URL.
+Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap opsi, disimpan di bucket `question-images` Supabase Storage (PNG, JPEG, WebP, atau SVG, maksimal 2 MB) dan dirujuk lewat URL. Opsi boleh hanya berisi gambar. Cara mengisinya: form admin atau impor (`docs/format-impor-soal.md`, bagian Gambar).
 
 ## 3. Status soal
 
@@ -47,7 +53,7 @@ Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap 
 | | Latihan | Tryout |
 | --- | --- | --- |
 | Timer | tidak ada | 90 menit, otomatis selesai saat habis |
-| Jumlah soal | bebas, pilih per topik | 100 soal |
+| Jumlah soal | bebas, pilih per topik, atau "Latih semua" satu subtes SKD (soal dicampur dari semua topiknya) | 100 soal; baru bisa dimulai bila soal terverifikasi dari topik inti sudah 100 **[usulan]** |
 | Pembahasan | langsung setelah menjawab **[usulan]** | setelah tryout selesai **[usulan]** |
 | Skor | benar × 5 | benar × 5, maksimal 500 |
 
@@ -57,39 +63,36 @@ Perilaku di layar tryout meniru CAT BKN **[usulan]**: satu soal per layar, kotak
 
 Kunci jawaban tidak dikirim ke peserta sebelum peserta menjawab (mode Latihan) atau sebelum tryout selesai (mode Tryout) **[usulan]**.
 
-## 5. Daftar topik SKB
+## 5. Daftar topik
 
-**Sementara.** Materi pokok SKB resmi 2026 untuk jabatan ini belum ditemukan, dan jabatan ini tidak ada di daftar 2024. Daftar T01 sampai T12 disusun dari struktur Perpres 95/2018 dan peraturan turunannya (`docs/sumber.md`), serta tugas jabatan di Permen PANRB 17/2023. Ini bukan kisi-kisi resmi. Ganti dengan materi pokok resmi begitu terbit; soal yang topiknya berubah perlu ditinjau ulang.
+### SKB
 
-| Kode | Nama topik | Sumber |
+Jabatan: Pranata Komputer Ahli Pertama. Topiknya diambil dari Materi Pokok SKB CAT CPNS 2024 (BKN), jabatan nomor 404 (S6). Materi pokok versi 2026 belum ditemukan, jadi ini bukan kisi-kisi resmi; ganti bila sudah terbit, lalu tinjau ulang soal yang topiknya berubah.
+
+| Kode | Nama topik |
+| --- | --- |
+| P01 | Manajemen layanan TI |
+| P02 | Pengelolaan data |
+| P03 | Manajemen risiko TI |
+| P04 | Infrastruktur TI |
+| P05 | IT Enterprise |
+| P06 | Sistem informasi dan multimedia |
+
+Sumber isi materi untuk tiap topik belum ada selain judulnya.
+
+### SKD
+
+Materi tiap subtes **[resmi]** ada di Kepmenpanrb 674/2026 (S12), butir F.1 (dibaca 2026-12-16): TWK lima materi (nasionalisme, integritas, bela negara, empat konsensus kebangsaan, Bahasa Indonesia); TIU sepuluh materi dalam tiga kelompok (verbal: silogisme, penalaran induktif, analitis; numerik: berhitung, deret angka, perbandingan kuantitatif, soal cerita; figural: serial, analogi, penalaran matriks); TKP enam aspek (pelayanan publik, jejaring kerja, sosial budaya, adaptasi terhadap perkembangan teknologi informasi dan komunikasi, profesionalisme, anti radikalisme).
+
+Tabel di bawah mengikuti daftar resmi itu. Satu-satunya pemecahan adalah pilihan proyek **[usulan]**: "empat konsensus kebangsaan" dibuat empat topik (W04 sampai W07) supaya soal bisa dilatih per konsensus. Akibatnya di tryout porsi empat konsensus lebih besar daripada porsi satu materi resmi.
+
+| Subtes | Kode | Topik |
 | --- | --- | --- |
-| T01 | Dasar hukum, prinsip, dan unsur SPBE | S4 |
-| T02 | Tata kelola SPBE: rencana induk, arsitektur, peta rencana, anggaran, proses bisnis | S4 |
-| T03 | Data dan informasi SPBE, manajemen data, Satu Data Indonesia | S4, S11 |
-| T04 | Infrastruktur SPBE: pusat data nasional, jaringan intra pemerintah, sistem penghubung layanan | S4 |
-| T05 | Aplikasi SPBE: aplikasi umum dan aplikasi khusus, kode sumber terbuka | S4 |
-| T06 | Keamanan SPBE dan manajemen keamanan informasi | S4, S9 |
-| T07 | Layanan SPBE dan manajemen layanan SPBE | S4 |
-| T08 | Manajemen SPBE: risiko, aset TIK, sumber daya manusia, pengetahuan, perubahan | S4, S8 |
-| T09 | Audit TIK SPBE: infrastruktur, aplikasi, keamanan | S4, S10 |
-| T10 | Arsitektur SPBE Nasional: lima unsur, enam domain, referensi arsitektur, inisiatif strategis | S5 |
-| T11 | Jabatan Penata Kelola Informatika SPBE: kedudukan, tugas, jenjang, kegiatan Ahli Pertama (identifikasi dan verifikasi data aplikasi dan infrastruktur SPBE), kualifikasi | S2, S3 |
-| T12 | Penyelenggara, percepatan, serta pemantauan dan evaluasi SPBE | S4 |
+| TWK | W01 sampai W08 | Nasionalisme, Integritas, Bela negara, Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika, Bahasa Indonesia |
+| TIU | I01 sampai I10 | Silogisme, Penalaran induktif, Analitis, Berhitung, Deret angka, Perbandingan kuantitatif, Soal cerita, Serial gambar, Analogi gambar, Penalaran matriks |
+| TKP | K01 sampai K06 | Pelayanan publik, Jejaring kerja, Sosial budaya, Teknologi informasi dan komunikasi, Profesionalisme, Anti radikalisme |
 
-### Topik pembanding
-
-Bukan dari kisi-kisi jabatan ini. Diambil dari materi pokok dua jabatan lain yang mirip di daftar BKN 2024 (S6): Penata Kelola Sistem dan Teknologi Informasi Ahli Pertama (no. 220) dan Pranata Komputer Ahli Pertama (no. 404). Tidak ada bukti topik ini keluar di SKB jabatan ini; dipakai sebagai bahan belajar cadangan. Sumber isi untuk topik ini belum ada selain judulnya.
-
-| Kode | Nama topik | Asal |
-| --- | --- | --- |
-| P01 | Manajemen layanan TI | no. 220 dan 404 |
-| P02 | Pengelolaan data dan informasi | no. 220 dan 404 |
-| P03 | Manajemen risiko TI | no. 220 dan 404 |
-| P04 | Infrastruktur TI dan komputasi awan | no. 220 dan 404 |
-| P05 | IT Enterprise dan arsitektur enterprise | no. 220 dan 404 |
-| P06 | Sistem informasi dan multimedia | no. 404 |
-| P07 | Keamanan siber | no. 220 |
-| P08 | Audit TI dan pengendalian internal | no. 220 |
+Topik figural (I08 sampai I10) memakai soal bergambar (lihat bagian 2). Topik TKP belum bisa diisi karena nilai per opsi belum didukung.
 
 ## 6. Aturan konten
 
