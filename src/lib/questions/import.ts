@@ -5,10 +5,14 @@ import type { TestTypeCode } from "@/lib/config";
 
 export type AnswerKey = "A" | "B" | "C" | "D" | "E";
 
+/** Opsi bergambar: teks boleh kosong bila ada gambar. */
+export type OptionInput = { text: string; image_url?: string };
+
 export type QuestionInput = {
   topic_code: string;
   body: string;
-  options: { text: string }[];
+  image_url: string | null;
+  options: OptionInput[];
   answer_key: AnswerKey;
   explanation: string | null;
   source_code: string | null;
@@ -25,6 +29,8 @@ export type ImportContext = {
   closedTopics: Set<string>;
   sourceCodes: Set<string>;
   existingBodies: Set<string>;
+  /** Awalan alamat gambar yang sah: bucket gambar soal di proyek ini. */
+  imageBase: string;
 };
 
 export type Checked =
@@ -55,6 +61,17 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const BAD_IMAGE = "Alamat gambar harus dari penyimpanan gambar soal";
+
+/** Kosong menjadi null; selain alamat bucket gambar soal ditolak (undefined). */
+function imageUrl(value: unknown, base: string): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") return undefined;
+  const url = value.trim();
+  if (!url) return null;
+  return url.startsWith(base) ? url : undefined;
+}
+
 // Kode boleh ditulis huruf kecil ("t01").
 function findCode(value: string, codes: { has(code: string): boolean }): string | null {
   if (codes.has(value)) return value;
@@ -69,13 +86,20 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   const body = text(raw.body);
   if (!body) return reject("Pertanyaannya kosong");
 
+  const questionImage = imageUrl(raw.image_url, context.imageBase);
+  if (questionImage === undefined) return reject(BAD_IMAGE);
+
   if (!Array.isArray(raw.options) || raw.options.length < 4 || raw.options.length > 5) {
     return reject("Opsi harus 4 atau 5");
   }
-  const options = raw.options.map((option: unknown) => ({
-    text: text(isRecord(option) ? option.text : option),
-  }));
-  if (options.some((option) => !option.text)) return reject("Ada opsi yang kosong");
+  const options: OptionInput[] = [];
+  for (const option of raw.options as unknown[]) {
+    const optionImage = imageUrl(isRecord(option) ? option.image_url : null, context.imageBase);
+    if (optionImage === undefined) return reject(BAD_IMAGE);
+    const optionText = text(isRecord(option) ? option.text : option);
+    if (!optionText && !optionImage) return reject("Ada opsi yang kosong");
+    options.push(optionImage ? { text: optionText, image_url: optionImage } : { text: optionText });
+  }
 
   const topicText = text(raw.topic_code);
   if (!topicText) return reject("Topik tidak diisi");
@@ -105,6 +129,7 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
       test_type_code: testType,
       topic_code: topic,
       body,
+      image_url: questionImage,
       options,
       answer_key: answerKey,
       explanation: text(raw.explanation) || null,

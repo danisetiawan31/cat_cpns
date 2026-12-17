@@ -1,5 +1,6 @@
 import type { TestTypeCode } from "@/lib/config";
 import type { createClient } from "@/lib/supabase/server";
+import { imageBaseUrl } from "./images";
 import type { ImportContext } from "./import";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -49,5 +50,6 @@ export async function loadImportContext(supabase: Supabase): Promise<ImportConte
     closedTopics: new Set(topics.filter((row) => row.closed).map((row) => row.code)),
     sourceCodes: new Set(sources.data.map((row) => row.code)),
     existingBodies,
+    imageBase: imageBaseUrl(),
   };
 }

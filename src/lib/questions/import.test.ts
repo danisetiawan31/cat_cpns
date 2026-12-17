@@ -6,7 +6,9 @@ const context = {
   closedTopics: new Set(["K01"]),
   sourceCodes: new Set(["S4"]),
   existingBodies: new Set(["Sudah ada?"]),
+  imageBase: "https://x.test/storage/v1/object/public/question-images/",
 };
+const IMG = "https://x.test/storage/v1/object/public/question-images/";
 const soal = (patch: object = {}) => ({
   topic_code: "T01",
   body: "Apa itu SLA?",
@@ -21,6 +23,7 @@ test("soal minimal diterima dengan nilai bawaan", () => {
     test_type_code: "skb",
     topic_code: "T01",
     body: "Apa itu SLA?",
+    image_url: null,
     answer_key: "A",
     options: [{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }],
     explanation: null,
@@ -114,4 +117,32 @@ test("soal yang ditolak itu tidak menghalangi soal lain", () => {
   // Soal SKD wajib 5 opsi.
   const twk = soal({ topic_code: "W01", options: ["a", "b", "c", "d", "e"] });
   expect(run([tkp, twk]).rows.map((r) => r.question !== null)).toEqual([false, true]);
+});
+
+test("gambar soal diterima bila dari penyimpanan proyek", () => {
+  expect(run([soal({ image_url: ` ${IMG}a.png ` })]).rows[0].question).toMatchObject({ image_url: `${IMG}a.png` });
+  expect(run([soal({ image_url: "  " })]).rows[0].question).toMatchObject({ image_url: null });
+});
+
+test("gambar dari alamat lain atau bukan teks ditolak", () => {
+  expect(run([soal({ image_url: "https://lain.test/a.png" })]).rows[0].reason).toBe("Alamat gambar harus dari penyimpanan gambar soal");
+  expect(run([soal({ image_url: 5 })]).rows[0].reason).toBe("Alamat gambar harus dari penyimpanan gambar soal");
+});
+
+test("opsi boleh hanya gambar; teks dan gambar sama-sama kosong ditolak", () => {
+  const onlyImage = (name: string) => ({ image_url: `${IMG}${name}.svg` });
+  const question = run([soal({ options: [onlyImage("a"), onlyImage("b"), { text: "c" }, { text: "d", ...onlyImage("d") }] })]).rows[0].question;
+  expect(question?.options).toEqual([
+    { text: "", image_url: `${IMG}a.svg` },
+    { text: "", image_url: `${IMG}b.svg` },
+    { text: "c" },
+    { text: "d", image_url: `${IMG}d.svg` },
+  ]);
+  expect(run([soal({ options: [{ text: "", image_url: " " }, "b", "c", "d"] })]).rows[0].reason).toBe("Ada opsi yang kosong");
+});
+
+test("gambar opsi dari alamat lain ditolak", () => {
+  expect(run([soal({ options: [{ text: "a", image_url: "https://lain.test/a.png" }, "b", "c", "d"] })]).rows[0].reason).toBe(
+    "Alamat gambar harus dari penyimpanan gambar soal",
+  );
 });
