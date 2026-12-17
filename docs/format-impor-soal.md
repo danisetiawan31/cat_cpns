@@ -26,7 +26,8 @@ Larik (array) JSON berisi soal. Bentuk `{ "questions": [ ... ] }` juga diterima.
 | --- | --- | --- |
 | `topic_code` | ya | Kode topik (lihat bawah). Jenis tes (SKB atau SKD) ditentukan dari topik, jadi tidak ada field jenis tes. |
 | `body` | ya | Teks pertanyaan. Teks biasa atau markdown. |
-| `options` | ya | Teks opsi, **tulis 5 (A sampai E)** seperti soal CAT BKN. Impor masih menerima 4 untuk SKB, tetapi SKD wajib 5. Hanya teksnya, **tanpa awalan "A.", "B)"** dan seterusnya; huruf ditambahkan web. |
+| `options` | ya | Teks opsi, **tulis 5 (A sampai E)** seperti soal CAT BKN. Impor masih menerima 4 untuk SKB, tetapi SKD wajib 5. Hanya teksnya, **tanpa awalan "A.", "B)"** dan seterusnya; huruf ditambahkan web. Opsi bergambar ditulis `{ "text": "...", "image": "nama.svg" }`; teksnya boleh dihilangkan bila ada gambar. |
+| `image` | tidak | Nama berkas gambar untuk pertanyaan, mis. `"i08-01.svg"` (lihat bagian Gambar). |
 | `answer_key` | ya | Satu huruf: `A` sampai `E`. Tepat satu jawaban benar. |
 | `explanation` | tidak | Pembahasan. Dianjurkan: alasan jawaban benar, ditulis ringkas dengan kata sendiri. |
 | `source_code` | tidak | Kode sumber di `docs/sumber.md` (mis. `S6`). Kode yang tidak dikenal dikosongkan, soalnya tetap masuk. |
@@ -75,9 +76,9 @@ SKD, TIU (35 soal di ujian)
 | I05 | Deret angka |
 | I06 | Perbandingan kuantitatif |
 | I07 | Soal cerita |
-| I08 | Serial gambar (belum bisa, soal bergambar) |
-| I09 | Analogi gambar (belum bisa, soal bergambar) |
-| I10 | Penalaran matriks (belum bisa, soal bergambar) |
+| I08 | Serial gambar (soal bergambar) |
+| I09 | Analogi gambar (soal bergambar) |
+| I10 | Penalaran matriks (soal bergambar) |
 
 Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpanrb 674/2026 (aturan ujian, bukan materi). Soal TKP (K01 sampai K06) belum bisa diimpor karena penilaiannya per opsi, bukan satu kunci.
 
@@ -89,7 +90,30 @@ Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpan
 
 Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); topik tidak ada; atau teks pertanyaannya **persis sama** dengan soal yang sudah ada atau yang lebih awal di file yang sama.
 
-Batas ukuran satu file sekitar 900 KB. Bagi menjadi beberapa file bila lebih besar. Gambar belum bisa diimpor.
+Batas ukuran satu file sekitar 900 KB. Bagi menjadi beberapa file bila lebih besar. Gambar tidak ikut di dalam JSON, jadi tidak memakan batas ini.
+
+## Gambar
+
+Soal boleh punya satu gambar di pertanyaan (`image`) dan satu gambar di tiap opsi. Soal figural (I08 sampai I10) seluruhnya bergambar.
+
+- JSON hanya menulis **nama berkas**. Di halaman impor, pilih berkasnya sekaligus lewat kolom "Gambar soal"; web mencocokkan nama (huruf besar dan kecil dibedakan).
+- Format: PNG, JPEG, WebP, atau SVG; maksimal 2 MB per berkas.
+- Soal yang menyebut gambar yang tidak dipilih dilewati dengan alasannya; soal lain tetap masuk. Gambar yang dipilih tapi tidak dipakai diberi tahu, tidak menggagalkan apa pun.
+- Gambar baru diunggah saat tombol Simpan ditekan, hanya yang dipakai soal yang lolos. Satu gambar yang gagal diunggah membatalkan seluruh penyimpanan.
+- Gambar bisa juga diisi satu per satu di form Tambah atau Ubah soal.
+
+```json
+{
+  "topic_code": "I08",
+  "body": "Gambar manakah yang melanjutkan pola di atas?",
+  "image": "i08-01.svg",
+  "options": [
+    { "image": "i08-01-a.svg" }, { "image": "i08-01-b.svg" }, { "image": "i08-01-c.svg" },
+    { "image": "i08-01-d.svg" }, { "image": "i08-01-e.svg" }
+  ],
+  "answer_key": "C"
+}
+```
 
 ## Aturan isi (dari `docs/soal-rules.md` bagian 6)
 

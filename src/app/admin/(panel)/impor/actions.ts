@@ -6,9 +6,10 @@ import { requireAdmin } from "@/lib/auth";
 import { loadImportContext } from "@/lib/questions/context";
 import { DEFAULT_DIFFICULTY, parseImport, type ImportResult } from "@/lib/questions/import";
 
-export async function previewImport(text: string): Promise<ImportResult> {
+// imageNames: nama berkas gambar yang dipilih admin; isinya baru diunggah saat disimpan.
+export async function previewImport(text: string, imageNames: string[]): Promise<ImportResult> {
   const supabase = await requireAdmin();
-  return parseImport(text, await loadImportContext(supabase));
+  return parseImport(text, { ...(await loadImportContext(supabase)), imageFiles: new Set(imageNames) });
 }
 
 export async function saveImport(text: string): Promise<{ error: string }> {

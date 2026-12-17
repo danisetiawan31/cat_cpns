@@ -51,5 +51,6 @@ export async function loadImportContext(supabase: Supabase): Promise<ImportConte
     sourceCodes: new Set(sources.data.map((row) => row.code)),
     existingBodies,
     imageBase: imageBaseUrl(),
+    imageFiles: new Set(),
   };
 }

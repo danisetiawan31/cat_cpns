@@ -40,7 +40,7 @@ Field setiap soal (wajib kecuali yang ditandai boleh kosong):
 | sumber | rujukan materi di `docs/sumber.md`; dianjurkan, boleh kosong |
 | status | draf atau terverifikasi (bagian 3) |
 
-Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap opsi, disimpan di Supabase Storage dan dirujuk lewat URL.
+Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap opsi, disimpan di bucket `question-images` Supabase Storage (PNG, JPEG, WebP, atau SVG, maksimal 2 MB) dan dirujuk lewat URL. Opsi boleh hanya berisi gambar. Cara mengisinya: form admin atau impor (`docs/format-impor-soal.md`, bagian Gambar).
 
 ## 3. Status soal
 
@@ -92,7 +92,7 @@ Tabel di bawah mengikuti daftar resmi itu. Satu-satunya pemecahan adalah pilihan
 | TIU | I01 sampai I10 | Silogisme, Penalaran induktif, Analitis, Berhitung, Deret angka, Perbandingan kuantitatif, Soal cerita, Serial gambar, Analogi gambar, Penalaran matriks |
 | TKP | K01 sampai K06 | Pelayanan publik, Jejaring kerja, Sosial budaya, Teknologi informasi dan komunikasi, Profesionalisme, Anti radikalisme |
 
-Topik figural (I08 sampai I10) belum bisa diisi karena impor belum menerima gambar. Topik TKP belum bisa diisi karena nilai per opsi belum didukung.
+Topik figural (I08 sampai I10) memakai soal bergambar (lihat bagian 2). Topik TKP belum bisa diisi karena nilai per opsi belum didukung.
 
 ## 6. Aturan konten
 

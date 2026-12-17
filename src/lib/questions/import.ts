@@ -31,10 +31,15 @@ export type ImportContext = {
   existingBodies: Set<string>;
   /** Awalan alamat gambar yang sah: bucket gambar soal di proyek ini. */
   imageBase: string;
+  /**
+   * Nama berkas gambar yang dipilih di halaman impor, untuk soal yang menulis gambarnya sebagai
+   * `image`. Saat menyimpan kosong: nama harus sudah diganti alamat (attachImageUrls).
+   */
+  imageFiles: Set<string>;
 };
 
 export type Checked =
-  | { question: CheckedQuestion; note: string | null }
+  | { question: CheckedQuestion; note: string | null; images: string[] }
   | { question: null; reason: string };
 
 export type ImportRow = {
@@ -43,6 +48,8 @@ export type ImportRow = {
   question: CheckedQuestion | null;
   reason: string | null;
   note: string | null;
+  /** Nama berkas gambar yang dipakai soal ini; akan diunggah saat disimpan. */
+  images: string[];
 };
 
 export type ImportResult = { error: string | null; rows: ImportRow[] };
@@ -72,6 +79,23 @@ function imageUrl(value: unknown, base: string): string | null | undefined {
   return url.startsWith(base) ? url : undefined;
 }
 
+type ImageRef = { url: string | null; file: string | null };
+
+/** Gambar satu soal atau opsi: alamat (`image_url`) atau nama berkas (`image`); string = alasan penolakan. */
+function imageRef(raw: unknown, context: ImportContext): ImageRef | string {
+  const record = isRecord(raw) ? raw : {};
+  const url = imageUrl(record.image_url, context.imageBase);
+  if (url === undefined) return BAD_IMAGE;
+  if (url) return { url, file: null };
+
+  if (record.image === undefined || record.image === null) return { url: null, file: null };
+  if (typeof record.image !== "string") return "Nama gambar harus berupa teks";
+  const file = record.image.trim();
+  if (!file) return { url: null, file: null };
+  if (!context.imageFiles.has(file)) return `Gambar "${file}" tidak ada di berkas yang dipilih`;
+  return { url: null, file };
+}
+
 // Kode boleh ditulis huruf kecil ("t01").
 function findCode(value: string, codes: { has(code: string): boolean }): string | null {
   if (codes.has(value)) return value;
@@ -86,19 +110,21 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   const body = text(raw.body);
   if (!body) return reject("Pertanyaannya kosong");
 
-  const questionImage = imageUrl(raw.image_url, context.imageBase);
-  if (questionImage === undefined) return reject(BAD_IMAGE);
+  const questionImage = imageRef(raw, context);
+  if (typeof questionImage === "string") return reject(questionImage);
 
   if (!Array.isArray(raw.options) || raw.options.length < 4 || raw.options.length > 5) {
     return reject("Opsi harus 4 atau 5");
   }
   const options: OptionInput[] = [];
+  const images = questionImage.file ? [questionImage.file] : [];
   for (const option of raw.options as unknown[]) {
-    const optionImage = imageUrl(isRecord(option) ? option.image_url : null, context.imageBase);
-    if (optionImage === undefined) return reject(BAD_IMAGE);
+    const optionImage = imageRef(option, context);
+    if (typeof optionImage === "string") return reject(optionImage);
     const optionText = text(isRecord(option) ? option.text : option);
-    if (!optionText && !optionImage) return reject("Ada opsi yang kosong");
-    options.push(optionImage ? { text: optionText, image_url: optionImage } : { text: optionText });
+    if (!optionText && !optionImage.url && !optionImage.file) return reject("Ada opsi yang kosong");
+    options.push(optionImage.url ? { text: optionText, image_url: optionImage.url } : { text: optionText });
+    if (optionImage.file) images.push(optionImage.file);
   }
 
   const topicText = text(raw.topic_code);
@@ -129,7 +155,7 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
       test_type_code: testType,
       topic_code: topic,
       body,
-      image_url: questionImage,
+      image_url: questionImage.url,
       options,
       answer_key: answerKey,
       explanation: text(raw.explanation) || null,
@@ -137,11 +163,12 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
       source_detail: text(raw.source_detail) || null,
     },
     note: sourceText && !source ? `Sumber ${sourceText} tidak dikenal, dikosongkan` : null,
+    images,
   };
 }
 
-export function parseImport(input: string, context: ImportContext): ImportResult {
-  // Jawaban AI yang disalin mentah sering dibungkus pagar ```json.
+// Jawaban AI yang disalin mentah sering dibungkus pagar ```json.
+function readItems(input: string): { items: unknown[]; wrapper: Record<string, unknown> | null } | { error: string } {
   const json = input
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
@@ -151,24 +178,53 @@ export function parseImport(input: string, context: ImportContext): ImportResult
   try {
     data = JSON.parse(json);
   } catch {
-    return { error: "File bukan JSON yang benar", rows: [] };
+    return { error: "File bukan JSON yang benar" };
   }
 
   const items = isRecord(data) ? data.questions : data;
-  if (!Array.isArray(items) || items.length === 0) {
-    return { error: "Tidak ada soal di file ini", rows: [] };
-  }
+  if (!Array.isArray(items) || items.length === 0) return { error: "Tidak ada soal di file ini" };
+  return { items, wrapper: isRecord(data) ? data : null };
+}
+
+export function parseImport(input: string, context: ImportContext): ImportResult {
+  const read = readItems(input);
+  if ("error" in read) return { error: read.error, rows: [] };
 
   const seen = new Set(context.existingBodies);
-  const rows = items.map((item: unknown, index): ImportRow => {
+  const rows = read.items.map((item: unknown, index): ImportRow => {
     const checked = checkQuestion(item, { ...context, existingBodies: seen });
     const preview = (isRecord(item) && text(item.body).slice(0, 80)) || "(tanpa pertanyaan)";
     if (checked.question === null) {
-      return { number: index + 1, preview, question: null, reason: checked.reason, note: null };
+      return { number: index + 1, preview, question: null, reason: checked.reason, note: null, images: [] };
     }
     seen.add(checked.question.body);
-    return { number: index + 1, preview, question: checked.question, reason: null, note: checked.note };
+    return { number: index + 1, preview, question: checked.question, reason: null, note: checked.note, images: checked.images };
   });
 
   return { error: null, rows };
+}
+
+/**
+ * Mengganti nama berkas gambar (`image`) di file impor dengan alamatnya (`image_url`), setelah
+ * gambarnya diunggah. Nama yang tidak punya alamat dibiarkan, dan teks yang bukan JSON dikembalikan apa adanya.
+ */
+export function attachImageUrls(input: string, urlByName: ReadonlyMap<string, string>): string {
+  const read = readItems(input);
+  if ("error" in read) return input;
+
+  const attach = (value: unknown): unknown => {
+    if (!isRecord(value) || typeof value.image !== "string") return value;
+    const url = urlByName.get(value.image.trim());
+    if (!url) return value;
+    const rest: Record<string, unknown> = { ...value, image_url: url };
+    delete rest.image;
+    return rest;
+  };
+
+  const items = read.items.map((item) => {
+    const withImage = attach(item);
+    if (!isRecord(withImage) || !Array.isArray(withImage.options)) return withImage;
+    return { ...withImage, options: withImage.options.map(attach) };
+  });
+  return JSON.stringify(read.wrapper ? { ...read.wrapper, questions: items } : items);
 }

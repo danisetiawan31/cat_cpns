@@ -1,11 +1,9 @@
 "use client";
 
-import { createClient } from "@supabase/supabase-js";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { checkImageFile } from "@/lib/questions/image-file";
-import { IMAGE_BUCKET } from "@/lib/questions/images";
-import { createImageUpload } from "./image-actions";
+import { uploadImage } from "./upload-image";
 
 type Props = {
   /** Nama isian form yang membawa alamat gambar. */
@@ -17,18 +15,6 @@ type Props = {
   onBusyChange: (busy: boolean) => void;
   compact?: boolean;
 };
-
-async function upload(file: File): Promise<string> {
-  const prepared = await createImageUpload({ type: file.type, size: file.size });
-  if (prepared.error !== null) throw new Error(prepared.error);
-
-  const storage = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  }).storage;
-  const { error } = await storage.from(IMAGE_BUCKET).uploadToSignedUrl(prepared.path, prepared.token, file);
-  if (error) throw new Error(`Gagal mengunggah: ${error.message}`);
-  return prepared.url;
-}
 
 export function ImageField({ name, label, initialUrl, onBusyChange, compact = false }: Props) {
   const [url, setUrl] = useState(initialUrl ?? "");
@@ -44,7 +30,7 @@ export function ImageField({ name, label, initialUrl, onBusyChange, compact = fa
     setBusy(true);
     onBusyChange(true);
     try {
-      setUrl(await upload(file));
+      setUrl(await uploadImage(file));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal mengunggah gambar.");
     } finally {

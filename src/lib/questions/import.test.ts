@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseImport } from "./import";
+import { attachImageUrls, parseImport } from "./import";
 
 const context = {
   topics: new Map<string, "skb" | "skd">([["T01", "skb"], ["W01", "skd"], ["K01", "skd"]]),
@@ -7,6 +7,7 @@ const context = {
   sourceCodes: new Set(["S4"]),
   existingBodies: new Set(["Sudah ada?"]),
   imageBase: "https://x.test/storage/v1/object/public/question-images/",
+  imageFiles: new Set<string>(),
 };
 const IMG = "https://x.test/storage/v1/object/public/question-images/";
 const soal = (patch: object = {}) => ({
@@ -16,7 +17,8 @@ const soal = (patch: object = {}) => ({
   answer_key: "A",
   ...patch,
 });
-const run = (data: unknown) => parseImport(JSON.stringify(data), context);
+const run = (data: unknown, files: string[] = []) =>
+  parseImport(JSON.stringify(data), { ...context, imageFiles: new Set(files) });
 
 test("soal minimal diterima dengan nilai bawaan", () => {
   expect(run([soal()]).rows[0].question).toEqual({
@@ -145,4 +147,41 @@ test("gambar opsi dari alamat lain ditolak", () => {
   expect(run([soal({ options: [{ text: "a", image_url: "https://lain.test/a.png" }, "b", "c", "d"] })]).rows[0].reason).toBe(
     "Alamat gambar harus dari penyimpanan gambar soal",
   );
+});
+
+test("gambar boleh ditulis sebagai nama berkas yang dipilih; soal dicatat memakai gambar apa saja", () => {
+  const row = run(
+    [soal({ image: "soal.png", options: [{ image: "a.svg" }, { text: "b", image: "b.svg" }, "c", "d"] })],
+    ["soal.png", "a.svg", "b.svg"],
+  ).rows[0];
+  expect(row.reason).toBeNull();
+  expect(row.images).toEqual(["soal.png", "a.svg", "b.svg"]);
+});
+
+test("nama berkas yang tidak dipilih menolak soalnya, soal lain tetap masuk", () => {
+  const rows = run([soal({ image: "hilang.png" }), soal({ body: "Lain?" })], ["lain.png"]).rows;
+  expect(rows[0].reason).toBe('Gambar "hilang.png" tidak ada di berkas yang dipilih');
+  expect(rows[1].question).not.toBeNull();
+  expect(run([soal({ options: [{ image: "x.svg" }, "b", "c", "d"] })]).rows[0].reason).toBe('Gambar "x.svg" tidak ada di berkas yang dipilih');
+});
+
+test("nama gambar yang bukan teks ditolak; soal tanpa gambar tidak punya daftar gambar", () => {
+  expect(run([soal({ image: 5 })], ["5"]).rows[0].reason).toBe("Nama gambar harus berupa teks");
+  expect(run([soal()]).rows[0].images).toEqual([]);
+});
+
+test("attachImageUrls mengganti nama berkas dengan alamat, termasuk di opsi", () => {
+  const text = JSON.stringify({ questions: [soal({ image: "q.png", options: [{ image: "a.svg" }, { text: "b" }, "c", "d"] }), "bukan soal"] });
+  const out = JSON.parse(attachImageUrls(text, new Map([["q.png", `${IMG}1.png`], ["a.svg", `${IMG}2.svg`]])));
+  expect(out.questions[0].image_url).toBe(`${IMG}1.png`);
+  expect(out.questions[0]).not.toHaveProperty("image");
+  expect(out.questions[0].options[0]).toEqual({ image_url: `${IMG}2.svg` });
+  expect(out.questions[1]).toBe("bukan soal");
+});
+
+test("attachImageUrls membiarkan nama yang tidak punya alamat dan teks yang bukan JSON", () => {
+  const text = JSON.stringify([soal({ image: "x.png" })]);
+  expect(JSON.parse(attachImageUrls(text, new Map()))[0].image).toBe("x.png");
+  expect(attachImageUrls("bukan json", new Map())).toBe("bukan json");
+  expect(JSON.parse(attachImageUrls("```json\n" + text + "\n```", new Map([["x.png", `${IMG}x.png`]])))[0].image_url).toBe(`${IMG}x.png`);
 });
