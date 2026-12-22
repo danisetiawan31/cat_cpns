@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { loadImportContext } from "@/lib/questions/context";
 import { questionFromForm } from "@/lib/questions/form";
-import { checkQuestion, DEFAULT_DIFFICULTY } from "@/lib/questions/import";
+import { checkQuestion, DEFAULT_DIFFICULTY, duplicateKey, type OptionInput } from "@/lib/questions/import";
 import { listFilter, listHref, type ListFilter } from "@/lib/questions/list";
 
 export async function saveQuestion(
@@ -18,10 +18,10 @@ export async function saveQuestion(
   const context = await loadImportContext(supabase);
   if (id) {
     // Isi lamanya sendiri bukan soal kembar.
-    const { data, error } = await supabase.from("questions").select("body").eq("id", id).maybeSingle();
+    const { data, error } = await supabase.from("questions").select("body, image_url, options").eq("id", id).maybeSingle();
     if (error) return { error: `Gagal membaca soal: ${error.message}` };
     if (!data) return { error: "Soal ini sudah tidak ada." };
-    context.existingBodies.delete(data.body.trim());
+    context.existing.delete(duplicateKey(data.body, data.image_url, data.options as OptionInput[]));
   }
   const checked = checkQuestion(questionFromForm(formData), context);
   if (checked.question === null) return { error: checked.reason };

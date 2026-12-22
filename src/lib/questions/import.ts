@@ -28,18 +28,19 @@ export type ImportContext = {
   /** Topik yang subtesnya dinilai per opsi (TKP); soalnya belum bisa diisi. */
   closedTopics: Set<string>;
   sourceCodes: Set<string>;
-  existingBodies: Set<string>;
+  /** `duplicateKey` tiap soal yang sudah ada. */
+  existing: Set<string>;
   /** Awalan alamat gambar yang sah: bucket gambar soal di proyek ini. */
   imageBase: string;
   /**
-   * Nama berkas gambar yang dipilih di halaman impor, untuk soal yang menulis gambarnya sebagai
-   * `image`. Saat menyimpan kosong: nama harus sudah diganti alamat (attachImageUrls).
+   * Berkas gambar yang dipilih di halaman impor (nama → alamatnya setelah diunggah), untuk soal yang
+   * menulis gambarnya sebagai `image`. Saat menyimpan kosong: nama harus sudah diganti alamat (attachImageUrls).
    */
-  imageFiles: Set<string>;
+  imageFiles: ReadonlyMap<string, string>;
 };
 
 export type Checked =
-  | { question: CheckedQuestion; note: string | null; images: string[] }
+  | { question: CheckedQuestion; key: string; note: string | null; images: string[] }
   | { question: null; reason: string };
 
 export type ImportRow = {
@@ -96,6 +97,14 @@ function imageRef(raw: unknown, context: ImportContext): ImageRef | string {
   return { url: null, file };
 }
 
+/**
+ * Soal dianggap sama hanya bila pertanyaan, gambar, dan semua opsinya sama. Teks pertanyaan saja tidak
+ * cukup: soal gambar memakai kalimat yang sama untuk gambar yang berbeda.
+ */
+export function duplicateKey(body: string, imageUrl: string | null, options: readonly OptionInput[]): string {
+  return JSON.stringify([body.trim(), imageUrl ?? "", options.map((option) => [option.text.trim(), option.image_url ?? ""])]);
+}
+
 // Kode boleh ditulis huruf kecil ("t01").
 function findCode(value: string, codes: { has(code: string): boolean }): string | null {
   if (codes.has(value)) return value;
@@ -116,7 +125,10 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   if (!Array.isArray(raw.options) || raw.options.length < 4 || raw.options.length > 5) {
     return reject("Opsi harus 4 atau 5");
   }
+  // Alamat gambar, termasuk yang belum diunggah, untuk mengenali soal kembar.
+  const address = (image: ImageRef) => image.url ?? (image.file ? context.imageFiles.get(image.file) : undefined);
   const options: OptionInput[] = [];
+  const keyOptions: OptionInput[] = [];
   const images = questionImage.file ? [questionImage.file] : [];
   for (const option of raw.options as unknown[]) {
     const optionImage = imageRef(option, context);
@@ -124,6 +136,7 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
     const optionText = text(isRecord(option) ? option.text : option);
     if (!optionText && !optionImage.url && !optionImage.file) return reject("Ada opsi yang kosong");
     options.push(optionImage.url ? { text: optionText, image_url: optionImage.url } : { text: optionText });
+    keyOptions.push({ text: optionText, image_url: address(optionImage) });
     if (optionImage.file) images.push(optionImage.file);
   }
 
@@ -138,14 +151,15 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   if (testType === "skd" && options.length !== 5) return reject("Soal SKD harus 5 opsi (A–E)");
 
   // "b", "B." dan "B)" dibaca sebagai B.
-  const key = text(raw.answer_key).replace(/[.)]$/, "").toUpperCase();
-  if (!key) return reject("Kunci jawaban tidak diisi");
-  const answerKey = LETTERS.slice(0, options.length).find((letter) => letter === key);
+  const answer = text(raw.answer_key).replace(/[.)]$/, "").toUpperCase();
+  if (!answer) return reject("Kunci jawaban tidak diisi");
+  const answerKey = LETTERS.slice(0, options.length).find((letter) => letter === answer);
   if (!answerKey) {
-    return reject(`Kuncinya ${key}, padahal opsinya hanya A–${LETTERS[options.length - 1]}`);
+    return reject(`Kuncinya ${answer}, padahal opsinya hanya A–${LETTERS[options.length - 1]}`);
   }
 
-  if (context.existingBodies.has(body)) return reject("Soal ini sudah ada");
+  const key = duplicateKey(body, address(questionImage) ?? null, keyOptions);
+  if (context.existing.has(key)) return reject("Soal ini sudah ada");
 
   const sourceText = text(raw.source_code);
   const source = sourceText ? findCode(sourceText, context.sourceCodes) : null;
@@ -162,6 +176,7 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
       source_code: source,
       source_detail: text(raw.source_detail) || null,
     },
+    key,
     note: sourceText && !source ? `Sumber ${sourceText} tidak dikenal, dikosongkan` : null,
     images,
   };
@@ -190,14 +205,14 @@ export function parseImport(input: string, context: ImportContext): ImportResult
   const read = readItems(input);
   if ("error" in read) return { error: read.error, rows: [] };
 
-  const seen = new Set(context.existingBodies);
+  const seen = new Set(context.existing);
   const rows = read.items.map((item: unknown, index): ImportRow => {
-    const checked = checkQuestion(item, { ...context, existingBodies: seen });
+    const checked = checkQuestion(item, { ...context, existing: seen });
     const preview = (isRecord(item) && text(item.body).slice(0, 80)) || "(tanpa pertanyaan)";
     if (checked.question === null) {
       return { number: index + 1, preview, question: null, reason: checked.reason, note: null, images: [] };
     }
-    seen.add(checked.question.body);
+    seen.add(checked.key);
     return { number: index + 1, preview, question: checked.question, reason: null, note: checked.note, images: checked.images };
   });
 

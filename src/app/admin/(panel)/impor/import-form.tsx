@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { checkImageFile } from "@/lib/questions/image-file";
+import { checkImageFile, imageStorageName } from "@/lib/questions/image-file";
 import { attachImageUrls, type ImportResult } from "@/lib/questions/import";
 import { isTooLarge, TOO_LARGE_MESSAGE } from "@/lib/questions/size";
 import { uploadImage } from "../soal/upload-image";
@@ -54,7 +54,10 @@ export function ImportForm({ children }: { children?: ReactNode }) {
       return;
     }
     startTransition(async () => {
-      const preview = await previewImport(value, [...files.keys()]);
+      const stored = await Promise.all(
+        [...files].map(async ([name, file]): Promise<[string, string]> => [name, await imageStorageName(file)]),
+      );
+      const preview = await previewImport(value, stored);
       setResult(preview);
       setError(preview.error);
     });

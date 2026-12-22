@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
-import { attachImageUrls, parseImport } from "./import";
+import { attachImageUrls, duplicateKey, parseImport } from "./import";
 
 const context = {
   topics: new Map<string, "skb" | "skd">([["T01", "skb"], ["W01", "skd"], ["K01", "skd"]]),
   closedTopics: new Set(["K01"]),
   sourceCodes: new Set(["S4"]),
-  existingBodies: new Set(["Sudah ada?"]),
+  existing: new Set([duplicateKey("Sudah ada?", null, [{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }])]),
   imageBase: "https://x.test/storage/v1/object/public/question-images/",
-  imageFiles: new Set<string>(),
+  imageFiles: new Map<string, string>(),
 };
 const IMG = "https://x.test/storage/v1/object/public/question-images/";
 const soal = (patch: object = {}) => ({
@@ -17,8 +17,10 @@ const soal = (patch: object = {}) => ({
   answer_key: "A",
   ...patch,
 });
+// Alamat yang akan dipakai tiap berkas setelah diunggah.
+const addresses = (files: string[]) => new Map(files.map((name) => [name, `${IMG}${name}`]));
 const run = (data: unknown, files: string[] = []) =>
-  parseImport(JSON.stringify(data), { ...context, imageFiles: new Set(files) });
+  parseImport(JSON.stringify(data), { ...context, imageFiles: addresses(files) });
 
 test("soal minimal diterima dengan nilai bawaan", () => {
   expect(run([soal()]).rows[0].question).toEqual({
@@ -89,6 +91,29 @@ test("sumber tak dikenal dikosongkan dengan catatan", () => {
 test("soal kembar dilewati, baik yang sudah ada maupun dua kali di file", () => {
   const rows = run([soal({ body: "Sudah ada?" }), soal(), soal()]).rows;
   expect(rows.map((r) => r.reason)).toEqual(["Soal ini sudah ada", null, "Soal ini sudah ada"]);
+});
+
+test("teks sama tetapi opsi atau gambarnya berbeda bukan soal kembar", () => {
+  const rows = run(
+    [
+      soal({ body: "Sudah ada?", options: ["a", "b", "c", "x"] }),
+      soal({ body: "Sudah ada?", image: "1.svg" }),
+      soal({ body: "Sudah ada?", image: "2.svg" }),
+      soal({ body: "Sudah ada?", options: [{ image: "1.svg" }, "b", "c", "d"] }),
+      soal({ body: "Sudah ada?", options: [{ image: "2.svg" }, "b", "c", "d"] }),
+    ],
+    ["1.svg", "2.svg"],
+  ).rows;
+  expect(rows.map((r) => r.reason)).toEqual([null, null, null, null, null]);
+});
+
+test("file bergambar yang sudah tersimpan dikenali saat diimpor ulang", () => {
+  const files = addresses(["q.svg", "a.svg"]);
+  const data = JSON.stringify([soal({ image: "q.svg", options: [{ image: "a.svg" }, "b", "c", "d"] })]);
+  // Saat disimpan, nama berkas sudah diganti alamat; kuncinya harus sama dengan saat pratinjau.
+  const saved = parseImport(attachImageUrls(data, files), context).rows[0].question!;
+  const stored = new Set([duplicateKey(saved.body, saved.image_url, saved.options)]);
+  expect(parseImport(data, { ...context, existing: stored, imageFiles: files }).rows[0].reason).toBe("Soal ini sudah ada");
 });
 
 test.each([

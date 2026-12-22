@@ -13,6 +13,16 @@ export const IMAGE_TYPES: Record<string, string> = {
 
 export type ImageFileInfo = { type: string; size: number };
 
+/**
+ * Nama berkas di Storage, dibuat dari isinya (SHA-256): gambar yang sama selalu beralamat sama, sehingga
+ * soal bergambar yang diimpor ulang bisa dikenali.
+ */
+export async function imageStorageName(file: Blob): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  const hash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hash}.${IMAGE_TYPES[file.type]}`;
+}
+
 /** Pesan masalahnya, atau null bila berkas boleh diunggah. */
 export function checkImageFile(file: ImageFileInfo): string | null {
   if (!Object.hasOwn(IMAGE_TYPES, file.type)) return "Gambar harus berformat PNG, JPEG, WebP, atau SVG.";

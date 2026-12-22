@@ -88,7 +88,7 @@ Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpan
 2. Soal yang siap disimpan sebagai **draf**. Peserta belum melihatnya; admin memverifikasi dulu (tombol Verifikasi di daftar soal).
 3. Satu soal yang salah hanya melewati dirinya sendiri, bukan seluruh file.
 
-Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); topik tidak ada; atau teks pertanyaannya **persis sama** dengan soal yang sudah ada atau yang lebih awal di file yang sama.
+Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); topik tidak ada; atau soalnya sudah ada (di database atau lebih awal di file yang sama): pertanyaan, gambar, dan semua opsinya **persis sama**. Pertanyaan yang sama dengan gambar atau opsi berbeda dianggap soal lain.
 
 Batas ukuran satu file sekitar 900 KB. Bagi menjadi beberapa file bila lebih besar. Gambar tidak ikut di dalam JSON, jadi tidak memakan batas ini.
 

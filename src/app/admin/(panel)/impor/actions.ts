@@ -5,11 +5,13 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { loadImportContext } from "@/lib/questions/context";
 import { DEFAULT_DIFFICULTY, parseImport, type ImportResult } from "@/lib/questions/import";
+import { imageBaseUrl } from "@/lib/questions/images";
 
-// imageNames: nama berkas gambar yang dipilih admin; isinya baru diunggah saat disimpan.
-export async function previewImport(text: string, imageNames: string[]): Promise<ImportResult> {
+// images: [nama berkas, nama di Storage] tiap gambar yang dipilih admin; isinya baru diunggah saat disimpan.
+export async function previewImport(text: string, images: [string, string][]): Promise<ImportResult> {
   const supabase = await requireAdmin();
-  return parseImport(text, { ...(await loadImportContext(supabase)), imageFiles: new Set(imageNames) });
+  const imageFiles = new Map(images.map(([name, stored]) => [name, `${imageBaseUrl()}${stored}`]));
+  return parseImport(text, { ...(await loadImportContext(supabase)), imageFiles });
 }
 
 export async function saveImport(text: string): Promise<{ error: string }> {

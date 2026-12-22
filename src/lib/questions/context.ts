@@ -1,7 +1,7 @@
 import type { TestTypeCode } from "@/lib/config";
 import type { createClient } from "@/lib/supabase/server";
 import { imageBaseUrl } from "./images";
-import type { ImportContext } from "./import";
+import { duplicateKey, type ImportContext, type OptionInput } from "./import";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -32,16 +32,16 @@ export async function loadImportContext(supabase: Supabase): Promise<ImportConte
   if (sources.error) throw new Error(`Gagal membaca sumber: ${sources.error.message}`);
 
   // Database membatasi jumlah baris per permintaan, jadi diambil bertahap.
-  const existingBodies = new Set<string>();
+  const existing = new Set<string>();
   for (let from = 0; ; ) {
     const { data, error } = await supabase
       .from("questions")
-      .select("body")
+      .select("body, image_url, options")
       .order("id")
       .range(from, from + 999);
     if (error) throw new Error(`Gagal membaca soal: ${error.message}`);
     if (data.length === 0) break;
-    data.forEach((row) => existingBodies.add(row.body.trim()));
+    data.forEach((row) => existing.add(duplicateKey(row.body, row.image_url, row.options as OptionInput[])));
     from += data.length;
   }
 
@@ -49,8 +49,8 @@ export async function loadImportContext(supabase: Supabase): Promise<ImportConte
     topics: new Map(topics.map((row) => [row.code, row.test_type_code as TestTypeCode])),
     closedTopics: new Set(topics.filter((row) => row.closed).map((row) => row.code)),
     sourceCodes: new Set(sources.data.map((row) => row.code)),
-    existingBodies,
+    existing,
     imageBase: imageBaseUrl(),
-    imageFiles: new Set(),
+    imageFiles: new Map(),
   };
 }
