@@ -30,6 +30,18 @@ Web ini dipakai siapa saja yang ingin berlatih soal tes CAT (saat ini SKB) denga
 - Font: Inter (dimuat lewat `next/font`, disajikan dari server sendiri); cadangannya font sistem.
 - Ukuran teks dasar 16 px; teks soal 16 px (17 px di layar lebar) berat normal; jarak antarbaris 1,5.
 
+Halaman admin memakai palet pastel di atas latar `#F6F7FB` dengan garis `#E7EAF3`; teks sekundernya `#475569`. Token ada di `src/app/globals.css` (`tint-*` untuk latar, `ink-*` untuk tulisan).
+
+| Warna | Latar / tulisan | Dipakai untuk |
+| --- | --- | --- |
+| Biru | #E6EEFD / #1E3A8A | menu aktif, TWK, soal tersimpan, langkah |
+| Lavender | #EDE9FB / #4C3D9A | TIU, topik terisi, kotak gambar |
+| Persik | #FDEBDD / #9A4A14 | TKP, soal dilewati, bantuan AI |
+| Langit | #E0F2FE / #075985 | SKB |
+| Mint | #DFF3E8 / #1F6B45 | terverifikasi, kunci jawaban, berhasil |
+| Mentega | #FBF1CF / #7A5A0A | draf, peringatan |
+| Merah muda | #FDECEB / #9F2F29 | hapus, pesan error |
+
 ## 4. Komponen utama
 
 Komponen dasar (tombol, kartu, dialog, form, progress) memakai shadcn/ui, lalu disesuaikan dengan warna dan huruf di bagian 3. Komponen di bawah ini adalah hasil yang diharapkan, bukan daftar pustaka.
@@ -44,6 +56,7 @@ Komponen dasar (tombol, kartu, dialog, form, progress) memakai shadcn/ui, lalu d
 - **Kartu siap mulai** (pembuka tryout): kiri berisi tiga kotak angka berwarna (soal, topik, nilai maksimal), label poin per jawaban, dan empat aturan berikon; kanan panel navy berisi jam ujian dan satu tombol kuning "Mulai tryout".
 - **Kartu hasil** (tryout): bentuk yang sama dengan kartu siap mulai: kiri berisi selisih dengan tryout sebelumnya, tiga kotak benar, salah, dan kosong, batang perbandingannya, dan keterangan berikon; kanan panel navy berisi cincin nilai, tombol kuning pembahasan, dan "Tryout lagi".
 - **Tabel per topik** (tryout): satu komponen untuk pembuka dan hasil: ikon topik, batang berwarna menurut persentase benar (Lemah, Cukup, Kuat) dengan tulisan "2 dari 8 benar", tautan "Latih" tanpa garis tepi, dan topik terlemah disorot. Di pembuka ada jumlah soal, di hasil ada kolom Poin berisi poin yang didapat dari maksimalnya, tanpa tanda minus.
+- **Admin**: kartu putih bergaris tipis (radius 22 px) dengan bayangan biru lembut, dan tombol kapsul. Aksi utama biru, aksi kedua biru muda atau bergaris, hapus merah muda. Kode topik dalam kotak berwarna menurut kelompoknya; status selalu ditulis ("Draf", "Terverifikasi"). Verifikasi massal dan hapus bertanya lewat dialog.
 
 ## 5. Layar
 
@@ -61,7 +74,11 @@ Beranda berlatar abu muda dengan kartu putih, dan pembukanya terang tanpa bidang
    - Hasil (board "Hasil C" di canvas desain): judul, kartu hasil, lalu tabel per topik (urut dari yang paling perlu dilatih); di samping peta jawaban yang membuka pembahasan soal yang diklik, dan topik yang disarankan dilatih. Selisih, rata-rata, dan tanda nilai terbaik disembunyikan bila belum ada pembanding.
    - Pembahasan: daftar nomor berwarna benar, salah, atau kosong, dan soal bisa disaring.
 7. **Catatan salah** (belum dibuat): soal yang pernah salah, dari data di browser.
-8. **Admin**: daftar soal, impor JSON, verifikasi. Di laptop menu ada di samping; impor dan form soal tersusun dua kolom. Acuan: `web-v3.figcraft`, page Admin.
+8. **Admin** (baris "Admin versi 1" di canvas desain): di laptop menu ada di samping (Bank soal dengan jumlah draf, Impor soal, Lihat situs, Keluar); di HP menu di atas.
+   - Bank soal: empat kartu ringkasan, tab status berjumlah, pilihan topik, cari teks, spanduk verifikasi massal, lalu kartu soal yang bisa dibuka (teks, gambar, opsi, kunci, pembahasan).
+   - Ubah dan tambah soal: dua kolom; kunci dipilih dengan mengklik huruf opsi. Enter berarti simpan sebagai draf, bukan verifikasi.
+   - Impor: tiga langkah (file soal, gambar, periksa dan simpan); file bisa ditarik ke kotaknya, dan yang dilewati tampil paling atas beserta alasannya.
+   - Masuk: satu kartu di tengah.
 
 ## 6. Responsif
 
@@ -114,3 +131,4 @@ Isi baris baru setiap kali aturan di atas diubah.
 | 2026-12-16 | Bagian 5: daftar topik SKD | Pemilik proyek menyetujui mockup v3 (SKD di atas SKB, tiga subtes) dan v4 (tombol "Latih semua" per subtes), karena SKD kini bisa dilatih dan peserta perlu mengerjakan satu subtes utuh seperti di ujian sungguhan. Panel navy SKD "Segera" dihapus. |
 | 2026-12-16 | Bagian 3: teks soal | Pemilik proyek menilai teks soal terlalu tebal dan besar, terutama soal beberapa kalimat. Berat dari semi-tebal menjadi normal, ukuran dari 17–18 px menjadi 16–17 px. Pilihan jawaban tetap 15 px. |
 | 2026-12-18 | Bagian 4: pembahasan | Pembahasan tampil sebagai satu paragraf padat berlabel ("Jawaban: ... Jebakan: ... Trik: ...") dan sulit dibaca. Pemilik proyek menolak tampilan berlabel yang kaku, jadi pembahasan kini dipecah menjadi paragraf pendek yang terbaca seperti penjelasan (acuan: board "Pembahasan v1" di canvas desain). Hanya tampilan yang berubah; bank soal tetap. |
+| 2026-12-23 | Bagian 3, 4, dan 5: admin pastel | Pemilik proyek menyetujui mockup "Admin versi 1" supaya admin lebih nyaman dipakai. Gambar soal kini tampil di daftar sehingga soal figural bisa diperiksa sebelum diverifikasi, dan soal bisa dicari lewat teksnya. Halaman peserta tidak berubah. |

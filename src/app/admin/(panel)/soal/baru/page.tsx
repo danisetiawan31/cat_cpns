@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { listFilter } from "@/lib/questions/list";
+import { FormHeader } from "../form-header";
 import { loadChoices } from "../load-choices";
 import { QuestionForm } from "../question-form";
 
@@ -12,7 +13,7 @@ export default async function NewQuestionPage({ searchParams }: PageProps<"/admi
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Tambah soal</h1>
+      <FormHeader filter={filter} title="Tambah soal" />
       <QuestionForm id={null} question={null} verified={false} filter={filter} {...await loadChoices(supabase)} />
     </>
   );
