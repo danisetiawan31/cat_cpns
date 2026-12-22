@@ -18,6 +18,8 @@ const variants = cva(
         destructive:
           "border-destructive/30 bg-background text-destructive hover:bg-destructive/10 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        tonal: "bg-tint-blue text-blue-700 hover:bg-[#d6e4fd]",
+        "danger-soft": "bg-tint-rose text-ink-rose hover:bg-[#fbdedc]",
       },
       size: {
         default:

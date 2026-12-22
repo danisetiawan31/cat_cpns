@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { topicGroup } from "@/lib/questions/admin-list";
 import type { QuestionInput } from "@/lib/questions/import";
 import { listFilter } from "@/lib/questions/list";
+import { StatusChip, TopicTile } from "../../bits";
+import { FormHeader } from "../form-header";
 import { loadChoices } from "../load-choices";
 import { QuestionForm } from "../question-form";
 
@@ -22,10 +25,15 @@ export default async function EditQuestionPage({ params, searchParams }: PagePro
   if (!data) notFound();
 
   const { status, ...question } = data;
+  const choices = await loadChoices(supabase);
+  const topic = choices.topics.find((item) => item.code === data.topic_code);
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Ubah soal</h1>
+      <FormHeader filter={filter} title="Ubah soal">
+        {topic && <TopicTile code={topic.code} tone={topicGroup(topic).tone} />}
+        <StatusChip verified={status === "verified"} />
+      </FormHeader>
       <QuestionForm
         // Isi berubah di database: form dibuat ulang dengan isi terbaru.
         key={JSON.stringify(data)}
@@ -33,7 +41,7 @@ export default async function EditQuestionPage({ params, searchParams }: PagePro
         question={question as QuestionInput}
         verified={status === "verified"}
         filter={filter}
-        {...await loadChoices(supabase)}
+        {...choices}
       />
     </>
   );

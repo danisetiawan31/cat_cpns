@@ -1,5 +1,6 @@
 "use client";
 
+import { ImagePlusIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { checkImageFile } from "@/lib/questions/image-file";
@@ -13,6 +14,7 @@ type Props = {
   initialUrl: string | null;
   /** Dipanggil saat unggahan mulai (true) dan selesai (false), supaya form menahan "Simpan". */
   onBusyChange: (busy: boolean) => void;
+  /** Di baris opsi: tombol ikon, dan pratinjau kecil di bawah barisnya. */
   compact?: boolean;
 };
 
@@ -21,6 +23,7 @@ export function ImageField({ name, label, initialUrl, onBusyChange, compact = fa
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const choose = () => input.current?.click();
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -41,8 +44,8 @@ export function ImageField({ name, label, initialUrl, onBusyChange, compact = fa
     }
   }
 
-  return (
-    <div className="flex flex-col gap-2">
+  const fields = (
+    <>
       <input type="hidden" name={name} value={url} />
       <input
         ref={input}
@@ -53,29 +56,68 @@ export function ImageField({ name, label, initialUrl, onBusyChange, compact = fa
         aria-hidden
         onChange={(event) => void pick(event.target.files?.[0])}
       />
-      {url && (
-        // eslint-disable-next-line @next/next/no-img-element -- gambar dari Storage, ukurannya tidak diketahui
-        <img
-          src={url}
-          alt={`Pratinjau ${label}`}
-          className={compact ? "max-h-20 max-w-full self-start rounded-md border" : "max-h-40 max-w-full self-start rounded-md border"}
-        />
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? "Mengunggah…" : url ? `Ganti ${label}` : `Tambah ${label}`}
+    </>
+  );
+  const preview = url && (
+    // eslint-disable-next-line @next/next/no-img-element -- gambar dari Storage, ukurannya tidak diketahui
+    <img
+      src={url}
+      alt={`Pratinjau ${label}`}
+      className={`max-w-full self-start rounded-xl border border-line bg-card ${compact ? "max-h-20" : "max-h-40"}`}
+    />
+  );
+  const actions = (
+    <>
+      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={choose} className="rounded-full px-4">
+        {busy ? "Mengunggah…" : url ? "Ganti gambar" : `Tambah ${label}`}
+      </Button>
+      {url && !busy && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => setUrl("")} aria-label={`Hapus ${label}`} className="rounded-full">
+          Hapus
         </Button>
-        {url && !busy && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setUrl("")}>
-            Hapus {label}
-          </Button>
-        )}
-      </div>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
       )}
-    </div>
+    </>
+  );
+  const problem = error && (
+    <p role="alert" className="basis-full text-sm text-ink-rose">
+      {error}
+    </p>
+  );
+
+  if (!compact) {
+    return (
+      <div className="flex flex-col gap-2">
+        {fields}
+        {preview}
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        {problem}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {fields}
+      {url ? (
+        <div className="flex basis-full flex-wrap items-center gap-2 pl-13">
+          {preview}
+          {actions}
+        </div>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          disabled={busy}
+          onClick={choose}
+          aria-label={busy ? `Mengunggah ${label}` : `Tambah ${label}`}
+          title={`Tambah ${label}`}
+          className="size-11 rounded-[14px]"
+        >
+          <ImagePlusIcon className={busy ? "animate-pulse" : undefined} aria-hidden />
+        </Button>
+      )}
+      {problem}
+    </>
   );
 }

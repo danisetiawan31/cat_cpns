@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { adminCard } from "@/components/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,29 +29,37 @@ type Props = Choices & {
 };
 
 const LETTERS = ["A", "B", "C", "D", "E"];
+const field = "rounded-[14px]";
+const select = "w-full [&_select]:rounded-[14px] [&_select]:pl-3.5";
 
-export function QuestionForm({ id, question, verified, filter, topics, sources }: Props) {
+export function QuestionForm(props: Props) {
+  // Next.js mempertahankan isian saat pindah halaman. Setelah berhasil disimpan,
+  // form dibuat ulang (termasuk gambarnya) supaya soal berikutnya mulai dari awal.
+  const [round, setRound] = useState(0);
+  const submitted = useRef(false);
+  useLayoutEffect(
+    () => () => {
+      if (!submitted.current) return;
+      submitted.current = false;
+      setRound((value) => value + 1);
+    },
+    [],
+  );
+
+  return <Fields key={round} {...props} onSubmitting={(value) => (submitted.current = value)} />;
+}
+
+function Fields({ id, question, verified, filter, topics, sources, onSubmitting }: Props & { onSubmitting: (value: boolean) => void }) {
   const [state, action, pending] = useActionState(saveQuestion.bind(null, id, filter), { error: null });
   // Jumlah gambar yang masih diunggah; selama ada, "Simpan" ditahan supaya gambar tidak tertinggal.
   const [uploading, setUploading] = useState(0);
   const trackUpload = (busy: boolean) => setUploading((count) => count + (busy ? 1 : -1));
   const saving = pending || uploading > 0;
 
-  // Next.js mempertahankan isian saat pindah halaman. Setelah berhasil disimpan,
-  // form dikosongkan supaya soal berikutnya mulai dari awal.
-  const formRef = useRef<HTMLFormElement>(null);
-  const submitted = useRef(false);
+  // Ditolak: isiannya masih dipakai, jangan dibuat ulang.
   useEffect(() => {
-    if (state.error) submitted.current = false;
-  }, [state]);
-  useLayoutEffect(() => {
-    const form = formRef.current;
-    return () => {
-      if (!submitted.current) return;
-      submitted.current = false;
-      form?.reset();
-    };
-  }, []);
+    if (state.error) onSubmitting(false);
+  }, [state, onSubmitting]);
 
   // Bukan <form action={...}>: cara itu mengosongkan isian setelah dikirim,
   // padahal isian harus tetap ada bila ditolak.
@@ -58,119 +67,135 @@ export function QuestionForm({ id, question, verified, filter, topics, sources }
     event.preventDefault();
     // Tombol yang ditekan ikut dikirim: "Simpan" atau "Simpan dan verifikasi".
     const formData = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
-    submitted.current = true;
+    onSubmitting(true);
     startTransition(() => action(formData));
   }
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={submit}
-      className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-6"
-    >
-      {verified && (
-        <p className="rounded-xl border border-warm bg-warm-soft px-4 py-3 text-sm font-semibold text-warm-foreground lg:col-span-2">
-          Mengubah isi mengembalikan soal ke draf, kecuali disimpan dengan “Simpan dan verifikasi”.
-        </p>
-      )}
+    <form onSubmit={submit} className="grid gap-4.5 lg:grid-cols-[minmax(0,1fr)_18.75rem] lg:items-start">
+      {/* Enter memakai tombol kirim pertama: harus "Simpan", bukan verifikasi. */}
+      <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={saving} />
 
-      <div className="flex min-w-0 flex-col gap-4 lg:col-start-1">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="body">Pertanyaan</Label>
-          <Textarea id="body" name="body" defaultValue={question?.body ?? ""} className="min-h-28 text-lg" required />
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className={`${adminCard} flex flex-col gap-3 p-5`}>
+          <Label htmlFor="body" className="text-base font-bold">
+            Pertanyaan
+          </Label>
+          <Textarea id="body" name="body" defaultValue={question?.body ?? ""} className={`${field} min-h-24 px-3.5 py-3 md:text-base`} required />
           <ImageField name="image_url" label="gambar soal" initialUrl={question?.image_url ?? null} onBusyChange={trackUpload} />
         </div>
 
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-2 text-sm font-medium">Opsi (E boleh kosong; teks boleh kosong bila opsi bergambar)</legend>
+        <fieldset className={`${adminCard} flex min-w-0 flex-col gap-2.5 p-5`}>
+          <legend className="sr-only">Pilihan jawaban dan kunci</legend>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <p className="text-base font-bold">Pilihan jawaban</p>
+            <p className="text-[13px] text-slate-600">Klik huruf untuk menentukan kunci. SKD wajib A–E, SKB boleh tanpa E. Opsi bergambar boleh tanpa teks.</p>
+          </div>
           {LETTERS.map((letter, index) => (
-            <div key={letter} className="flex flex-col gap-2">
-              <div className="flex items-center gap-3">
-                <Label htmlFor={`option_${letter}`} className="w-3 font-bold text-muted-foreground">
-                  {letter}
-                </Label>
-                <Input id={`option_${letter}`} name={`option_${letter}`} defaultValue={question?.options[index]?.text ?? ""} />
-              </div>
-              <div className="pl-6">
-                <ImageField
-                  name={`image_${letter}`}
-                  label={`gambar opsi ${letter}`}
-                  initialUrl={question?.options[index]?.image_url ?? null}
-                  onBusyChange={trackUpload}
-                  compact
+            <div
+              key={letter}
+              className="group/option flex flex-wrap items-center gap-3 rounded-2xl border border-line px-2.5 py-2 has-checked:border-[#9ed4b8] has-checked:bg-[#f0faf5]"
+            >
+              <label className="relative shrink-0 cursor-pointer">
+                <input
+                  type="radio"
+                  name="answer_key"
+                  value={letter}
+                  defaultChecked={question?.answer_key === letter}
+                  required
+                  aria-label={`Jadikan ${letter} kunci jawaban`}
+                  className="peer sr-only"
                 />
-              </div>
+                <span
+                  aria-hidden
+                  className="flex size-10 items-center justify-center rounded-full border-2 border-[#7c8799] bg-card text-sm font-bold text-slate-600 peer-checked:border-ink-mint peer-checked:bg-ink-mint peer-checked:text-white peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
+                >
+                  {letter}
+                </span>
+              </label>
+              <Input
+                name={`option_${letter}`}
+                aria-label={`Opsi ${letter}`}
+                defaultValue={question?.options[index]?.text ?? ""}
+                className={`${field} flex-1 bg-card`}
+              />
+              <span className="hidden rounded-full bg-tint-mint px-2.5 py-1 text-xs font-bold text-ink-mint group-has-checked/option:inline">
+                Kunci
+              </span>
+              <ImageField
+                name={`image_${letter}`}
+                label={`gambar opsi ${letter}`}
+                initialUrl={question?.options[index]?.image_url ?? null}
+                onBusyChange={trackUpload}
+                compact
+              />
             </div>
           ))}
         </fieldset>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="explanation">Pembahasan (boleh kosong)</Label>
-          <Textarea id="explanation" name="explanation" defaultValue={question?.explanation ?? ""} />
+        <div className={`${adminCard} flex flex-col gap-3 p-5`}>
+          <Label htmlFor="explanation" className="text-base font-bold">
+            Pembahasan <span className="text-[13px] font-normal text-slate-600">boleh kosong</span>
+          </Label>
+          <Textarea id="explanation" name="explanation" defaultValue={question?.explanation ?? ""} className={`${field} min-h-24 px-3.5 py-3`} />
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-muted p-5 lg:col-start-2 lg:row-span-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="topic_code">Topik</Label>
-          <NativeSelect id="topic_code" name="topic_code" defaultValue={question?.topic_code ?? ""} className="w-full" required>
-            <NativeSelectOption value="">Pilih topik</NativeSelectOption>
-            {groupByTestType(topics).map((group) => (
-              <NativeSelectOptGroup key={group.label} label={group.label}>
-                {group.topics.map((topic) => (
-                  <NativeSelectOption key={topic.code} value={topic.code} disabled={topic.closed}>
-                    {topic.code} {topic.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelectOptGroup>
-            ))}
-          </NativeSelect>
+      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
+        <div className={`${adminCard} flex flex-col gap-4 p-5`}>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="topic_code">Topik</Label>
+            <NativeSelect id="topic_code" name="topic_code" defaultValue={question?.topic_code ?? ""} className={select} required>
+              <NativeSelectOption value="">Pilih topik</NativeSelectOption>
+              {groupByTestType(topics).map((group) => (
+                <NativeSelectOptGroup key={group.label} label={group.label}>
+                  {group.topics.map((topic) => (
+                    <NativeSelectOption key={topic.code} value={topic.code} disabled={topic.closed}>
+                      {topic.code} {topic.name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelectOptGroup>
+              ))}
+            </NativeSelect>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="source_code">Sumber (boleh kosong)</Label>
+            <NativeSelect id="source_code" name="source_code" defaultValue={question?.source_code ?? ""} className={select}>
+              <NativeSelectOption value="">Tanpa sumber</NativeSelectOption>
+              {sources.map((source) => (
+                <NativeSelectOption key={source.code} value={source.code}>
+                  {source.code} {source.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="source_detail">Rincian, misalnya pasal (boleh kosong)</Label>
+            <Input id="source_detail" name="source_detail" defaultValue={question?.source_detail ?? ""} className={field} />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="answer_key">Kunci jawaban</Label>
-          <NativeSelect id="answer_key" name="answer_key" defaultValue={question?.answer_key ?? ""} className="w-full" required>
-            <NativeSelectOption value="">Pilih kunci</NativeSelectOption>
-            {LETTERS.map((letter) => (
-              <NativeSelectOption key={letter} value={letter}>
-                {letter}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="source_code">Sumber (boleh kosong)</Label>
-          <NativeSelect id="source_code" name="source_code" defaultValue={question?.source_code ?? ""} className="w-full">
-            <NativeSelectOption value="">Tanpa sumber</NativeSelectOption>
-            {sources.map((source) => (
-              <NativeSelectOption key={source.code} value={source.code}>
-                {source.code} {source.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="source_detail">Rincian sumber, misalnya pasal (boleh kosong)</Label>
-          <Input id="source_detail" name="source_detail" defaultValue={question?.source_detail ?? ""} />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3 lg:col-start-1">
-        {state?.error && (
-          <p role="alert" className="text-destructive">
-            {state.error}
+        {verified && (
+          <p className="rounded-[18px] bg-tint-butter px-4 py-3.5 text-sm text-ink-butter">
+            Soal ini sudah terverifikasi. Mengubah isinya mengembalikannya ke draf, kecuali disimpan dengan “Simpan dan verifikasi”.
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={saving}>
-            {pending ? "Menyimpan…" : uploading > 0 ? "Mengunggah gambar…" : "Simpan"}
-          </Button>
-          <Button type="submit" name="intent" value="verify" variant="outline" disabled={saving}>
+
+        <div className={`${adminCard} flex flex-col gap-2.5 p-5`}>
+          {state?.error && (
+            <p role="alert" className="rounded-[14px] bg-tint-rose px-3.5 py-3 text-sm font-semibold text-ink-rose">
+              {state.error}
+            </p>
+          )}
+          <Button type="submit" name="intent" value="verify" disabled={saving} className="rounded-full">
             Simpan dan verifikasi
           </Button>
-          <Link href={listHref(filter)} className={buttonVariants({ variant: "outline" })}>
+          <Button type="submit" variant="tonal" disabled={saving} className="rounded-full">
+            {pending ? "Menyimpan…" : uploading > 0 ? "Mengunggah gambar…" : "Simpan"}
+          </Button>
+          <Link href={listHref(filter)} className={buttonVariants({ variant: "outline", className: "rounded-full" })}>
             Batal
           </Link>
         </div>

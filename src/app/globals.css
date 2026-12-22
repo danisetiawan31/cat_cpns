@@ -29,6 +29,24 @@
   --input: #d5dbe6;
   --ring: #2563eb;
   --radius: 0.625rem;
+
+  /* Pastel admin (DESIGN.md bagian 3): latar tipis dan tinta gelap sewarna. */
+  --page: #f6f7fb;
+  --line: #e7eaf3;
+  --tint-blue: #e6eefd;
+  --ink-blue: #1e3a8a;
+  --tint-lavender: #ede9fb;
+  --ink-lavender: #4c3d9a;
+  --tint-peach: #fdebdd;
+  --ink-peach: #9a4a14;
+  --tint-mint: #dff3e8;
+  --ink-mint: #1f6b45;
+  --tint-butter: #fbf1cf;
+  --ink-butter: #7a5a0a;
+  --tint-sky: #e0f2fe;
+  --ink-sky: #075985;
+  --tint-rose: #fdeceb;
+  --ink-rose: #9f2f29;
 }
 
 @theme inline {
@@ -56,6 +74,22 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-page: var(--page);
+  --color-line: var(--line);
+  --color-tint-blue: var(--tint-blue);
+  --color-ink-blue: var(--ink-blue);
+  --color-tint-lavender: var(--tint-lavender);
+  --color-ink-lavender: var(--ink-lavender);
+  --color-tint-peach: var(--tint-peach);
+  --color-ink-peach: var(--ink-peach);
+  --color-tint-mint: var(--tint-mint);
+  --color-ink-mint: var(--ink-mint);
+  --color-tint-butter: var(--tint-butter);
+  --color-ink-butter: var(--ink-butter);
+  --color-tint-sky: var(--tint-sky);
+  --color-ink-sky: var(--ink-sky);
+  --color-tint-rose: var(--tint-rose);
+  --color-ink-rose: var(--ink-rose);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-inter), system-ui, sans-serif;
   --radius-sm: calc(var(--radius) * 0.6);

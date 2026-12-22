@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -9,12 +10,14 @@ export function CopyButton({ text }: { text: string }) {
   return (
     <Button
       variant="outline"
+      className="rounded-full px-4"
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setCopied(true);
       }}
     >
-      {copied ? "Tersalin" : "Salin format dan kode topik"}
+      <CopyIcon aria-hidden />
+      {copied ? "Tersalin" : "Salin"}
     </Button>
   );
 }
