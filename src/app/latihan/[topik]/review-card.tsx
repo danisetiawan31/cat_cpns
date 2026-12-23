@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { BookOpenCheckIcon, CheckIcon, ChevronRightIcon, XIcon, type LucideIcon } from "lucide-react";
 
 import { cardClass } from "@/components/card";
+import { MathText } from "@/components/math-text";
 import { outcomeCellClass } from "@/components/quiz/cell-styles";
 import { ExplanationText } from "@/components/quiz/explanation-box";
 import { ZoomableImage } from "@/components/quiz/zoomable-image";
@@ -52,7 +53,7 @@ export function ReviewCard({ questions, entries, order, onOpen }: Props) {
                   {index + 1}
                 </span>
                 <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold break-words whitespace-pre-line group-open:line-clamp-none">
-                  {question.body}
+                  <MathText text={question.body} />
                 </span>
                 <span className={cn("shrink-0 text-xs font-semibold", outcome === "wrong" ? "text-destructive" : "text-slate-600")}>
                   {outcome === "wrong" ? "Salah" : "Belum diperiksa"}
@@ -115,7 +116,7 @@ function Answer({ label, option, icon: Icon, tone }: { label: string; option?: O
         <p className="text-xs font-bold">{label}</p>
         {option && (
           <p className="break-words text-foreground">
-            {option.letter}. {option.text}
+            {option.letter}. <MathText text={option.text} />
           </p>
         )}
         {option?.imageUrl && (

@@ -21,6 +21,7 @@ Pustaka lain diputuskan saat dibutuhkan dan dicatat di sini:
 - pgTAP (`supabase test db`): uji database.
 - `@supabase/supabase-js` dan `@supabase/ssr` (versi dipaku): akses database dan sesi login.
 - Vitest: uji kode web (`npm test`).
+- KaTeX (versi dipaku, ditambah 2026-12-23): merender rumus LaTeX di soal, opsi, dan pembahasan lewat `MathText`. JavaScript-nya (sekitar 77 KB gzip) baru diunduh bila teksnya berisi rumus.
 - Dipasang oleh shadcn/ui: Base UI, `lucide-react` (ikon), `cn` (gabung class, buatan shadcn), `react-resizable-panels` (panel daftar soal yang bisa digeser).
 
 ## 3. Struktur folder

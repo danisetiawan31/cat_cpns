@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { FlagIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { MathText } from "@/components/math-text";
 import { cardClass } from "@/components/card";
 import { topicTone } from "@/components/home/topic-card";
 import { ZoomableImage } from "@/components/quiz/zoomable-image";
@@ -58,7 +59,7 @@ export function QuestionView({ number, total, question, topic, marked = false, c
           )}
         </div>
         <p className="text-base leading-normal font-normal break-words whitespace-pre-line sm:text-[17px]">
-          {question.body}
+          <MathText text={question.body} />
         </p>
         {question.imageUrl && <ZoomableImage src={question.imageUrl} alt={`Gambar soal ${number}`} />}
         {children}

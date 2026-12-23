@@ -1,5 +1,6 @@
 import { cn } from "cn";
 
+import { MathText } from "@/components/math-text";
 import { parseExplanation } from "@/lib/quiz/explanation";
 
 /** Isi pembahasan: langkah dalam paragraf pendek, kalimat jawaban, lalu catatan. Tanpa label dan ikon. */
@@ -10,13 +11,13 @@ export function ExplanationText({ text, compact = false }: { text: string; compa
     <div className={cn("max-w-prose space-y-3 text-slate-700", compact ? "text-[13px] leading-6" : "text-[15px] leading-7")}>
       {paragraphs.map((paragraph, i) => (
         <p key={i} className="break-words">
-          {paragraph}
+          <MathText text={paragraph} />
         </p>
       ))}
       {answer && <p className="font-bold text-foreground">Jadi jawabannya {answer}.</p>}
       {notes.map((note, i) => (
         <p key={i} className="break-words">
-          {note.lead} {note.text}
+          {note.lead} <MathText text={note.text} />
         </p>
       ))}
     </div>

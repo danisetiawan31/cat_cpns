@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { CheckIcon, XIcon } from "lucide-react";
 
+import { MathText } from "@/components/math-text";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { Option } from "@/lib/practice/types";
 
@@ -88,7 +89,7 @@ export function OptionList({
               {option.letter}
             </span>
             <span className="min-w-0 flex-1 break-words">
-              {option.text}
+              <MathText text={option.text} />
               {option.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- gambar dari Storage, ukurannya tidak diketahui
                 <img src={option.imageUrl} alt={`Gambar opsi ${option.letter}`} className="mt-2 max-h-40 rounded-md" />

@@ -31,7 +31,7 @@ export default async function ImportPage() {
   const topicList = groupByTestType(topics)
     .map((group) => `${group.label}\n${group.topics.map((topic) => `${topic.code} ${topic.name}`).join("\n")}`)
     .join("\n\n");
-  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (5 opsi, A sampai E), answer_key.\n\nSoal bergambar (topik I08 sampai I10) jangan dibuat bila gambarnya tidak disediakan.\n\nKode topik:\n${topicList}`;
+  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (5 opsi, A sampai E), answer_key.\n\nRumus boleh ditulis dengan LaTeX di body, options, dan explanation: $...$ di dalam kalimat, $$...$$ untuk rumus tersendiri. Di dalam JSON, garis miring terbalik WAJIB digandakan, misalnya "$\\\\frac{3}{4}$", "$\\\\sqrt{144}$", "$2 \\\\times 3$". Rumus sederhana cukup simbol (x², √144, ×, ≤, 3/4). Tanda dolar yang bukan rumus ditulis \\\\$. Jangan memakai markdown atau HTML. Di pembahasan, tulis tiap langkah hitungan di baris sendiri (pakai \\n).\n\nSoal bergambar (topik I08 sampai I10) jangan dibuat bila gambarnya tidak disediakan.\n\nKode topik:\n${topicList}`;
 
   return (
     <>

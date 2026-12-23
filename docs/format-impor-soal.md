@@ -25,7 +25,7 @@ Larik (array) JSON berisi soal. Bentuk `{ "questions": [ ... ] }` juga diterima.
 | Field | Wajib | Isi |
 | --- | --- | --- |
 | `topic_code` | ya | Kode topik (lihat bawah). Jenis tes (SKB atau SKD) ditentukan dari topik, jadi tidak ada field jenis tes. |
-| `body` | ya | Teks pertanyaan. Teks biasa atau markdown. |
+| `body` | ya | Teks pertanyaan: teks biasa, boleh berisi rumus LaTeX (lihat bagian Rumus). |
 | `options` | ya | Teks opsi, **tulis 5 (A sampai E)** seperti soal CAT BKN. Impor masih menerima 4 untuk SKB, tetapi SKD wajib 5. Hanya teksnya, **tanpa awalan "A.", "B)"** dan seterusnya; huruf ditambahkan web. Opsi bergambar ditulis `{ "text": "...", "image": "nama.svg" }`; teksnya boleh dihilangkan bila ada gambar. |
 | `image` | tidak | Nama berkas gambar untuk pertanyaan, mis. `"i08-01.svg"` (lihat bagian Gambar). |
 | `answer_key` | ya | Satu huruf: `A` sampai `E`. Tepat satu jawaban benar. |
@@ -37,9 +37,35 @@ Tes CPNS sungguhan tidak punya tingkat kesulitan per soal, jadi file impor **tid
 
 Kode topik dan sumber ditulis huruf besar (`P01`, `S6`); huruf kecil dibetulkan otomatis.
 
+## Rumus
+
+Rumus boleh ditulis dengan **LaTeX** di `body`, `options`, dan `explanation`; web merendernya dengan KaTeX.
+
+| Bentuk | Dipakai untuk |
+| --- | --- |
+| `$...$` atau `\(...\)` | rumus di dalam kalimat |
+| `$$...$$` atau `\[...\]` | rumus di baris tersendiri |
+
+**Di dalam JSON, garis miring terbalik wajib digandakan.** Soal dengan `\frac`, `\times`, atau `\beta` bergaris miring tunggal **dilewati** ("Rumus rusak"), dan `\sqrt` yang tunggal membuat seluruh file ditolak sebagai bukan JSON. `\neq` atau `\nu` yang tunggal tidak terdeteksi (terbaca sebagai baris baru).
+
+```json
+{
+  "topic_code": "I04",
+  "body": "Hasil dari $\\frac{3}{4} \\times 16 + \\sqrt{144}$ adalah ...",
+  "options": ["12", "18", "24", "28", "36"],
+  "answer_key": "C",
+  "explanation": "$\\frac{3}{4} \\times 16 = 12$\n$\\sqrt{144} = 12$\n$12 + 12 = 24$"
+}
+```
+
+- Rumus sederhana cukup simbol (`x²`, `√144`, `×`, `≤`, `3/4`); lebih mudah dibaca di file.
+- `$` hanya dianggap rumus bila menempel pada isinya (`$x$`, bukan `$ x $`). Tanda dolar biasa ditulis `\\$`.
+- Markdown dan HTML tetap tidak dirender.
+- Di `body` dan `explanation`, baris baru (`\n`) ikut tampil; di `explanation`, tulis tiap langkah hitungan di baris sendiri.
+
 ## Kode topik
 
-Daftar terbaru selalu ada di admin: `/admin/impor`, bagian "Format file", tombol **Salin format dan kode topik**. Salin dari sana bila ragu. Per 2026-12-16:
+Daftar terbaru selalu ada di admin: `/admin/impor`, kartu "Minta AI membuatkan soal", tombol **Salin**. Salin dari sana bila ragu. Per 2026-12-16:
 
 SKB Pranata Komputer Ahli Pertama
 
@@ -88,7 +114,7 @@ Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpan
 2. Soal yang siap disimpan sebagai **draf**. Peserta belum melihatnya; admin memverifikasi dulu (tombol Verifikasi di daftar soal).
 3. Satu soal yang salah hanya melewati dirinya sendiri, bukan seluruh file.
 
-Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); topik tidak ada; atau soalnya sudah ada (di database atau lebih awal di file yang sama): pertanyaan, gambar, dan semua opsinya **persis sama**. Pertanyaan yang sama dengan gambar atau opsi berbeda dianggap soal lain.
+Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; rumus LaTeX rusak karena garis miringnya tidak digandakan; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); topik tidak ada; atau soalnya sudah ada (di database atau lebih awal di file yang sama): pertanyaan, gambar, dan semua opsinya **persis sama**. Pertanyaan yang sama dengan gambar atau opsi berbeda dianggap soal lain.
 
 Batas ukuran satu file sekitar 900 KB. Bagi menjadi beberapa file bila lebih besar. Gambar tidak ikut di dalam JSON, jadi tidak memakan batas ini.
 

@@ -210,3 +210,28 @@ test("attachImageUrls membiarkan nama yang tidak punya alamat dan teks yang buka
   expect(attachImageUrls("bukan json", new Map())).toBe("bukan json");
   expect(JSON.parse(attachImageUrls("```json\n" + text + "\n```", new Map([["x.png", `${IMG}x.png`]])))[0].image_url).toBe(`${IMG}x.png`);
 });
+
+// Di JSON, `\frac` dengan satu garis miring terbaca sebagai karakter kendali + "rac".
+const raw = (body: string, patch = "") =>
+  parseImport(`[{"topic_code":"T01","body":"${body}","options":["a","b","c","d"],"answer_key":"A"${patch}}]`, context).rows[0];
+
+test("rumus dengan garis miring tunggal dilewati beserta tempatnya", () => {
+  expect(raw(String.raw`Nilai $\frac{3}{4}$`).reason).toBe(
+    "Rumus rusak di pertanyaan: garis miring LaTeX harus ditulis ganda, misalnya \\\\frac",
+  );
+  expect(raw(String.raw`Nilai $\beta$`).question).toBeNull();
+  expect(raw(String.raw`Nilai $2 \times 3$`).question).toBeNull();
+  expect(raw(String.raw`Nilai $\times$`).question).toBeNull();
+  expect(raw(String.raw`Nilai $a \rho$`).question).toBeNull();
+  expect(raw("x", String.raw`,"explanation":"$$\frac{1}{2}$$"`).reason).toContain("di pembahasan");
+  expect(
+    parseImport(String.raw`[{"topic_code":"T01","body":"x","options":["a","$\frac{1}{2}$","c","d"],"answer_key":"A"}]`, context)
+      .rows[0].reason,
+  ).toContain("di opsi B");
+});
+
+test("garis miring ganda, tab di luar rumus, dan baris baru Windows tetap diterima", () => {
+  expect(raw(String.raw`Nilai $\\frac{3}{4} \\times 2$`).question).not.toBeNull();
+  expect(raw(String.raw`Tahun\tJumlah\r\n2024\t5`).question).not.toBeNull();
+  expect(raw(String.raw`Harga $5 dan\t$10`).question).not.toBeNull();
+});

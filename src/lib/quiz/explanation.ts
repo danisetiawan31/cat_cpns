@@ -5,6 +5,8 @@
  * Teks yang bukan bentuk itu (ditulis admin, atau sudah memakai baris baru) dikembalikan apa adanya.
  */
 
+import { maskMath } from "./math";
+
 export type ExplanationNote = { lead: string; text: string };
 
 export type ParsedExplanation = {
@@ -33,7 +35,13 @@ const LABEL = /(?<=^|[.!?]\s)(Jawaban|Jebakan|Cek|Trik):\s*/g;
 const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z0-9(])/;
 
 export function parseExplanation(text: string): ParsedExplanation {
-  const trimmed = text.trim();
+  const { masked, restore } = maskMath(text.trim());
+  const { paragraphs, answer, notes } = parseMasked(masked);
+
+  return { paragraphs: paragraphs.map(restore), answer, notes: notes.map((note) => ({ ...note, text: restore(note.text) })) };
+}
+
+function parseMasked(trimmed: string): ParsedExplanation {
 
   if (/\n/.test(trimmed)) {
     return { paragraphs: trimmed.split(/\n+/).map((line) => line.trim()).filter(Boolean), answer: null, notes: [] };

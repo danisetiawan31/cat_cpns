@@ -107,3 +107,14 @@
     line-height: 1.5;
   }
 }
+
+/* Rumus KaTeX: bawaannya 1,21em, terlalu besar di samping teks soal. Rumus blok yang panjang digeser, tidak meluber. */
+.katex {
+  font-size: 1.1em;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25em;
+  margin-block: 0.25em;
+}

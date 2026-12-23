@@ -201,6 +201,25 @@ function readItems(input: string): { items: unknown[]; wrapper: Record<string, u
   return { items, wrapper: isRecord(data) ? data : null };
 }
 
+// Di JSON, `\frac` yang ditulis dengan satu garis miring lolos tanpa error: `\f` berubah menjadi karakter
+// kendali dan sisanya "rac". Hal yang sama terjadi pada `\beta`, `\times`, dan `\rho`. `\neq` tidak bisa
+// dikenali karena hasilnya baris baru biasa.
+const BROKEN_ANYWHERE = /[\b\f]|\r(?!\n)/;
+// Tab dan baris baru Windows di luar rumus itu wajar, jadi hanya diperiksa di dalam rumus.
+const MATH_CHUNK = /\$\$[\s\S]*?\$\$|\$[^$\n]*\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g;
+
+function hasBrokenLatex(value: string): boolean {
+  return BROKEN_ANYWHERE.test(value) || (value.match(MATH_CHUNK) ?? []).some((chunk) => /\t[a-z]/.test(chunk));
+}
+
+/** Bagian soal yang rumusnya rusak, atau null bila tidak ada. */
+function brokenLatexIn(question: CheckedQuestion): string | null {
+  if (hasBrokenLatex(question.body)) return "pertanyaan";
+  const option = question.options.findIndex((item) => hasBrokenLatex(item.text));
+  if (option >= 0) return `opsi ${LETTERS[option]}`;
+  return hasBrokenLatex(question.explanation ?? "") ? "pembahasan" : null;
+}
+
 export function parseImport(input: string, context: ImportContext): ImportResult {
   const read = readItems(input);
   if ("error" in read) return { error: read.error, rows: [] };
@@ -209,9 +228,11 @@ export function parseImport(input: string, context: ImportContext): ImportResult
   const rows = read.items.map((item: unknown, index): ImportRow => {
     const checked = checkQuestion(item, { ...context, existing: seen });
     const preview = (isRecord(item) && text(item.body).slice(0, 80)) || "(tanpa pertanyaan)";
-    if (checked.question === null) {
-      return { number: index + 1, preview, question: null, reason: checked.reason, note: null, images: [] };
-    }
+    const skip = (reason: string): ImportRow => ({ number: index + 1, preview, question: null, reason, note: null, images: [] });
+    if (checked.question === null) return skip(checked.reason);
+    // Hanya untuk impor: isian form bukan JSON, jadi garis miringnya tidak termakan.
+    const broken = brokenLatexIn(checked.question);
+    if (broken) return skip(`Rumus rusak di ${broken}: garis miring LaTeX harus ditulis ganda, misalnya \\\\frac`);
     seen.add(checked.key);
     return { number: index + 1, preview, question: checked.question, reason: null, note: checked.note, images: checked.images };
   });

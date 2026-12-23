@@ -5,6 +5,7 @@ import { CheckIcon, ChevronDownIcon, PencilIcon, SearchIcon, Trash2Icon } from "
 import Form from "next/form";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
+import { MathText } from "@/components/math-text";
 import { ExplanationText } from "@/components/quiz/explanation-box";
 import { ZoomableImage } from "@/components/quiz/zoomable-image";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -174,7 +175,7 @@ function Options({ options, answerKey }: { options: OptionInput[]; answerKey: st
               // eslint-disable-next-line @next/next/no-img-element -- gambar dari Storage, ukurannya tidak diketahui
               <img src={option.image_url} alt={`Gambar opsi ${letter}`} loading="lazy" className="max-h-24 max-w-full" />
             )}
-            {option.text && <span className={cn("text-[15px]", !pictures && "flex-1")}>{option.text}</span>}
+            {option.text && <span className={cn("text-[15px]", !pictures && "flex-1")}><MathText text={option.text} /></span>}
             {isKey && !pictures && <KeyMark />}
           </li>
         );
@@ -213,7 +214,9 @@ export function QuestionList({ questions, filter }: { questions: ListedQuestion[
                       {question.topicTitle}
                       {pictures}
                     </span>
-                    <span className="mt-0.5 block truncate text-[15px]">{question.body}</span>
+                    <span className="mt-0.5 block truncate text-[15px]">
+                      <MathText text={question.body} inline />
+                    </span>
                   </span>
                   <span className="hidden group-open:block">
                     <span className="block text-[15px] font-bold">{question.topicTitle}</span>
@@ -228,7 +231,9 @@ export function QuestionList({ questions, filter }: { questions: ListedQuestion[
               </summary>
 
               <div className="flex flex-col gap-4 px-4 pt-4 pb-5 sm:px-5.5">
-                <p className="text-[17px] whitespace-pre-wrap">{question.body}</p>
+                <p className="text-[17px] whitespace-pre-wrap">
+                  <MathText text={question.body} />
+                </p>
                 {question.imageUrl && <ZoomableImage src={question.imageUrl} alt="Gambar soal" loading="lazy" />}
                 <Options options={question.options} answerKey={question.answerKey} />
                 {question.explanation && (
