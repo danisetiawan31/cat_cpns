@@ -108,7 +108,8 @@ export function QuizLayout({ topBar, children, panel, openLabel }: Props) {
         {topBar}
         <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 border-t-0">
           <ResizablePanel id="soal">
-            <main className="h-full overflow-y-auto bg-muted">
+            {/* relative: isi absolut (mis. radio sr-only) tetap di dalam area scroll ini, tidak memanjangkan halaman. */}
+            <main className="relative h-full overflow-y-auto bg-muted">
               <div className="@container mx-auto flex w-full max-w-206 flex-col gap-3 px-4 py-4 max-sm:min-h-full md:px-6">
                 {(desktop === false || (desktop && !prefs.open)) && (
                   <Button
