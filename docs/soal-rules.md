@@ -1,6 +1,6 @@
 # Aturan Soal dan Tryout
 
-Acuan untuk semua soal, mode latihan, dan tryout di web ini. Web ini dirancang untuk lebih dari satu jenis tes CAT. Saat ini SKB dan SKD (TWK dan TIU) bisa diisi dan dilatih; TKP dan tryout SKD tampil bertanda "Segera". Aturan bertanda **[resmi]** diambil dari pengumuman seleksi dan peraturan BKN. Aturan bertanda **[usulan]** adalah keputusan proyek ini dan boleh diubah.
+Acuan untuk semua soal, mode latihan, dan tryout di web ini. Web ini dirancang untuk lebih dari satu jenis tes CAT. Saat ini SKB dan SKD (TWK, TIU, dan TKP) bisa diisi dan dilatih; tryout SKD tampil bertanda "Segera". Aturan bertanda **[resmi]** diambil dari pengumuman seleksi dan peraturan BKN. Aturan bertanda **[usulan]** adalah keputusan proyek ini dan boleh diubah.
 
 ## 1. Jenis tes dan aturannya
 
@@ -16,7 +16,7 @@ Rujukan: pengumuman seleksi Kementerian Hukum nomor SEK.2-KP.02.01-326; Peratura
 
 ### SKD
 
-Latihan TWK dan TIU sudah bisa dikerjakan. TKP dan tryout SKD belum, dan tampil bertanda "Segera" (TKP menunggu nilai per opsi). Angka di bawah disimpan di database (`test_types` dan `sections`), bukan di `src/lib/config.ts`.
+Latihan TWK, TIU, dan TKP sudah bisa dikerjakan (TKP sejak 2026-12-25). Tryout SKD belum, dan tampil bertanda "Segera". Angka di bawah disimpan di database (`test_types` dan `sections`), bukan di `src/lib/config.ts`.
 
 - **[resmi]** Jumlah soal 110 (TWK 30, TIU 35, TKP 45), waktu 100 menit.
 - **[resmi]** TWK dan TIU: jawaban benar bernilai 5, salah atau kosong 0. TKP: tiap opsi bernilai 1 sampai 5, kosong 0.
@@ -31,11 +31,12 @@ Field setiap soal (wajib kecuali yang ditandai boleh kosong):
 
 | Field | Aturan |
 | --- | --- |
-| jenis tes | skd atau skb; keduanya bisa diisi, kecuali soal TKP yang belum diterima |
+| jenis tes | skd atau skb; keduanya bisa diisi |
 | topik | satu kode topik dari bagian 5, milik jenis tes itu |
 | teks soal | teks biasa atau markdown |
 | opsi | SKD: tepat 5 opsi (A–E) **[usulan]**, mengikuti kebiasaan CAT BKN; Kepmenpanrb 674/2026 tidak menyebut jumlah opsi. SKB: 4 atau 5 opsi **[usulan]**, jumlah resminya belum ditemukan. Teks biasa atau markdown |
-| kunci | tepat satu opsi, berlaku untuk SKB, TWK, dan TIU. TKP (nilai 1 sampai 5 per opsi) belum diterima impor |
+| kunci | SKB, TWK, dan TIU: tepat satu opsi |
+| skor per opsi | hanya TKP: tiap opsi bernilai 1 sampai 5 dan salah satunya 5. Kuncinya diambil dari opsi berskor 5. Disimpan di dalam opsi (`score`), dan baru dikirim ke peserta setelah jawabannya diperiksa |
 | pembahasan | alasan jawaban benar, ditulis ringkas; dianjurkan, boleh kosong |
 | sumber | rujukan materi di `docs/sumber.md`; dianjurkan, boleh kosong |
 | status | draf atau terverifikasi (bagian 3) |
@@ -92,7 +93,7 @@ Tabel di bawah mengikuti daftar resmi itu. Satu-satunya pemecahan adalah pilihan
 | TIU | I01 sampai I10 | Silogisme, Penalaran induktif, Analitis, Berhitung, Deret angka, Perbandingan kuantitatif, Soal cerita, Serial gambar, Analogi gambar, Penalaran matriks |
 | TKP | K01 sampai K06 | Pelayanan publik, Jejaring kerja, Sosial budaya, Teknologi informasi dan komunikasi, Profesionalisme, Anti radikalisme |
 
-Topik figural (I08 sampai I10) memakai soal bergambar (lihat bagian 2). Topik TKP belum bisa diisi karena nilai per opsi belum didukung.
+Topik figural (I08 sampai I10) memakai soal bergambar (lihat bagian 2). Topik TKP memakai skor per opsi (lihat bagian 2).
 
 ## 6. Aturan konten
 

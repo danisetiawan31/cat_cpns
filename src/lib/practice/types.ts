@@ -3,7 +3,13 @@ export type Option = { letter: string; text: string; imageUrl: string | null };
 // Soal seperti yang dikirim ke browser peserta: tanpa kunci dan pembahasan.
 export type PublicQuestion = { id: string; body: string; imageUrl: string | null; options: Option[] };
 
-export type AnswerResult = { answerKey: string; explanation: string | null; source: string | null };
+export type AnswerResult = {
+  answerKey: string;
+  explanation: string | null;
+  source: string | null;
+  /** Skor tiap opsi (A sampai E); hanya ada untuk soal TKP. */
+  scores?: number[];
+};
 
 export type Topic = {
   code: string;

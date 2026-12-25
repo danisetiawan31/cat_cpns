@@ -5,3 +5,6 @@ export const outcomeCellClass = {
   wrong: "border-destructive bg-red-100 text-red-800",
   empty: "border-transparent bg-slate-200 text-slate-600",
 };
+
+// TKP tidak punya jawaban salah: yang bukan skor tertinggi diwarnai kuning, bukan merah.
+export const scoredCellClass = { ...outcomeCellClass, wrong: "border-amber-600 bg-amber-100 text-amber-900" };

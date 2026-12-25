@@ -42,3 +42,12 @@ test("ganti baris dari browser disamakan, supaya soal yang tidak diubah tetap te
     explanation: "a\nb",
   });
 });
+
+test("skor TKP dari form ikut ke opsinya", () => {
+  const data = form({ option_E: "e", score_A: "3", score_B: "1", score_C: "4", score_D: "5", score_E: "2", answer_key: "" });
+  expect(questionFromForm(data).options.map((option) => option.score)).toEqual([3, 1, 4, 5, 2]);
+});
+
+test("tanpa isian skor, opsinya tidak punya field skor", () => {
+  expect(questionFromForm(form()).options.every((option) => !("score" in option))).toBe(true);
+});

@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { TestTypeCode } from "@/lib/config";
 import { createServiceClient } from "@/lib/supabase/service";
-import { isUuid, shuffle, toPublicQuestion } from "./select";
+import { isUuid, optionScores, shuffle, toPublicQuestion } from "./select";
 import type { AnswerResult, HomeData, PublicQuestion, Scoring, TestOutline, Topic } from "./types";
 
 // Semua pembacaan di file ini dibatasi ke soal berstatus 'verified'.
@@ -72,7 +72,14 @@ export const getTestOutline = cache(async (testType: TestTypeCode): Promise<Test
 type Supabase = Awaited<ReturnType<typeof createServiceClient>>;
 
 /** Yang bisa dilatih: satu topik, atau satu subtes (`section`) yang soalnya dicampur dari semua topiknya. */
-export type PracticeTarget = { topic: Topic; testType: TestTypeCode; correctScore: number; scope: "topic" | "section" };
+export type PracticeTarget = {
+  topic: Topic;
+  testType: TestTypeCode;
+  correctScore: number;
+  scope: "topic" | "section";
+  /** Dinilai per opsi (TKP). */
+  scored: boolean;
+};
 
 /**
  * Target halaman latihan menurut kodenya; null bila kodenya tidak dikenal.
@@ -81,8 +88,12 @@ export type PracticeTarget = { topic: Topic; testType: TestTypeCode; correctScor
 export async function getPracticeTopic(code: string): Promise<PracticeTarget | null> {
   const supabase = await createServiceClient();
   const [topic, section] = await Promise.all([
-    supabase.from("topics").select("code, name, category, test_type_code, section_code").eq("code", code).maybeSingle(),
-    supabase.from("sections").select("code, name, test_type_code").eq("code", code).maybeSingle(),
+    supabase
+      .from("topics")
+      .select("code, name, category, test_type_code, section_code, sections(scoring)")
+      .eq("code", code)
+      .maybeSingle(),
+    supabase.from("sections").select("code, name, test_type_code, scoring").eq("code", code).maybeSingle(),
   ]);
   if (topic.error) throw new Error(`Gagal membaca topik: ${topic.error.message}`);
   if (section.error) throw new Error(`Gagal membaca subtes: ${section.error.message}`);
@@ -100,6 +111,7 @@ export async function getPracticeTopic(code: string): Promise<PracticeTarget | n
       testType,
       correctScore: await getCorrectScore(supabase, testType),
       scope: "topic",
+      scored: topic.data.sections?.scoring === "points",
     };
   }
 
@@ -116,6 +128,7 @@ export async function getPracticeTopic(code: string): Promise<PracticeTarget | n
     testType,
     correctScore: await getCorrectScore(supabase, testType),
     scope: "section",
+    scored: section.data.scoring === "points",
   };
 }
 
@@ -145,7 +158,7 @@ async function countQuestions(supabase: Supabase, topicCodes: string[]) {
 /** Soal acak untuk latihan; `code` boleh kode topik atau kode subtes. */
 export async function getPracticeQuestions(code: string, count: number): Promise<PublicQuestion[]> {
   const supabase = await createServiceClient();
-  // answer_key dan explanation sengaja tidak diambil.
+  // answer_key dan explanation sengaja tidak diambil; skor di options dibuang toPublicQuestion.
   const { data, error } = await supabase
     .from("questions")
     .select("id, body, image_url, options")
@@ -162,7 +175,7 @@ export async function findAnswer(questionId: string): Promise<AnswerResult | nul
   const supabase = await createServiceClient();
   const { data, error } = await supabase
     .from("questions")
-    .select("answer_key, explanation, source_detail, sources(name)")
+    .select("answer_key, explanation, source_detail, options, sources(name)")
     .eq("id", questionId)
     .eq("status", "verified")
     .maybeSingle();
@@ -174,9 +187,12 @@ export function toAnswerResult(row: {
   answer_key: string;
   explanation: string | null;
   source_detail: string | null;
+  options: unknown;
   sources: { name: string } | null;
 }): AnswerResult {
+  const scores = optionScores(row.options);
   return {
+    ...(scores && { scores }),
     answerKey: row.answer_key,
     explanation: row.explanation,
     source: [row.sources?.name, row.source_detail].filter(Boolean).join(", ") || null,

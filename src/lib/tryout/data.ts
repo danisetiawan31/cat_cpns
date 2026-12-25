@@ -116,7 +116,7 @@ export async function findAnswers(ids: string[]): Promise<Record<string, AnswerR
   const supabase = await createServiceClient();
   const { data, error } = await supabase
     .from("questions")
-    .select("id, answer_key, explanation, source_detail, sources(name)")
+    .select("id, answer_key, explanation, source_detail, options, sources(name)")
     .eq("status", "verified")
     .in("id", ids);
   if (error) throw new Error(`Gagal membaca jawaban: ${error.message}`);

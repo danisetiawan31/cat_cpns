@@ -28,7 +28,8 @@ Larik (array) JSON berisi soal. Bentuk `{ "questions": [ ... ] }` juga diterima.
 | `body` | ya | Teks pertanyaan. Teks biasa atau markdown. |
 | `options` | ya | Teks opsi, **tulis 5 (A sampai E)** seperti soal CAT BKN. Impor masih menerima 4 untuk SKB, tetapi SKD wajib 5. Hanya teksnya, **tanpa awalan "A.", "B)"** dan seterusnya; huruf ditambahkan web. Opsi bergambar ditulis `{ "text": "...", "image": "nama.svg" }`; teksnya boleh dihilangkan bila ada gambar. |
 | `image` | tidak | Nama berkas gambar untuk pertanyaan, mis. `"i08-01.svg"` (lihat bagian Gambar). |
-| `answer_key` | ya | Satu huruf: `A` sampai `E`. Tepat satu jawaban benar. |
+| `answer_key` | ya, kecuali TKP | Satu huruf: `A` sampai `E`. Tepat satu jawaban benar. |
+| `option_scores` | hanya TKP | Lima angka 1 sampai 5, urut seperti opsinya, salah satunya 5 (mis. `[3, 1, 4, 5, 2]`). Boleh juga ditulis `"score"` di tiap opsi. |
 | `explanation` | tidak | Pembahasan. Dianjurkan: alasan jawaban benar, ditulis ringkas dengan kata sendiri. |
 | `source_code` | tidak | Kode sumber di `docs/sumber.md` (mis. `S6`). Kode yang tidak dikenal dikosongkan, soalnya tetap masuk. |
 | `source_detail` | tidak | Rincian sumber, mis. nomor pasal atau judul bagian. |
@@ -80,7 +81,18 @@ SKD, TIU (35 soal di ujian)
 | I09 | Analogi gambar (soal bergambar) |
 | I10 | Penalaran matriks (soal bergambar) |
 
-Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpanrb 674/2026 (aturan ujian, bukan materi). Soal TKP (K01 sampai K06) belum bisa diimpor karena penilaiannya per opsi, bukan satu kunci.
+Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpanrb 674/2026 (aturan ujian, bukan materi). SKD, TKP (45 soal di ujian)
+
+| Kode | Topik |
+| --- | --- |
+| K01 | Pelayanan publik |
+| K02 | Jejaring kerja |
+| K03 | Sosial budaya |
+| K04 | Teknologi informasi dan komunikasi |
+| K05 | Profesionalisme |
+| K06 | Anti radikalisme |
+
+Soal TKP dinilai per opsi: tulis `option_scores`, dan `answer_key` boleh dikosongkan (kuncinya opsi berskor 5; kalau ditulis huruf lain, web menyesuaikan dan memberi catatan). Soal berskor per opsi yang memakai topik bukan TKP dilewati, supaya salah kode topik ketahuan.
 
 ## Apa yang terjadi saat impor
 
@@ -88,7 +100,7 @@ Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpan
 2. Soal yang siap disimpan sebagai **draf**. Peserta belum melihatnya; admin memverifikasi dulu (tombol Verifikasi di daftar soal). Admin juga bisa memilih **Simpan dan verifikasi**: hanya soal dari impor itu yang langsung terverifikasi, draf lain tidak ikut.
 3. Satu soal yang salah hanya melewati dirinya sendiri, bukan seluruh file.
 
-Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); topik tidak ada; atau soalnya sudah ada (di database atau lebih awal di file yang sama): pertanyaan, gambar, dan semua opsinya **persis sama**. Pertanyaan yang sama dengan gambar atau opsi berbeda dianggap soal lain.
+Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); skor TKP tidak lengkap, di luar 1 sampai 5, atau tidak ada yang 5; soal bukan TKP memakai skor; topik tidak ada; atau soalnya sudah ada (di database atau lebih awal di file yang sama): pertanyaan, gambar, dan semua opsinya **persis sama**. Pertanyaan yang sama dengan gambar atau opsi berbeda dianggap soal lain.
 
 Batas ukuran satu file sekitar 900 KB. Bagi menjadi beberapa file bila lebih besar. Gambar tidak ikut di dalam JSON, jadi tidak memakan batas ini.
 

@@ -1,6 +1,6 @@
 # Latihan CAT
 
-Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini berisi SKB Pranata Komputer Ahli Pertama dan latihan SKD (TWK dan TIU); TKP dan tryout SKD menyusul.
+Web latihan tes CAT (bank soal dan tryout) untuk seleksi CPNS. Saat ini berisi SKB Pranata Komputer Ahli Pertama dan latihan SKD (TWK, TIU, dan TKP); tryout SKD menyusul.
 
 Status: latihan per topik dan per subtes SKD, tryout SKB, dan halaman admin sudah jadi. Bank soal masih perlu diisi.
 

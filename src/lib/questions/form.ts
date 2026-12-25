@@ -4,10 +4,11 @@ export function questionFromForm(formData: FormData) {
   // isinya dianggap berubah dikembalikan ke draf oleh database.
   const field = (name: string) => String(formData.get(name) ?? "").replace(/\r\n/g, "\n");
 
-  const options = ["A", "B", "C", "D", "E"].map((letter) => ({
-    text: field(`option_${letter}`),
-    image_url: field(`image_${letter}`),
-  }));
+  const options = ["A", "B", "C", "D", "E"].map((letter) => {
+    // Isian skor hanya ada untuk topik TKP.
+    const score = field(`score_${letter}`);
+    return { text: field(`option_${letter}`), image_url: field(`image_${letter}`), ...(score && { score: Number(score) }) };
+  });
   if (!options[4].text.trim() && !options[4].image_url.trim()) options.pop();
 
   return {
