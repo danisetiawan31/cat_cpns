@@ -121,7 +121,12 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/admin"
         </div>
       </div>
 
-      {imported > 0 && <Notice text={`${imported} soal tersimpan sebagai draf.`} />}
+      {imported > 0 &&
+        (params.unverified ? (
+          <Notice text={`${imported} soal tersimpan sebagai draf, tetapi belum terverifikasi.`} warn />
+        ) : (
+          <Notice text={`${imported} soal tersimpan sebagai draf.`} />
+        ))}
       {verifiedNow > 0 && <Notice text={`${verifiedNow} soal terverifikasi. Peserta sudah bisa melihatnya.`} />}
       {Object.hasOwn(SAVED_MESSAGES, saved) && <Notice text={SAVED_MESSAGES[saved]} warn={saved !== "verified"} />}
 

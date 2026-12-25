@@ -10,6 +10,7 @@ import { checkImageFile, imageStorageName } from "@/lib/questions/image-file";
 import { attachImageUrls, type ImportResult, type ImportRow } from "@/lib/questions/import";
 import { isTooLarge, TOO_LARGE_MESSAGE } from "@/lib/questions/size";
 import { uploadImage } from "../soal/upload-image";
+import { ConfirmButton } from "../confirm-button";
 import { previewImport, saveImport } from "./actions";
 import { FileDrop } from "./file-drop";
 
@@ -76,7 +77,7 @@ export function ImportForm({ topicNames, children }: Props) {
     });
   }
 
-  function save() {
+  function save(verify: boolean) {
     startTransition(async () => {
       // Gambar diunggah lebih dulu; satu yang gagal membatalkan penyimpanan seluruh soal.
       const urls = new Map<string, string>();
@@ -93,8 +94,8 @@ export function ImportForm({ topicNames, children }: Props) {
       setProgress(null);
 
       saved.current = true;
-      // Bila berhasil, server langsung mengalihkan ke daftar draf.
-      const outcome = await saveImport(attachImageUrls(text, urls));
+      // Bila berhasil, server langsung mengalihkan ke bank soal.
+      const outcome = await saveImport(attachImageUrls(text, urls), verify);
       if (outcome?.error) {
         saved.current = false;
         setError(outcome.error);
@@ -211,10 +212,22 @@ export function ImportForm({ topicNames, children }: Props) {
                 <Count value={ready} label="soal siap" className="bg-tint-mint text-ink-mint" />
                 <Count value={skipped} label="dilewati" className="bg-tint-peach text-ink-peach" />
               </div>
-              <Button size="lg" onClick={save} disabled={pending || ready === 0} className="rounded-full">
+              <Button size="lg" onClick={() => save(false)} disabled={pending || ready === 0} className="rounded-full">
                 <CheckIcon aria-hidden />
                 {progress ?? (pending ? "Sebentar…" : `Simpan ${ready} soal sebagai draf`)}
               </Button>
+              <ConfirmButton
+                trigger={`Simpan dan verifikasi ${ready} soal`}
+                triggerVariant="outline"
+                triggerSize="lg"
+                triggerClassName="rounded-full"
+                disabled={pending || ready === 0}
+                title={`Simpan dan verifikasi ${ready} soal?`}
+                description={`${ready} soal dari impor ini akan langsung terlihat oleh peserta. Draf lain tidak ikut terverifikasi.`}
+                confirmLabel="Simpan dan verifikasi"
+                confirmVariant="default"
+                onConfirm={() => save(true)}
+              />
               <p className="text-center text-[13px] text-slate-600">Peserta belum melihat draf sampai kamu verifikasi.</p>
               {usedImages.length > 0 && <p className="text-[13px] text-slate-600">{usedImages.length} gambar akan diunggah.</p>}
               {unusedImages > 0 && (
