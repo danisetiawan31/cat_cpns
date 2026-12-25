@@ -1,23 +1,25 @@
 import { cn } from "cn";
-import { BookOpenCheckIcon, CheckIcon, ChevronRightIcon, XIcon, type LucideIcon } from "lucide-react";
+import { BookOpenCheckIcon, CheckIcon, ChevronRightIcon, CircleDotIcon, XIcon, type LucideIcon } from "lucide-react";
 
 import { cardClass } from "@/components/card";
-import { outcomeCellClass } from "@/components/quiz/cell-styles";
+import { outcomeCellClass, scoredCellClass } from "@/components/quiz/cell-styles";
 import { ExplanationText } from "@/components/quiz/explanation-box";
 import { ZoomableImage } from "@/components/quiz/zoomable-image";
 import type { Option, PublicQuestion } from "@/lib/practice/types";
-import { outcomeOf, type Entry } from "@/lib/quiz/session";
+import { outcomeOf, pointsOf, type Entry } from "@/lib/quiz/session";
 
 type Props = {
   questions: PublicQuestion[];
   entries: Entry[];
   /** Nomor soal (mulai dari 0) sesuai urutan tampil. */
   order: number[];
+  /** Dinilai per opsi (TKP). */
+  scored: boolean;
   onOpen: (index: number) => void;
 };
 
 /** Soal yang salah langsung terbaca beserta pembahasannya, tanpa dibuka satu per satu. */
-export function ReviewCard({ questions, entries, order, onOpen }: Props) {
+export function ReviewCard({ questions, entries, order, scored, onOpen }: Props) {
   return (
     <section className={cn(cardClass, "p-4 sm:px-6 sm:py-5.5")}>
       <div className="flex items-center gap-3">
@@ -29,7 +31,7 @@ export function ReviewCard({ questions, entries, order, onOpen }: Props) {
           <p className="text-xs text-muted-foreground">
             {order.length > 0
               ? `${order.length} soal. Klik soal untuk membuka atau menutup pembahasannya.`
-              : "Semua soal benar. Klik nomor di peta jawaban untuk membaca pembahasannya."}
+              : `${scored ? "Semua jawaban terbaik" : "Semua soal benar"}. Klik nomor di peta jawaban untuk membaca pembahasannya.`}
           </p>
         </div>
       </div>
@@ -39,6 +41,8 @@ export function ReviewCard({ questions, entries, order, onOpen }: Props) {
           const question = questions[index];
           const entry = entries[index];
           const outcome = outcomeOf(entry);
+          // Poin pilihan peserta; hanya berarti untuk TKP (tidak memakai nilai jawaban benar).
+          const points = pointsOf(entry, 0);
 
           return (
             <details key={question.id} open={position === 0} className="group">
@@ -46,7 +50,7 @@ export function ReviewCard({ questions, entries, order, onOpen }: Props) {
                 <span
                   className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-[9px] border-[1.5px] text-xs font-extrabold tabular-nums",
-                    outcomeCellClass[outcome],
+                    (scored ? scoredCellClass : outcomeCellClass)[outcome],
                   )}
                 >
                   {index + 1}
@@ -54,8 +58,13 @@ export function ReviewCard({ questions, entries, order, onOpen }: Props) {
                 <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold break-words whitespace-pre-line group-open:line-clamp-none">
                   {question.body}
                 </span>
-                <span className={cn("shrink-0 text-xs font-semibold", outcome === "wrong" ? "text-destructive" : "text-slate-600")}>
-                  {outcome === "wrong" ? "Salah" : "Belum diperiksa"}
+                <span
+                  className={cn(
+                    "shrink-0 text-xs font-semibold",
+                    outcome === "wrong" ? (scored ? "text-amber-800" : "text-destructive") : "text-slate-600",
+                  )}
+                >
+                  {outcome === "wrong" ? (scored ? `${points} poin` : "Salah") : "Belum diperiksa"}
                 </span>
                 <ChevronRightIcon className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-90" aria-hidden />
               </summary>
@@ -66,13 +75,13 @@ export function ReviewCard({ questions, entries, order, onOpen }: Props) {
                   <>
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       <Answer
-                        label="Jawabanmu"
+                        label={scored ? `Jawabanmu, ${points} poin` : "Jawabanmu"}
                         option={question.options.find((option) => option.letter === entry.choice)}
-                        icon={XIcon}
-                        tone="bg-red-50 text-destructive"
+                        icon={scored ? CircleDotIcon : XIcon}
+                        tone={scored ? "bg-orange-50 text-amber-800" : "bg-red-50 text-destructive"}
                       />
                       <Answer
-                        label="Jawaban benar"
+                        label={scored ? `Jawaban terbaik, ${Math.max(...(entry.result.scores ?? []))} poin` : "Jawaban benar"}
                         option={question.options.find((option) => option.letter === entry.result?.answerKey)}
                         icon={CheckIcon}
                         tone="bg-success-soft text-success"

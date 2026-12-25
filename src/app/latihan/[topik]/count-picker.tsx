@@ -23,7 +23,7 @@ import type { TestTypeCode } from "@/lib/config";
 import { clampCount, countChoices } from "@/lib/practice/select";
 import { useLastTryout } from "./use-last-tryout";
 
-type Props = { code: string; testType: TestTypeCode; available: number; correctScore: number };
+type Props = { code: string; testType: TestTypeCode; available: number; correctScore: number; scored: boolean };
 
 const rules = [
   { icon: ClockIcon, text: "Tanpa timer, kerjakan santai" },
@@ -38,7 +38,7 @@ const stepClass =
   "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-input bg-background outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default disabled:opacity-40 max-sm:size-10";
 
 /** Jumlah soal dipilih dulu, lalu dimulai lewat satu tombol. */
-export function CountPicker({ code, testType, available, correctScore }: Props) {
+export function CountPicker({ code, testType, available, correctScore, scored }: Props) {
   const router = useRouter();
   const presets = countChoices(available);
   const [choice, setChoice] = useState(String(presets[0]));
@@ -73,7 +73,13 @@ export function CountPicker({ code, testType, available, correctScore }: Props) 
           },
         ]
       : []),
-    { icon: CheckIcon, solid: "bg-success", soft: "bg-success-soft", value: `+${correctScore}`, label: "poin per jawaban benar" },
+    {
+      icon: CheckIcon,
+      solid: "bg-success",
+      soft: "bg-success-soft",
+      value: scored ? `1–${correctScore}` : `+${correctScore}`,
+      label: scored ? "poin per jawaban" : "poin per jawaban benar",
+    },
   ];
 
   return (

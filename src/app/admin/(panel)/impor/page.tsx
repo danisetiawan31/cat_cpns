@@ -23,15 +23,15 @@ const EXAMPLE = `[
 
 export default async function ImportPage() {
   const supabase = await requireAdmin();
-  const all = await loadTopicChoices(supabase);
-  const topicNames = Object.fromEntries(all.map((topic) => [topic.code, getTopicInfo(topic.code, topic.name).title]));
-  // Topik yang belum bisa diisi (TKP) tidak ikut, supaya AI tidak membuatkan soalnya.
-  const topics = all.filter((topic) => !topic.closed);
+  const topics = await loadTopicChoices(supabase);
+  const topicNames = Object.fromEntries(topics.map((topic) => [topic.code, getTopicInfo(topic.code, topic.name).title]));
+  const scoredCodes = topics.filter((topic) => topic.scored).map((topic) => topic.code).join(", ");
+  const scoredRule = `Soal TKP (topik ${scoredCodes}): tambahkan "option_scores": [3, 1, 4, 5, 2], satu angka 1 sampai 5 untuk tiap opsi sesuai urutannya, dan salah satunya 5. answer_key boleh dikosongkan.`;
 
   const topicList = groupByTestType(topics)
     .map((group) => `${group.label}\n${group.topics.map((topic) => `${topic.code} ${topic.name}`).join("\n")}`)
     .join("\n\n");
-  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (5 opsi, A sampai E), answer_key.\n\nSoal bergambar (topik I08 sampai I10) jangan dibuat bila gambarnya tidak disediakan.\n\nKode topik:\n${topicList}`;
+  const format = `Format JSON:\n${EXAMPLE}\n\nWajib: topic_code, body, options (5 opsi, A sampai E), answer_key.\n\n${scoredRule}\n\nSoal bergambar (topik I08 sampai I10) jangan dibuat bila gambarnya tidak disediakan.\n\nKode topik:\n${topicList}`;
 
   return (
     <>
@@ -59,7 +59,7 @@ export default async function ImportPage() {
             <div className="flex flex-col gap-3 pt-2 text-sm">
               <p>
                 Yang wajib hanya <code>topic_code</code>, <code>body</code>, <code>options</code> (5 opsi, A sampai E), dan{" "}
-                <code>answer_key</code>.
+                <code>answer_key</code>. Soal TKP memakai <code>option_scores</code> sebagai ganti kunci.
               </p>
               <pre className="w-full overflow-x-auto rounded-[14px] bg-card p-3 text-[13px] whitespace-pre-wrap">{format}</pre>
             </div>

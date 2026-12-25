@@ -21,6 +21,13 @@ export function toPublicQuestion(row: QuestionRow): PublicQuestion {
   };
 }
 
+/** Skor per opsi soal TKP, urut A sampai E; null untuk soal berkunci tunggal. Baru dikirim setelah dijawab. */
+export function optionScores(options: unknown): number[] | null {
+  if (!Array.isArray(options) || options.length === 0) return null;
+  const scores = options.map((option) => (option as { score?: unknown } | null)?.score);
+  return scores.every((score) => typeof score === "number") ? (scores as number[]) : null;
+}
+
 // Acak Fisher-Yates pada salinan daftar.
 export function shuffle<T>(items: T[], random: () => number): T[] {
   const result = [...items];

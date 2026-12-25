@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cellState, doubtCounts, outcomeOf, practiceHeadline, reviewOrder, summarize, type Entry } from "./session";
+import { cellState, doubtCounts, outcomeOf, pointsHeadline, pointsOf, practiceHeadline, reviewOrder, summarize, type Entry } from "./session";
 
 const kosong: Entry = { choice: null, doubt: false, result: null };
 
@@ -71,5 +71,37 @@ describe("practiceHeadline", () => {
     [0, 0, 10, "Belum ada soal yang diperiksa"],
   ])("%i benar, %i diperiksa dari %i", (correct, checked, total, expected) => {
     expect(practiceHeadline(correct, checked, total)).toBe(expected);
+  });
+});
+
+// Soal TKP: A bernilai 3, B 1, C 4, D 5, E 2.
+function tkp(choice: string): Entry {
+  return { choice, doubt: false, result: { answerKey: "D", explanation: null, source: null, scores: [3, 1, 4, 5, 2] } };
+}
+
+describe("penilaian per opsi (TKP)", () => {
+  it("poin mengikuti skor opsi yang dipilih; yang belum diperiksa 0", () => {
+    expect([tkp("A"), tkp("B"), tkp("D")].map((entry) => pointsOf(entry, 5))).toEqual([3, 1, 5]);
+    expect(pointsOf({ ...kosong, choice: "D" }, 5)).toBe(0);
+    expect(pointsOf(diperiksa("A", "A"), 5)).toBe(5);
+    expect(pointsOf(diperiksa("A", "B"), 5)).toBe(0);
+  });
+
+  it("nilai menjumlahkan poin; 'benar' hanya jawaban berskor tertinggi", () => {
+    expect(summarize([tkp("A"), tkp("D"), kosong], 5)).toEqual({ correct: 1, total: 3, score: 8 });
+  });
+
+  it("opsi lain yang juga berskor tertinggi dihitung terbaik", () => {
+    const seri: Entry = { choice: "B", doubt: false, result: { answerKey: "A", explanation: null, source: null, scores: [5, 5, 3, 2, 1] } };
+    expect(outcomeOf(seri)).toBe("correct");
+  });
+
+  it.each([
+    [25, 25, 5, 5, "Semua 5 jawaban terbaik"],
+    [18, 25, 5, 5, "18 dari 25 poin"],
+    [7, 25, 2, 5, "7 dari 25 poin, masih ada soal tersisa"],
+    [0, 25, 0, 5, "Belum ada soal yang diperiksa"],
+  ])("%i dari %i poin, %i diperiksa", (score, max, checked, total, expected) => {
+    expect(pointsHeadline(score, max, checked, total)).toBe(expected);
   });
 });

@@ -5,11 +5,11 @@ import { duplicateKey, type ImportContext, type OptionInput } from "./import";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-export type TopicChoice = { code: string; name: string; test_type_code: string; section_code: string | null; closed: boolean };
+export type TopicChoice = { code: string; name: string; test_type_code: string; section_code: string | null; scored: boolean };
 
 /**
- * Semua topik untuk pilihan di admin, urut menurut subtes lalu kode. `closed` berarti soalnya belum
- * bisa diisi: subtesnya dinilai per opsi (TKP), bukan satu kunci.
+ * Semua topik untuk pilihan di admin, urut menurut subtes lalu kode. `scored` berarti subtesnya
+ * dinilai per opsi (TKP), bukan satu kunci.
  */
 export async function loadTopicChoices(supabase: Supabase): Promise<TopicChoice[]> {
   const { data, error } = await supabase
@@ -20,7 +20,7 @@ export async function loadTopicChoices(supabase: Supabase): Promise<TopicChoice[
     .order("code");
   if (error) throw new Error(`Gagal membaca topik: ${error.message}`);
 
-  return data.map(({ sections, ...topic }) => ({ ...topic, closed: sections?.scoring === "points" }));
+  return data.map(({ sections, ...topic }) => ({ ...topic, scored: sections?.scoring === "points" }));
 }
 
 /** Jumlah topik yang sudah punya soal terverifikasi. */
@@ -66,7 +66,7 @@ export async function loadImportContext(supabase: Supabase): Promise<ImportConte
 
   return {
     topics: new Map(topics.map((row) => [row.code, row.test_type_code as TestTypeCode])),
-    closedTopics: new Set(topics.filter((row) => row.closed).map((row) => row.code)),
+    scoredTopics: new Set(topics.filter((row) => row.scored).map((row) => row.code)),
     sourceCodes: new Set(sources.data.map((row) => row.code)),
     existing,
     imageBase: imageBaseUrl(),

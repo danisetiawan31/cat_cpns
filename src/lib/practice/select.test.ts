@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampCount, countChoices, isChoice, isUuid, parseCount, shuffle, toPublicQuestion } from "./select";
+import { clampCount, countChoices, isChoice, isUuid, optionScores, parseCount, shuffle, toPublicQuestion } from "./select";
 
 describe("isUuid dan isChoice", () => {
   it("menerima id dan huruf yang benar", () => {
@@ -88,5 +88,21 @@ describe("clampCount", () => {
     [Number.NaN, 1],
   ])("%d menjadi %i soal", (value, expected) => {
     expect(clampCount(value, 24)).toBe(expected);
+  });
+});
+
+describe("skor per opsi (TKP)", () => {
+  const options = [3, 1, 4, 5, 2].map((score, i) => ({ text: String(i), score }));
+
+  it("tidak ikut ke soal yang dikirim ke peserta", () => {
+    const question = toPublicQuestion({ id: "x", body: "?", image_url: null, options });
+    expect(JSON.stringify(question)).not.toContain("score");
+  });
+
+  it("dibaca hanya bila semua opsi punya skor", () => {
+    expect(optionScores(options)).toEqual([3, 1, 4, 5, 2]);
+    expect(optionScores([{ text: "a" }, { text: "b" }])).toBeNull();
+    expect(optionScores([{ text: "a", score: 5 }, { text: "b" }])).toBeNull();
+    expect(optionScores(null)).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { adminCard } from "@/components/card";
@@ -29,6 +30,8 @@ type Props = Choices & {
 };
 
 const LETTERS = ["A", "B", "C", "D", "E"];
+const SCORES = [5, 4, 3, 2, 1];
+const bubble = "flex size-10 items-center justify-center rounded-full border-2 border-[#7c8799] bg-card text-sm font-bold text-slate-600";
 const field = "rounded-[14px]";
 const select = "w-full [&_select]:rounded-[14px] [&_select]:pl-3.5";
 
@@ -55,6 +58,9 @@ function Fields({ id, question, verified, filter, topics, sources, onSubmitting 
   const [uploading, setUploading] = useState(0);
   const trackUpload = (busy: boolean) => setUploading((count) => count + (busy ? 1 : -1));
   const saving = pending || uploading > 0;
+  // Soal TKP tidak punya satu kunci: tiap opsinya diberi skor.
+  const [topicCode, setTopicCode] = useState(question?.topic_code ?? "");
+  const scored = topics.some((topic) => topic.code === topicCode && topic.scored);
 
   // Ditolak: isiannya masih dipakai, jangan dibuat ulang.
   useEffect(() => {
@@ -86,42 +92,75 @@ function Fields({ id, question, verified, filter, topics, sources, onSubmitting 
         </div>
 
         <fieldset className={`${adminCard} flex min-w-0 flex-col gap-2.5 p-5`}>
-          <legend className="sr-only">Pilihan jawaban dan kunci</legend>
+          <legend className="sr-only">{scored ? "Pilihan jawaban dan skor" : "Pilihan jawaban dan kunci"}</legend>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <p className="text-base font-bold">Pilihan jawaban</p>
-            <p className="text-[13px] text-slate-600">Klik huruf untuk menentukan kunci. SKD wajib A–E, SKB boleh tanpa E. Opsi bergambar boleh tanpa teks.</p>
+            <p className="text-[13px] text-slate-600">
+              {scored
+                ? "Beri tiap opsi skor 1 sampai 5; yang berskor 5 jawaban terbaik. TKP wajib A–E."
+                : "Klik huruf untuk menentukan kunci. SKD wajib A–E, SKB boleh tanpa E. Opsi bergambar boleh tanpa teks."}
+            </p>
           </div>
           {LETTERS.map((letter, index) => (
             <div
               key={letter}
-              className="group/option flex flex-wrap items-center gap-3 rounded-2xl border border-line px-2.5 py-2 has-checked:border-[#9ed4b8] has-checked:bg-[#f0faf5]"
+              className={cn(
+                "group/option flex flex-wrap items-center gap-3 rounded-2xl border border-line px-2.5 py-2",
+                // Di TKP yang disorot opsi berskor 5. `has-checked` tidak bisa dipakai: <option> terpilih juga "checked".
+                scored
+                  ? "has-[option[value='5']:checked]:border-[#9ed4b8] has-[option[value='5']:checked]:bg-[#f0faf5]"
+                  : "has-checked:border-[#9ed4b8] has-checked:bg-[#f0faf5]",
+              )}
             >
-              <label className="relative shrink-0 cursor-pointer">
-                <input
-                  type="radio"
-                  name="answer_key"
-                  value={letter}
-                  defaultChecked={question?.answer_key === letter}
-                  required
-                  aria-label={`Jadikan ${letter} kunci jawaban`}
-                  className="peer sr-only"
-                />
-                <span
-                  aria-hidden
-                  className="flex size-10 items-center justify-center rounded-full border-2 border-[#7c8799] bg-card text-sm font-bold text-slate-600 peer-checked:border-ink-mint peer-checked:bg-ink-mint peer-checked:text-white peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
-                >
+              {scored ? (
+                <span aria-hidden className={`${bubble} shrink-0`}>
                   {letter}
                 </span>
-              </label>
+              ) : (
+                <label className="relative shrink-0 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="answer_key"
+                    value={letter}
+                    defaultChecked={question?.answer_key === letter}
+                    required
+                    aria-label={`Jadikan ${letter} kunci jawaban`}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden
+                    className={`${bubble} peer-checked:border-ink-mint peer-checked:bg-ink-mint peer-checked:text-white peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50`}
+                  >
+                    {letter}
+                  </span>
+                </label>
+              )}
               <Input
                 name={`option_${letter}`}
                 aria-label={`Opsi ${letter}`}
                 defaultValue={question?.options[index]?.text ?? ""}
                 className={`${field} flex-1 bg-card`}
               />
-              <span className="hidden rounded-full bg-tint-mint px-2.5 py-1 text-xs font-bold text-ink-mint group-has-checked/option:inline">
-                Kunci
-              </span>
+              {scored ? (
+                <NativeSelect
+                  name={`score_${letter}`}
+                  aria-label={`Skor opsi ${letter}`}
+                  defaultValue={question?.options[index]?.score ?? ""}
+                  className="[&_select]:rounded-[14px] [&_select]:pl-3.5"
+                  required
+                >
+                  <NativeSelectOption value="">Skor</NativeSelectOption>
+                  {SCORES.map((score) => (
+                    <NativeSelectOption key={score} value={score}>
+                      Skor {score}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              ) : (
+                <span className="hidden rounded-full bg-tint-mint px-2.5 py-1 text-xs font-bold text-ink-mint group-has-checked/option:inline">
+                  Kunci
+                </span>
+              )}
               <ImageField
                 name={`image_${letter}`}
                 label={`gambar opsi ${letter}`}
@@ -145,12 +184,19 @@ function Fields({ id, question, verified, filter, topics, sources, onSubmitting 
         <div className={`${adminCard} flex flex-col gap-4 p-5`}>
           <div className="flex flex-col gap-2">
             <Label htmlFor="topic_code">Topik</Label>
-            <NativeSelect id="topic_code" name="topic_code" defaultValue={question?.topic_code ?? ""} className={select} required>
+            <NativeSelect
+              id="topic_code"
+              name="topic_code"
+              defaultValue={question?.topic_code ?? ""}
+              onChange={(event) => setTopicCode(event.target.value)}
+              className={select}
+              required
+            >
               <NativeSelectOption value="">Pilih topik</NativeSelectOption>
               {groupByTestType(topics).map((group) => (
                 <NativeSelectOptGroup key={group.label} label={group.label}>
                   {group.topics.map((topic) => (
-                    <NativeSelectOption key={topic.code} value={topic.code} disabled={topic.closed}>
+                    <NativeSelectOption key={topic.code} value={topic.code}>
                       {topic.code} {topic.name}
                     </NativeSelectOption>
                   ))}

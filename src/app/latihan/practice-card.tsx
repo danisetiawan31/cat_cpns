@@ -27,11 +27,8 @@ const sizes = {
 
 type Size = keyof typeof sizes;
 
-/**
- * Kartu topik di halaman Latihan: jumlah soal menonjol dan tombol "Latih" bila sudah ada soal.
- * `soon`: topik yang memang belum bisa dilatih (bukan sekadar belum ada soalnya) diberi tanda "Segera".
- */
-export function PracticeCard({ topic, size = "regular", soon = false }: { topic: Topic; size?: Size; soon?: boolean }) {
+/** Kartu topik di halaman Latihan: jumlah soal menonjol dan tombol "Latih" bila sudah ada soal. */
+export function PracticeCard({ topic, size = "regular" }: { topic: Topic; size?: Size }) {
   const look = sizes[size];
   const { title, description, icon: Icon } = getTopicInfo(topic.code, topic.name);
   const tone = topicTone(topic.code);
@@ -50,8 +47,6 @@ export function PracticeCard({ topic, size = "regular", soon = false }: { topic:
             </span>
             <span className="block text-xs text-slate-600">soal</span>
           </span>
-        ) : soon ? (
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 sm:px-3">Segera</span>
         ) : (
           <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-slate-600 sm:px-3">
             <span className="sm:hidden">Menyusul</span>
@@ -71,7 +66,7 @@ export function PracticeCard({ topic, size = "regular", soon = false }: { topic:
 
   const frame = cn("flex h-full flex-col", look.frame);
 
-  if (!ready) return <div className={cn(cardClass, frame, soon && "bg-slate-50")}>{content}</div>;
+  if (!ready) return <div className={cn(cardClass, frame)}>{content}</div>;
 
   return (
     <Link
@@ -93,12 +88,12 @@ const grids = {
   compact: "grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 lg:grid-cols-4",
 };
 
-export function PracticeGrid({ topics, size = "regular", soon = false }: { topics: Topic[]; size?: Size; soon?: boolean }) {
+export function PracticeGrid({ topics, size = "regular" }: { topics: Topic[]; size?: Size }) {
   return (
     <ul className={cn("grid", grids[size])}>
       {topics.map((topic) => (
         <li key={topic.code}>
-          <PracticeCard topic={topic} size={size} soon={soon} />
+          <PracticeCard topic={topic} size={size} />
         </li>
       ))}
     </ul>

@@ -151,12 +151,15 @@ const openHead: Record<Tone, string> = {
 
 function Options({ options, answerKey }: { options: OptionInput[]; answerKey: string }) {
   const pictures = options.some((option) => option.image_url);
+  // Soal TKP: yang ditandai opsi berskor tertinggi, dan tiap opsi menampilkan skornya.
+  const scored = options.some((option) => option.score !== undefined);
 
   return (
     <ol className={pictures ? "grid grid-cols-2 gap-3 sm:grid-cols-5" : "flex flex-col gap-1.5"}>
       {options.map((option, index) => {
         const letter = "ABCDE"[index];
-        const isKey = letter === answerKey;
+        const isKey = scored ? option.score === 5 : letter === answerKey;
+        const mark = scored ? <ScoreMark score={option.score} best={isKey} /> : isKey && <KeyMark />;
         return (
           <li
             key={letter}
@@ -168,14 +171,14 @@ function Options({ options, answerKey }: { options: OptionInput[]; answerKey: st
           >
             <span className={cn("flex items-center justify-between gap-2", pictures && "min-h-6 self-stretch")}>
               <span className={cn("text-sm font-bold", isKey ? "text-ink-mint" : "text-slate-600")}>{letter}</span>
-              {isKey && pictures && <KeyMark />}
+              {pictures && mark}
             </span>
             {option.image_url && (
               // eslint-disable-next-line @next/next/no-img-element -- gambar dari Storage, ukurannya tidak diketahui
               <img src={option.image_url} alt={`Gambar opsi ${letter}`} loading="lazy" className="max-h-24 max-w-full" />
             )}
             {option.text && <span className={cn("text-[15px]", !pictures && "flex-1")}>{option.text}</span>}
-            {isKey && !pictures && <KeyMark />}
+            {!pictures && mark}
           </li>
         );
       })}
@@ -188,6 +191,19 @@ function KeyMark() {
     <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-xs font-bold whitespace-nowrap text-ink-mint">
       <CheckIcon className="size-3 stroke-3" aria-hidden />
       Kunci
+    </span>
+  );
+}
+
+function ScoreMark({ score, best }: { score?: number; best: boolean }) {
+  return (
+    <span
+      className={cn(
+        "ml-auto rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums",
+        best ? "bg-card text-ink-mint" : "bg-page text-slate-600",
+      )}
+    >
+      Skor {score}
     </span>
   );
 }

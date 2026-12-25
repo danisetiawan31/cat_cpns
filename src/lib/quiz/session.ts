@@ -11,15 +11,32 @@ export function cellState(entry: Entry): CellState {
   return entry.result ? "done" : "idle";
 }
 
+const scoreOf = (scores: number[], letter: string) => scores["ABCDE".indexOf(letter)] ?? 0;
+
+/** Jawaban terbaik: kuncinya, atau untuk TKP opsi dengan skor tertinggi. */
+function isBest({ choice, result }: Entry): boolean {
+  if (!choice || !result) return false;
+  return result.scores ? scoreOf(result.scores, choice) === Math.max(...result.scores) : choice === result.answerKey;
+}
+
+/** Poin satu soal: TKP menurut skor opsi yang dipilih, selain itu penuh bila benar. Yang belum diperiksa 0. */
+export function pointsOf(entry: Entry, correctScore: number): number {
+  const { choice, result } = entry;
+  if (!choice || !result) return 0;
+  if (result.scores) return scoreOf(result.scores, choice);
+  return isBest(entry) ? correctScore : 0;
+}
+
 export function summarize(entries: Entry[], correctScore: number) {
-  const correct = entries.filter((entry) => entry.result && entry.choice === entry.result.answerKey).length;
-  return { correct, total: entries.length, score: correct * correctScore };
+  const correct = entries.filter(isBest).length;
+  const score = entries.reduce((sum, entry) => sum + pointsOf(entry, correctScore), 0);
+  return { correct, total: entries.length, score };
 }
 
 /** Hasil satu soal; yang belum diperiksa dihitung kosong walau sudah dipilih. */
-export function outcomeOf({ choice, result }: Entry): "correct" | "wrong" | "empty" {
-  if (!result) return "empty";
-  return choice === result.answerKey ? "correct" : "wrong";
+export function outcomeOf(entry: Entry): "correct" | "wrong" | "empty" {
+  if (!entry.result) return "empty";
+  return isBest(entry) ? "correct" : "wrong";
 }
 
 /** Nomor soal (mulai dari 0) yang perlu diulang: yang salah dulu, lalu yang belum diperiksa. */
@@ -41,4 +58,11 @@ export function practiceHeadline(correct: number, checked: number, total: number
   const score = `${correct} dari ${total} benar`;
   if (correct / total >= 0.7) return `${score}, tinggal sedikit lagi`;
   return `${score}, ${checked < total ? "masih ada soal tersisa" : "ulangi yang salah"}`;
+}
+
+/** Judul hasil latihan TKP: tidak ada jawaban salah, yang dihitung poinnya. */
+export function pointsHeadline(score: number, max: number, checked: number, total: number): string {
+  if (checked === 0) return "Belum ada soal yang diperiksa";
+  if (score === max) return `Semua ${total} jawaban terbaik`;
+  return `${score} dari ${max} poin${checked < total ? ", masih ada soal tersisa" : ""}`;
 }

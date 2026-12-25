@@ -19,10 +19,18 @@ import { cellState, type Entry } from "@/lib/quiz/session";
 import { checkAnswer } from "./actions";
 import { PracticeSummary } from "./practice-summary";
 
-type Props = { code: string; testType: TestTypeCode; title: string; questions: PublicQuestion[]; correctScore: number };
+type Props = {
+  code: string;
+  testType: TestTypeCode;
+  title: string;
+  questions: PublicQuestion[];
+  correctScore: number;
+  /** Dinilai per opsi (TKP). */
+  scored: boolean;
+};
 
 // Jawaban hanya hidup di komponen ini; tidak ada yang disimpan di database.
-export function PracticeSession({ code, testType, title, questions, correctScore }: Props) {
+export function PracticeSession({ code, testType, title, questions, correctScore, scored }: Props) {
   const router = useRouter();
   const [entries, setEntries] = useState<Entry[]>(() =>
     questions.map(() => ({ choice: null, doubt: false, result: null })),
@@ -102,6 +110,7 @@ export function PracticeSession({ code, testType, title, questions, correctScore
         questions={questions}
         entries={entries}
         correctScore={correctScore}
+        scored={scored}
         restarting={restarting}
         onOpen={(index) => {
           go(index);
@@ -206,6 +215,7 @@ export function PracticeSession({ code, testType, title, questions, correctScore
             value={entry.choice}
             onChange={choose}
             answerKey={entry.result?.answerKey}
+            scores={entry.result?.scores}
             disabled={checking === current}
             twoColumns={question.imageUrl !== null}
           />

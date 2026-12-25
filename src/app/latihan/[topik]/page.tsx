@@ -23,7 +23,7 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
 
   if (!found) return <Notice title="Topik tidak ditemukan" text="Alamatnya mungkin salah ketik." {...back} />;
 
-  const { topic, testType, correctScore, scope } = found;
+  const { topic, testType, correctScore, scope, scored } = found;
   const { title } = getTopicInfo(topic.code, topic.name);
   if (topic.available === 0) {
     const text =
@@ -42,7 +42,13 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
           heading={title}
           note={scope === "section" ? `Campuran semua topik ${topic.name}` : "Latihan per topik"}
         />
-        <CountPicker code={topic.code} testType={testType} available={topic.available} correctScore={correctScore} />
+        <CountPicker
+          code={topic.code}
+          testType={testType}
+          available={topic.available}
+          correctScore={correctScore}
+          scored={scored}
+        />
         {scope === "topic" && <Siblings testType={testType} topic={topic} />}
       </BrandPage>
     );
@@ -59,6 +65,7 @@ export default async function PracticePage({ params, searchParams }: PageProps<"
       title={title}
       questions={questions}
       correctScore={correctScore}
+      scored={scored}
     />
   );
 }

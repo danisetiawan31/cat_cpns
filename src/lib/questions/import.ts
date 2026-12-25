@@ -5,8 +5,8 @@ import type { TestTypeCode } from "@/lib/config";
 
 export type AnswerKey = "A" | "B" | "C" | "D" | "E";
 
-/** Opsi bergambar: teks boleh kosong bila ada gambar. */
-export type OptionInput = { text: string; image_url?: string };
+/** Opsi bergambar: teks boleh kosong bila ada gambar. `score` (1 sampai 5) hanya untuk soal TKP. */
+export type OptionInput = { text: string; image_url?: string; score?: number };
 
 export type QuestionInput = {
   topic_code: string;
@@ -25,8 +25,8 @@ export type CheckedQuestion = QuestionInput & { test_type_code: TestTypeCode };
 export type ImportContext = {
   /** Kode topik beserta jenis tesnya. */
   topics: Map<string, TestTypeCode>;
-  /** Topik yang subtesnya dinilai per opsi (TKP); soalnya belum bisa diisi. */
-  closedTopics: Set<string>;
+  /** Topik yang subtesnya dinilai per opsi (TKP): tiap opsinya wajib punya skor. */
+  scoredTopics: Set<string>;
   sourceCodes: Set<string>;
   /** `duplicateKey` tiap soal yang sudah ada. */
   existing: Set<string>;
@@ -97,6 +97,24 @@ function imageRef(raw: unknown, context: ImportContext): ImageRef | string {
   return { url: null, file };
 }
 
+const TOP_SCORE = 5;
+
+/** Skor tiap opsi, dari `option_scores` (urut seperti opsinya) atau `score` di tiap opsi; undefined bila tidak ditulis. */
+function readScores(raw: Record<string, unknown>, options: unknown[]): unknown[] | undefined {
+  if (raw.option_scores !== undefined && raw.option_scores !== null) {
+    return Array.isArray(raw.option_scores) ? raw.option_scores : [];
+  }
+  const own = options.map((option) => (isRecord(option) ? option.score : undefined));
+  return own.some((score) => score !== undefined) ? own : undefined;
+}
+
+/** null bila ada skor yang hilang atau di luar 1 sampai 5. */
+function validScores(scores: unknown[] | undefined, count: number): number[] | null {
+  if (scores?.length !== count) return null;
+  const numbers = scores.map((score) => (typeof score === "number" || typeof score === "string" ? Number(score) : NaN));
+  return numbers.every((score) => Number.isInteger(score) && score >= 1 && score <= TOP_SCORE) ? numbers : null;
+}
+
 /**
  * Soal dianggap sama hanya bila pertanyaan, gambar, dan semua opsinya sama. Teks pertanyaan saja tidak
  * cukup: soal gambar memakai kalimat yang sama untuk gambar yang berbeda.
@@ -145,17 +163,33 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
   const topic = findCode(topicText, context.topics);
   const testType = topic ? context.topics.get(topic) : undefined;
   if (!topic || !testType) return reject(`Topik ${topicText} tidak ada`);
-  // Soal TKP tidak punya satu kunci, jadi ditolak sebelum kuncinya diperiksa.
-  if (context.closedTopics.has(topic)) return reject(`Topik ${topic} belum bisa diisi: nilai per opsi menyusul`);
   // Soal SKD di CAT BKN selalu A–E.
   if (testType === "skd" && options.length !== 5) return reject("Soal SKD harus 5 opsi (A–E)");
 
   // "b", "B." dan "B)" dibaca sebagai B.
   const answer = text(raw.answer_key).replace(/[.)]$/, "").toUpperCase();
-  if (!answer) return reject("Kunci jawaban tidak diisi");
-  const answerKey = LETTERS.slice(0, options.length).find((letter) => letter === answer);
-  if (!answerKey) {
-    return reject(`Kuncinya ${answer}, padahal opsinya hanya A–${LETTERS[options.length - 1]}`);
+  const written = readScores(raw, raw.options);
+  let answerKey: AnswerKey | undefined;
+  let keyNote: string | null = null;
+
+  if (context.scoredTopics.has(topic)) {
+    const scores = validScores(written, options.length);
+    if (!scores) return reject("Soal TKP perlu skor 1 sampai 5 untuk tiap opsi (option_scores)");
+    const best = scores.indexOf(TOP_SCORE);
+    if (best < 0) return reject("Salah satu opsi TKP harus berskor 5");
+    scores.forEach((score, index) => (options[index] = { ...options[index], score }));
+    // Kunci soal TKP diambil dari skornya; yang tertulis di file hanya pembanding.
+    const writtenIndex = LETTERS.findIndex((letter) => letter === answer);
+    answerKey = scores[writtenIndex] === TOP_SCORE ? LETTERS[writtenIndex] : LETTERS[best];
+    if (answer && answer !== answerKey) keyNote = `Kunci disesuaikan ke ${answerKey}, opsi berskor 5`;
+  } else {
+    // Ditolak, bukan diabaikan: file TKP yang kode topiknya salah akan tersimpan sebagai soal berkunci tunggal.
+    if (written) return reject(`Soal ini punya skor per opsi, tetapi ${topic} bukan topik TKP. Periksa kode topiknya`);
+    if (!answer) return reject("Kunci jawaban tidak diisi");
+    answerKey = LETTERS.slice(0, options.length).find((letter) => letter === answer);
+    if (!answerKey) {
+      return reject(`Kuncinya ${answer}, padahal opsinya hanya A–${LETTERS[options.length - 1]}`);
+    }
   }
 
   const key = duplicateKey(body, address(questionImage) ?? null, keyOptions);
@@ -163,6 +197,7 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
 
   const sourceText = text(raw.source_code);
   const source = sourceText ? findCode(sourceText, context.sourceCodes) : null;
+  const notes = [keyNote, sourceText && !source ? `Sumber ${sourceText} tidak dikenal, dikosongkan` : null];
 
   return {
     question: {
@@ -177,7 +212,7 @@ export function checkQuestion(raw: unknown, context: ImportContext): Checked {
       source_detail: text(raw.source_detail) || null,
     },
     key,
-    note: sourceText && !source ? `Sumber ${sourceText} tidak dikenal, dikosongkan` : null,
+    note: notes.filter(Boolean).join("; ") || null,
     images,
   };
 }

@@ -3,7 +3,7 @@ import { attachImageUrls, duplicateKey, parseImport } from "./import";
 
 const context = {
   topics: new Map<string, "skb" | "skd">([["T01", "skb"], ["W01", "skd"], ["K01", "skd"]]),
-  closedTopics: new Set(["K01"]),
+  scoredTopics: new Set(["K01"]),
   sourceCodes: new Set(["S4"]),
   existing: new Set([duplicateKey("Sudah ada?", null, [{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }])]),
   imageBase: "https://x.test/storage/v1/object/public/question-images/",
@@ -131,19 +131,48 @@ test.each([
   expect(parseImport(text, context)).toEqual({ error, rows: [] });
 });
 
-const tkp = soal({ topic_code: "k01", answer_key: undefined, option_scores: [5, 4, 3, 2, 1], options: ["a", "b", "c", "d", "e"] });
+const lima = ["a", "b", "c", "d", "e"];
+const tkp = (patch: object = {}) =>
+  soal({ topic_code: "k01", answer_key: undefined, option_scores: [3, 1, 4, 5, 2], options: lima, ...patch });
+const skor = (...values: number[]) => lima.map((text, i) => ({ text, score: values[i] }));
 
-test("topik bernilai per opsi ditolak, walau tanpa kunci", () => {
-  expect(run([tkp]).rows[0]).toMatchObject({
-    question: null,
-    reason: "Topik K01 belum bisa diisi: nilai per opsi menyusul",
-  });
+test("soal TKP: skor disimpan di tiap opsi, kuncinya opsi berskor 5", () => {
+  const row = run([tkp()]).rows[0];
+  expect(row.question).toMatchObject({ topic_code: "K01", answer_key: "D", options: skor(3, 1, 4, 5, 2) });
+  expect(row.note).toBeNull();
 });
 
-test("soal yang ditolak itu tidak menghalangi soal lain", () => {
+test("skor boleh ditulis di tiap opsi, seperti dari form admin", () => {
+  const row = run([tkp({ option_scores: undefined, options: skor(5, 4, 3, 2, 1) })]).rows[0];
+  expect(row.question).toMatchObject({ answer_key: "A", options: skor(5, 4, 3, 2, 1) });
+});
+
+test("kunci yang tidak menunjuk opsi berskor 5 disesuaikan dan diberi catatan", () => {
+  const row = run([tkp({ answer_key: "A" })]).rows[0];
+  expect(row.question).toMatchObject({ answer_key: "D" });
+  expect(row.note).toBe("Kunci disesuaikan ke D, opsi berskor 5");
+});
+
+test.each([
+  [{ option_scores: undefined }, "Soal TKP perlu skor 1 sampai 5 untuk tiap opsi (option_scores)"],
+  [{ option_scores: [5, 4, 3, 2] }, "Soal TKP perlu skor 1 sampai 5 untuk tiap opsi (option_scores)"],
+  [{ option_scores: [5, 4, 3, 2, 0] }, "Soal TKP perlu skor 1 sampai 5 untuk tiap opsi (option_scores)"],
+  [{ option_scores: [5, 4, 3, 2, 1.5] }, "Soal TKP perlu skor 1 sampai 5 untuk tiap opsi (option_scores)"],
+  [{ option_scores: [4, 4, 3, 2, 1] }, "Salah satu opsi TKP harus berskor 5"],
+])("soal TKP dengan skor %j ditolak", (patch, reason) => {
+  expect(run([tkp(patch)]).rows[0]).toMatchObject({ question: null, reason });
+});
+
+test("skor pada topik bukan TKP ditolak, supaya soal TKP berkode salah tidak masuk ke topik lain", () => {
+  const reason = "Soal ini punya skor per opsi, tetapi T01 bukan topik TKP. Periksa kode topiknya";
+  expect(run([tkp({ topic_code: "T01", answer_key: "D" })]).rows[0]).toMatchObject({ question: null, reason });
+  expect(run([soal({ options: skor(5, 4, 3, 2, 1) })]).rows[0]).toMatchObject({ question: null, reason });
+});
+
+test("soal yang ditolak tidak menghalangi soal lain", () => {
   // Soal SKD wajib 5 opsi.
-  const twk = soal({ topic_code: "W01", options: ["a", "b", "c", "d", "e"] });
-  expect(run([tkp, twk]).rows.map((r) => r.question !== null)).toEqual([false, true]);
+  const twk = soal({ topic_code: "W01", options: lima });
+  expect(run([tkp({ option_scores: undefined }), twk]).rows.map((r) => r.question !== null)).toEqual([false, true]);
 });
 
 test("gambar soal diterima bila dari penyimpanan proyek", () => {
