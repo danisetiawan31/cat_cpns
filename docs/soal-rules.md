@@ -44,7 +44,7 @@ Gambar bersifat opsional: boleh ada satu gambar di soal dan satu gambar di tiap 
 
 ## 3. Status soal
 
-- **draf**: soal baru, termasuk hasil impor JSON. Tidak muncul untuk peserta.
+- **draf**: soal baru, termasuk hasil impor JSON. Tidak muncul untuk peserta. Di halaman impor, admin bisa memilih "Simpan dan verifikasi" untuk soal dari impor itu saja (ditambah 2026-12-25, supaya draf lain tidak ikut terverifikasi).
 - **terverifikasi**: sudah diperiksa admin. Hanya soal ini yang muncul untuk peserta.
 - Soal terverifikasi yang diedit kembali menjadi draf sampai diverifikasi ulang.
 

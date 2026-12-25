@@ -11,12 +11,17 @@ type Props = {
   trigger: ReactNode;
   triggerVariant: "outline" | "danger-soft";
   triggerClassName?: string;
+  triggerSize?: "lg";
+  disabled?: boolean;
   title: string;
   description: string;
   confirmLabel: string;
   confirmVariant: "default" | "danger-soft";
-  action: () => Promise<void>;
-};
+} & (
+  | { action: () => Promise<void>; onConfirm?: never }
+  // Dialog ditutup dulu; kemajuannya ditampilkan oleh pemanggil.
+  | { onConfirm: () => void; action?: never }
+);
 
 function Confirm({ variant, label }: { variant: Props["confirmVariant"]; label: string }) {
   const { pending } = useFormStatus();
@@ -28,7 +33,19 @@ function Confirm({ variant, label }: { variant: Props["confirmVariant"]; label: 
 }
 
 /** Tombol yang menanyakan dulu lewat dialog sebelum menjalankan aksinya. */
-export function ConfirmButton({ trigger, triggerVariant, triggerClassName, title, description, confirmLabel, confirmVariant, action }: Props) {
+export function ConfirmButton({
+  trigger,
+  triggerVariant,
+  triggerClassName,
+  triggerSize,
+  disabled,
+  title,
+  description,
+  confirmLabel,
+  confirmVariant,
+  action,
+  onConfirm,
+}: Props) {
   const [open, setOpen] = useState(false);
   // Next.js mempertahankan keadaan halaman; dialog ditutup saat halamannya ditinggalkan.
   useLayoutEffect(() => () => setOpen(false), []);
@@ -37,7 +54,9 @@ export function ConfirmButton({ trigger, triggerVariant, triggerClassName, title
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant={triggerVariant} className={triggerClassName} />}>{trigger}</DialogTrigger>
+      <DialogTrigger disabled={disabled} render={<Button variant={triggerVariant} size={triggerSize} className={triggerClassName} />}>
+        {trigger}
+      </DialogTrigger>
       <DialogContent showCloseButton={false} className="gap-3.5 rounded-3xl p-6 sm:max-w-105">
         <span
           className={`flex size-11 items-center justify-center rounded-full ${danger ? "bg-tint-rose text-ink-rose" : "bg-tint-mint text-ink-mint"}`}
@@ -51,7 +70,20 @@ export function ConfirmButton({ trigger, triggerVariant, triggerClassName, title
         </div>
         <form action={action} className="flex justify-end gap-2.5">
           <DialogClose render={<Button variant="outline" className="rounded-full px-5" />}>Batal</DialogClose>
-          <Confirm variant={confirmVariant} label={confirmLabel} />
+          {onConfirm ? (
+            <Button
+              variant={confirmVariant}
+              className="rounded-full px-5"
+              onClick={() => {
+                setOpen(false);
+                onConfirm();
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          ) : (
+            <Confirm variant={confirmVariant} label={confirmLabel} />
+          )}
         </form>
       </DialogContent>
     </Dialog>

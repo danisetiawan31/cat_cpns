@@ -85,7 +85,7 @@ Soal SKD memakai sumber `S12` hanya bila soalnya memang bersumber dari Kepmenpan
 ## Apa yang terjadi saat impor
 
 1. Web memeriksa tiap soal dan menampilkan hasil per nomor: siap atau dilewati beserta alasannya.
-2. Soal yang siap disimpan sebagai **draf**. Peserta belum melihatnya; admin memverifikasi dulu (tombol Verifikasi di daftar soal).
+2. Soal yang siap disimpan sebagai **draf**. Peserta belum melihatnya; admin memverifikasi dulu (tombol Verifikasi di daftar soal). Admin juga bisa memilih **Simpan dan verifikasi**: hanya soal dari impor itu yang langsung terverifikasi, draf lain tidak ikut.
 3. Satu soal yang salah hanya melewati dirinya sendiri, bukan seluruh file.
 
 Soal dilewati bila: pertanyaan kosong; opsi bukan 4 atau 5 (soal SKD bukan 5), atau ada yang kosong; kunci tidak ada di antara opsi (mis. `E` padahal 4 opsi); topik tidak ada; atau soalnya sudah ada (di database atau lebih awal di file yang sama): pertanyaan, gambar, dan semua opsinya **persis sama**. Pertanyaan yang sama dengan gambar atau opsi berbeda dianggap soal lain.
